@@ -4,7 +4,8 @@ Pre-proposal package for DARPA topic **DPA27BZ02-DV001 (HYPER-CAP)**, *Hyperdime
 Course-of-Action Planning and Replanning under Deception*. It covers the hyperdimensional computing (HDC) and symbolic
 reasoning work, for review by the prime team before anything moves into their controlled system.
 
-**Viewer:** open [`docs/index.html`](docs/index.html) in a browser, or the GitHub Pages site once it is enabled.
+**Viewer:** <https://biochainai.github.io/hyper-cap/> — a public site served from `docs/` on `main`. The repository
+itself stays private.
 
 ## Contents
 
@@ -18,6 +19,8 @@ reasoning work, for review by the prime team before anything moves into their co
 | [`docs/papers.md`](docs/papers.md) | Which published papers ground which part, and which to leave out |
 | [`docs/source-review.md`](docs/source-review.md) | Claim-by-claim review of the source material |
 | [`source-material/`](source-material/) | The original proposal text, briefing and slide decks, unchanged |
+| [`research/open-questions/`](research/open-questions/) | The claims the checks qualified: cache lines, recovery rate, healing latency, the self-healing mathematics, tamper checks |
+| [`research/cryptographic/`](research/cryptographic/) | Scaffolded investigations, not part of the submission: complexity claims, elliptic curve, Pollard's rho, Falcon packet wrapping, packet security |
 
 ## Reproduce everything
 
@@ -58,7 +61,9 @@ one holds as stated and five hold under conditions the proposal must state; see 
 
 - The topic is export controlled. This repository holds only general methods, public sources and synthetic data. It
   holds no real network, vulnerability, threat or mission data, and nothing non-public from the prime team.
-- Keep the repository private and invite only reviewers the prime team names. A GitHub Pages site can be public even
-  when the repository is private, so confirm with the team before enabling it.
+- The repository is private; invite only reviewers the prime team names. The GitHub Pages site is public by the
+  owner's decision: it carries the architecture, the measured results and the math-check findings, and no code, no
+  source material and no team-specific information. Anything added to `docs/index.html` is public, so check new
+  text against that line before it ships.
 - No license is granted. All rights reserved until terms are agreed. The code does not copy GPL-3.0 code from
   SHD-CCP-core or Polycentric-Orchestrator.

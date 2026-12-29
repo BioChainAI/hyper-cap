@@ -72,7 +72,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="draft">Pre-proposal draft for review. General methods, public sources and synthetic data only. Not for distribution beyond the named reviewers.</div>
+<div class="draft">Pre-proposal draft. General methods, public sources and synthetic data only: no network, vulnerability, threat or mission data.</div>
 
 <header class="band">
  <div class="wrap hero">
@@ -104,7 +104,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
 </section>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#evidence">Evidence</a><a href="#math">Math checks</a><a href="#approach">Approach</a><a href="#plan">Work plan</a><a href="#risks">Risks</a><a href="#papers">Papers</a><a href="#scope">Scope and hours</a><a href="#rerun">Rerun</a><a href="#files">Files</a>
+ <a href="#evidence">Evidence</a><a href="#math">Math checks</a><a href="#approach">Approach</a><a href="#plan">Work plan</a><a href="#risks">Risks</a><a href="#papers">Papers</a><a href="#scope">Scope and hours</a><a href="#rerun">Rerun</a><a href="#files">Code</a>
 </nav>
 
 <section class="band" id="evidence">
@@ -137,7 +137,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
     <p class="note">Percent correct, situations differing in up to 25% of 256 facts. When they differ in only 8 facts, 2-byte codes lead at every size (73.5% against 44.6% at 32 bytes).</p>
    </div>
   </div>
-  <p style="margin-top:20px">Written up in <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/writeups/01-feasibility-result.md">the feasibility result</a> and <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/writeups/02-multi-step-plan-test.md">the multi-step plan test</a>.</p>
+  <p style="margin-top:20px" class="note">Both results are written up in full, with method and limits, in the package repository.</p>
  </div>
 </section>
 
@@ -165,7 +165,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
     <h3>Exchange and integrity</h3><p>1,024-bit frames carry 16 atoms with Reed–Solomon parity lanes, or one hypervector slice. Delta-chain blocks give coarse summaries. A SHA-256 chain and keyed MACs give tamper evidence; panmagic and TQF checks catch accidental faults.</p>
    </div>
   </div>
-  <p><a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/approach.md">Full approach</a> · <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/source-review.md">Review of the source material, claim by claim</a></p>
+  <p class="note">The repository holds the full approach and a claim-by-claim review of the earlier material.</p>
  </div>
 </section>
 
@@ -187,7 +187,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
  <div class="wrap">
   <h2>Six published papers ground the design directly</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Used for</th><th>Checked</th></tr></thead><tbody id="pap"></tbody></table></div>
-  <p class="note">The rest of the collection is background or outside this topic. <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/papers.md">Full mapping, including papers to leave out of this submission</a>.</p>
+  <p class="note">These are the papers the plan depends on. Other work in the collection is background and is not cited here.</p>
  </div>
 </section>
 
@@ -214,9 +214,9 @@ env/bin/python benchmarks/plan_benchmark.py --out benchmarks/results/plan-rerun<
 
 <footer class="band" id="files">
  <div class="wrap">
-  <h2>Files</h2>
-  <p><a href="https://github.com/BioChainAI/hyper-cap">Repository</a> · <a href="https://github.com/BioChainAI/hyper-cap/tree/main/benchmarks">Benchmarks</a> · <a href="https://github.com/BioChainAI/hyper-cap/blob/main/verification/results.md">Math check results</a> · <a href="https://github.com/BioChainAI/hyper-cap/tree/main/source-material">Source material</a></p>
-  <p class="note">The repository is private: these links open for invited reviewers. No license is granted; all rights reserved. The code does not copy GPL-3.0 code from other BioChain repositories.</p>
+  <h2>Getting the code</h2>
+  <p>The benchmarks, the verification script and the full write-ups are in a private repository. Reviewers named by the proposing team are invited to it; everything they need to rerun the numbers on this page is there.</p>
+  <p class="note">No license is granted; all rights reserved. The code is new and does not copy GPL-3.0 code from other BioChain AI repositories. Contact through <a href="https://independent.academia.edu/GHoard">the author's publication page</a>.</p>
  </div>
 </footer>
 

@@ -33,6 +33,15 @@ between planning cells. This package keeps the transport and integrity ideas and
 | 720 iterations return the product to identity (Linear Ledgers §7) | False for arbitrary deltas; true only for cycles built to close. | "Cycles designed to close return to identity; drift is renormalised." |
 | 12 kernels on a rhombic dodecahedron | An architecture choice, not something to verify. | Present as a design choice. |
 
+## Where each of these is being worked
+
+Five of these claims have a page of their own in [`research/open-questions/`](../research/open-questions/), with the
+experiment that would settle each one: [cache lines](../research/open-questions/cache-lines.md),
+[guaranteed recovery](../research/open-questions/guaranteed-recovery.md),
+[healing latency](../research/open-questions/healing-latency.md),
+[the self-healing mathematics](../research/open-questions/self-healing-math.md) and
+[tamper checks](../research/open-questions/tamper-checks.md).
+
 ## What holds up well
 
 - The 12 × 12 square in the briefing is a genuine pandiagonal magic square with S = 870.

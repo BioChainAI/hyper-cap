@@ -1,2 +1,64 @@
 # hyper-cap
-Hyperdimensional Neurosymbolic Cyber Course-of-Action Planning and Replanning under Obfuscation
+
+Pre-proposal package for DARPA topic **DPA27BZ02-DV001 (HYPER-CAP)**, *Hyperdimensional Neurosymbolic Cyber
+Course-of-Action Planning and Replanning under Deception*. It covers the hyperdimensional computing (HDC) and symbolic
+reasoning work, for review by the prime team before anything moves into their controlled system.
+
+**Viewer:** open [`docs/index.html`](docs/index.html) in a browser, or the GitHub Pages site once it is enabled.
+
+## Contents
+
+| Path | What it is |
+|---|---|
+| [`docs/approach.md`](docs/approach.md) | How the work will be accomplished: architecture, evidence, Phase II plan, risks |
+| [`docs/scope.md`](docs/scope.md) | Deliverable 1: scope paragraph and monthly hours (hours still open) |
+| [`docs/writeups/`](docs/writeups/) | Deliverable 2 write-ups: the feasibility result and the multi-step plan test |
+| [`benchmarks/`](benchmarks/) | Two standalone CPU benchmarks and their supplied results |
+| [`verification/`](verification/) | Executable checks of the mathematics the proposal relies on |
+| [`docs/papers.md`](docs/papers.md) | Which published papers ground which part, and which to leave out |
+| [`docs/source-review.md`](docs/source-review.md) | Claim-by-claim review of the source material |
+| [`source-material/`](source-material/) | The original proposal text, briefing and slide decks, unchanged |
+
+## Reproduce everything
+
+Python 3.11 or later, an ordinary CPU, no GPU.
+
+```sh
+python -m venv env
+env/bin/pip install -r benchmarks/requirements.txt          # Windows: env\Scripts\pip
+
+env/bin/python verification/verify_math.py                   # about 1.5 minutes
+env/bin/python benchmarks/hdc_benchmark.py --out benchmarks/results/hdc-rerun    # about 5 minutes on one core
+env/bin/python benchmarks/plan_benchmark.py --out benchmarks/results/plan-rerun  # about 5 minutes on one core
+```
+
+Add `--jobs 4` to either benchmark to run seeds in parallel: accuracy is identical, timings are noisier.
+Each run prints a fingerprint. Compare it with the supplied one:
+
+| Run | Fingerprint |
+|---|---|
+| `verification/verify_math.py` | `a1ac886ba8005153` |
+| `benchmarks/hdc_benchmark.py` | `1e2acd55b1e8a0d3` (covers every accuracy number except the neural network's) |
+| `benchmarks/plan_benchmark.py` | `7927bf984156f557` |
+
+Both benchmark fingerprints were reproduced from a clean install on 2026-12-29. Timings depend on the machine and are
+never part of a fingerprint.
+
+`python tools/build_viewer.py` regenerates `docs/index.html` from the results files.
+
+## Status in one paragraph
+
+Hypervectors recognised the right cyber situation 99.7% of the time with half the facts missing and 20% of the rest
+false, updated without retraining in under a millisecond, and replanned exactly after a spoofed source was withdrawn.
+A well-built table matched them on flat situations and beat them on multi-step plans, so the proposed design uses
+hypervectors as a compact shortlist and exchange layer in front of an exact plan graph. Of the six mathematical checks,
+one holds as stated and five hold under conditions the proposal must state; see `verification/results.md`.
+
+## Handling
+
+- The topic is export controlled. This repository holds only general methods, public sources and synthetic data. It
+  holds no real network, vulnerability, threat or mission data, and nothing non-public from the prime team.
+- Keep the repository private and invite only reviewers the prime team names. A GitHub Pages site can be public even
+  when the repository is private, so confirm with the team before enabling it.
+- No license is granted. All rights reserved until terms are agreed. The code does not copy GPL-3.0 code from
+  SHD-CCP-core or Polycentric-Orchestrator.

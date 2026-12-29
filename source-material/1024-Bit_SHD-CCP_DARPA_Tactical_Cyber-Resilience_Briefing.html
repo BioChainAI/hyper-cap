@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>1024-Bit SHD-CCP — DARPA Tactical Cyber-Resilience Briefing</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing style) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series, in order of use */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Shared semantic, focus, tint, type, spacing & motion tokens */
+      --positive: #2b6e52;
+      --warning: #d99000;
+      --focus: #1f4e5f;
+      --positive-bg: #ebf4ef;
+      --warning-bg: #fdf5e3;
+      --error-bg: #fbeceb;
+      --secondary-bg: #e9f0f3;
+      --gold-chip-bg: #f5e6c4;
+      --btn-secondary-border: #c8c4b8;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.25rem, 1.35rem + 3.1vw, 3.6rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    p + p {
+      margin-top: var(--space-md);
+    }
+
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+      max-width: 24ch;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.4;
+      color: var(--secondary);
+      margin-top: var(--space-md);
+      max-width: 62ch;
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      margin-bottom: var(--space-sm);
+      max-width: 34ch;
+    }
+    .section-standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      color: var(--secondary);
+      font-size: 1.0625rem;
+      line-height: 1.45;
+      margin-bottom: var(--space-lg);
+      max-width: 66ch;
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Jump index strip */
+    .briefing-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .nav-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-anchor:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Figure cards & grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-card .card-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.65rem, 1.35rem + 1vw, 2.15rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-card .card-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Prose + Interactive split layouts */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .split-grid-equal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Aside / methodology callout */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Buttons & Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--btn-secondary-border);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover {
+      background: var(--on-surface);
+      border-color: var(--on-surface);
+    }
+    .btn.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 2px var(--secondary-bg);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Tags / Status pills */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tag-gold {
+      background: var(--gold-chip-bg);
+      color: var(--tertiary);
+    }
+    .tag-ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-warn {
+      background: var(--warning-bg);
+      color: var(--tertiary);
+    }
+    .tag-err {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .tag-info {
+      background: var(--secondary-bg);
+      color: var(--secondary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table.briefing-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    table.briefing-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: var(--section-rule);
+      background: var(--surface-container-low);
+    }
+    table.briefing-table td {
+      padding: var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+    }
+    table.briefing-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.briefing-table tr.highlight-col td.shd-col {
+      background: var(--secondary-bg);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    table.briefing-table tr.is-focused {
+      background: var(--surface-container);
+    }
+
+    /* Section 01: Fault Simulation Visual */
+    .sim-canvas-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .arch-node-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .arch-node {
+      padding: var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .arch-node.is-entangled {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .arch-node.is-noisy {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--tertiary);
+    }
+    .arch-node.is-isolated {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .arch-node.is-healthy {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .mono-readout {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--secondary);
+      color: var(--on-surface);
+    }
+
+    /* Section 02: 16-Lane Super-Packet & 64-Bit Atom */
+    .lane-strip {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .lane-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      min-height: 54px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      font-family: var(--font-label);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .lane-btn:hover {
+      background: var(--surface-container);
+    }
+    .lane-btn.is-selected {
+      background: var(--secondary-bg);
+      box-shadow: 0 0 0 2px var(--secondary);
+      border-color: var(--secondary);
+    }
+    .lane-btn.is-quarantined {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    .lane-btn.is-quarantined.is-selected {
+      box-shadow: 0 0 0 2px var(--error);
+    }
+    .lane-id {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .lane-state {
+      font-size: 0.6875rem;
+      color: var(--positive);
+      text-transform: uppercase;
+    }
+    .lane-btn.is-quarantined .lane-state {
+      color: var(--error);
+    }
+
+    /* 64-bit atom bit-budget bar */
+    .bit-bar {
+      display: grid;
+      grid-template-columns: 32fr 16fr 8fr 8fr;
+      gap: 2px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: var(--card-border);
+    }
+    .bit-seg {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-primary);
+    }
+    .bit-seg-quat { background: var(--data-1); }
+    .bit-seg-scaler { background: var(--data-3); }
+    .bit-seg-spin { background: var(--data-2); color: var(--on-primary-container); }
+    .bit-seg-form { background: var(--primary); }
+    .bit-seg-form.is-bypass { background: var(--error); color: var(--on-error); }
+
+    .atom-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .atom-field-card {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .atom-field-card .field-bits {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .atom-field-card .field-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0.15rem 0;
+    }
+    .atom-field-card .field-hex {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      display: inline-block;
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--badge-radius);
+      margin-bottom: 0.25rem;
+    }
+
+    /* 12-Kernel Execution Fabric Grid */
+    .kernel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .kernel-cell {
+      padding: var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-size: 0.8125rem;
+    }
+    .kernel-cell .k-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .kernel-cell.is-handling-quarantine {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+    }
+
+    /* Section 03: Panmagic 12x12 Grid */
+    .torus-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .panmagic-grid-wrap {
+      overflow-x: auto;
+      padding-bottom: var(--space-xs);
+    }
+    .panmagic-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(34px, 1fr));
+      gap: 2px;
+      min-width: 440px;
+    }
+    .pm-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 34px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pm-cell:hover {
+      background: var(--surface-container-high);
+    }
+    .pm-cell.in-syndrome-line {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .pm-cell.is-tampered {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+      font-weight: 700;
+    }
+
+    .syndrome-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .syndrome-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .syndrome-row.is-deviated {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+    .syndrome-row.is-clean {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    /* Section 03 Layer 3: TQF Lab */
+    .tqf-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      width: 100%;
+    }
+    .field-select {
+      padding-right: 2rem;
+    }
+    .formula-box {
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      overflow-x: auto;
+    }
+    .tqf-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .tqf-stat {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .tqf-stat .tqf-k {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .tqf-stat .tqf-v {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.15rem;
+    }
+
+    /* Section 04: Operational Envelope & DARPA Cards */
+    .envelope-slider {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+    .envelope-svg-wrap {
+      min-height: 220px;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .darpa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .darpa-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .darpa-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Card container queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 560px) {
+      .lane-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .kernel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .arch-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Mobile page breakpoint */
+    @media (max-width: 880px) {
+      .split-grid, .split-grid-equal, .torus-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .bit-bar {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER / EXECUTIVE BRIEFING -->
+    <header class="section-block">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Research Grant Proposal</span>
+          <span class="dossier-meta">DARPA Tactical Cyber-Resilience · Protocol Brief</span>
+        </div>
+        <span class="dossier-meta">Native 128-Byte L1 Frame</span>
+      </div>
+
+      <div>
+        <h1 class="title">1024-Bit Symbolic High-Dimensional Context Compression Protocol</h1>
+        <p class="standfirst">
+          Decoupling network topology from parameter payloads into a hardware-aligned 16-lane super-packet for constant-time $O(1)$ fault quarantine and sub-microsecond closed-form self-healing.
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <div class="card-kicker">Super-Packet Footprint</div>
+          <div class="value">1,024 bits</div>
+          <div class="card-note">16 coupled 64-bit atoms mapped natively to a single 128-byte L1 cache line.</div>
+        </article>
+        <article class="figure-card">
+          <div class="card-kicker">Address &amp; Fault Lookup</div>
+          <div class="value">O(1)</div>
+          <div class="card-note">Constant-time codex routing via 8-bit Structural Form IDs and 32-bit quaternion pointers.</div>
+        </article>
+        <article class="figure-card">
+          <div class="card-kicker">Panmagic Torus Invariant</div>
+          <div class="value">S = 870</div>
+          <div class="card-note">12 × 12 pandiagonal matrix (<code>1…144</code>) yielding 4-way integer syndrome localization.</div>
+        </article>
+        <article class="figure-card">
+          <div class="card-kicker">Recovery Envelope</div>
+          <div class="value">25%–37.5%</div>
+          <div class="card-note">Sub-packet corruption band guaranteed for full algebraic LFC + TQF reconstruction.</div>
+        </article>
+      </div>
+
+      <nav class="briefing-nav" aria-label="Proposal sections">
+        <a class="nav-anchor" href="#sec-paradigm"><span class="index-num">01</span> Paradigm Shift</a>
+        <a class="nav-anchor" href="#sec-microarch"><span class="index-num">02</span> 16-Lane Super-Packet &amp; 12 Kernels</a>
+        <a class="nav-anchor" href="#sec-healing"><span class="index-num">03</span> Three-Layer Self-Healing</a>
+        <a class="nav-anchor" href="#sec-envelope"><span class="index-num">04</span> Envelope &amp; DARPA Mandates</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 01: PARADIGM SHIFT -->
+    <section id="sec-paradigm" class="section-block">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 01</span>
+          <span class="dossier-meta">Strategic Paradigm Shift</span>
+        </div>
+        <span class="dossier-meta">SHD-CCP vs. Legacy Computing</span>
+      </div>
+
+      <div>
+        <h2 class="section-title">Dense neural networks entangle failure; flat HDC averages noise; SHD-CCP isolates faults in O(1) time</h2>
+        <p class="section-standfirst">
+          Tactical edge nodes operating in contested RF and cyber environments cannot afford global checkpoint rollbacks or O(N) searches across unstructured 10,000-bit vectors.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <p>
+            In standard dense neural networks, internal weights and execution paths are densely entangled across unbounded tensor spaces. A single adversarial bit-flip, payload injection, or bus-level tamper propagates laterally across layers, forcing full checkpoint rollbacks or energy-intensive gradient retraining—operations that are non-viable during real-time tactical engagements.
+          </p>
+          <p>
+            Legacy flat binary hyperdimensional computing (HDC) trades weight entanglement for redundancy by spreading unindexed representations across 10,000-bit to 16,384-bit random vectors. Without structural indexing, compute nodes must run expensive $O(N)$ Hamming or cosine distance searches and can detect tampering only after the global Signal-to-Noise Ratio (SNR) degrades past recovery thresholds.
+          </p>
+          <p>
+            <strong>SHD-CCP executes a clean architectural break:</strong> it decouples network topology from parameter payloads inside a compact 1024-bit structured frame (128 bytes). Embedding discrete 8-bit Structural Form IDs within every 64-bit atom unlocks instant $O(1)$ codex lookups and coordinate-level quarantine—eliminating cache-line split penalties and guaranteeing fixed-latency bus execution.
+          </p>
+        </div>
+
+        <div class="figure-card card-wrapper sim-canvas-box">
+          <div class="dossier-bar">
+            <div class="dossier-bar-left">
+              <span class="index-num">INTERACTIVE</span>
+              <span class="dossier-meta">Single-Bit Tamper Propagation Simulator</span>
+            </div>
+            <span id="sim-status-tag" class="tag tag-ok">Nominal State</span>
+          </div>
+
+          <div class="btn-row" role="group" aria-label="Select architecture to simulate">
+            <button type="button" class="btn btn-secondary" id="arch-btn-nn" onclick="selectParadigm('nn')">Dense Neural Net</button>
+            <button type="button" class="btn btn-secondary" id="arch-btn-hdc" onclick="selectParadigm('hdc')">Flat Binary HDC</button>
+            <button type="button" class="btn btn-secondary is-active" id="arch-btn-shd" onclick="selectParadigm('shd')">1024-Bit SHD-CCP</button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-danger" onclick="injectParadigmFault()">Inject Adversarial Bit-Flip</button>
+            <button type="button" class="btn btn-secondary" onclick="resetParadigmFault()">Reset Node</button>
+          </div>
+
+          <div id="paradigm-nodes" class="arch-node-grid" aria-live="polite"></div>
+          <div id="paradigm-readout" class="mono-readout"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="briefing-table">
+          <thead>
+            <tr>
+              <th>Architectural Dimension</th>
+              <th>Standard Neural Networks</th>
+              <th>Flat Binary HDC (~10k-bit)</th>
+              <th>1024-Bit SHD-CCP Protocol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-footprint" class="highlight-col">
+              <td><strong>Frame Footprint</strong></td>
+              <td>Unbounded dense tensors</td>
+              <td>10,000–16,384 unstructured bits</td>
+              <td class="shd-col">1,024 bits (Native 128-byte L1 cache line)</td>
+            </tr>
+            <tr id="row-lookup" class="highlight-col">
+              <td><strong>Lookup Complexity</strong></td>
+              <td>O(N) matrix traversal</td>
+              <td>O(N) Hamming / cosine search</td>
+              <td class="shd-col">O(1) quaternion codex pointer</td>
+            </tr>
+            <tr id="row-localization" class="highlight-col">
+              <td><strong>Tamper Localization</strong></td>
+              <td>Coarse (global layer-level drift)</td>
+              <td>Statistical (global SNR drop)</td>
+              <td class="shd-col">Exact (coordinate &amp; kernel ID)</td>
+            </tr>
+            <tr id="row-recovery" class="highlight-col">
+              <td><strong>Recovery Mechanism</strong></td>
+              <td>Full retraining / model rollback</td>
+              <td>Majority-vote noise averaging</td>
+              <td class="shd-col">Local algebraic reconstruction</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 02: MICRO-ARCHITECTURAL FRAMEWORK -->
+    <section id="sec-microarch" class="section-block">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 02</span>
+          <span class="dossier-meta">Micro-Architectural Framework</span>
+        </div>
+        <span class="dossier-meta">16-Lane Super-Packet &amp; 12-Kernel Fabric</span>
+      </div>
+
+      <div>
+        <h2 class="section-title">Sixteen 64-bit atoms map to a 16-stream cubic topology routed across 12 orthogonal kernels</h2>
+        <p class="section-standfirst">
+          Binding neural activations to dynamic geometric coordinates—never static memory offsets—lets the hardware quarantine any compromised lane in O(1) time while 15 intact lanes continue forward inference.
+        </p>
+      </div>
+
+      <div class="figure-card card-wrapper">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">INTERACTIVE</span>
+            <span class="dossier-meta">1024-Bit Super-Packet &amp; 64-Bit Atom Inspector</span>
+          </div>
+          <span id="packet-health-badge" class="tag tag-ok">16 / 16 Lanes Active</span>
+        </div>
+
+        <p style="margin-bottom: var(--space-md);">
+          Select any of the 16 coupled lanes below (matching a 16-stream trefoil-knot / octant-paired cubic topology) to inspect its 64-bit atom bit budget, or inject a tamper to observe $O(1)$ Structural Form ID quarantine.
+        </p>
+
+        <div id="lane-strip" class="lane-strip" role="group" aria-label="16 super-packet lanes"></div>
+
+        <div style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--card-border);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <div>
+              <span class="index-num" id="selected-lane-label">LANE 00</span>
+              <strong style="margin-left: var(--space-xs);" id="selected-lane-role">Octant 0+ · Primary Symbolic Anchor</strong>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-danger" id="btn-quarantine-lane" onclick="toggleSelectedLaneFault()">Flip Form ID to Quarantine</button>
+              <button type="button" class="btn btn-secondary" onclick="restoreAllLanes()">Restore All 16 Lanes</button>
+            </div>
+          </div>
+
+          <div class="bit-bar" aria-label="64-bit atom bit budget">
+            <div class="bit-seg bit-seg-quat"><strong>32 bits</strong><span>Quaternion Ptr</span></div>
+            <div class="bit-seg bit-seg-scaler"><strong>16 bits</strong><span>Payload Scaler</span></div>
+            <div class="bit-seg bit-seg-spin"><strong>8 bits</strong><span>Spin-Class</span></div>
+            <div class="bit-seg bit-seg-form" id="bit-seg-form"><strong>8 bits</strong><span id="bit-seg-form-txt">Form ID</span></div>
+          </div>
+
+          <div id="atom-fields-grid" class="atom-fields-grid" style="margin-top: var(--space-md);"></div>
+        </div>
+      </div>
+
+      <div class="split-grid-equal">
+        <div class="figure-card card-wrapper">
+          <div class="dossier-bar">
+            <div class="dossier-bar-left">
+              <span class="index-num">FABRIC</span>
+              <span class="dossier-meta">12-Kernel Orthogonal Execution Plane</span>
+            </div>
+            <span class="tag tag-info">Rhombic Dodecahedron</span>
+          </div>
+          <p style="margin-bottom: var(--space-md);">
+            Super-packets route across 12 independent geometric transformation planes mapped onto the 12 faces of a rhombic dodecahedron (or a 12-channel Clifford-torus lattice).
+          </p>
+          <div id="kernel-grid" class="kernel-grid"></div>
+        </div>
+
+        <div class="aside-box">
+          <div class="aside-label">Surgical O(1) Quarantine Protocol</div>
+          <h3 class="sub-heading">Uninterrupted forward pass during lane reconstruction</h3>
+          <p>
+            When a bit flip, spoofed payload scaler, or chiral parity mismatch strikes a single lane, the kernel fabric immediately flips that lane’s <strong>8-bit Structural Form ID</strong> to hardware quarantine/bypass (<code>0xFF</code>).
+          </p>
+          <p>
+            Because coordinates are decoupled from static memory addresses, corruption cannot leak laterally. The remaining <strong>15 intact lanes</strong> sustain full forward inference throughput while the quarantined lane undergoes closed-form algebraic reconstruction.
+          </p>
+          <div id="fabric-live-note" class="mono-readout" style="margin-top: var(--space-md);">
+            ACTIVE STREAMS: 16 / 16 · QUARANTINED: NONE · FORWARD PASS: NOMINAL
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: DETERMINISTIC THREE-LAYER SELF-HEALING -->
+    <section id="sec-healing" class="section-block">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 03</span>
+          <span class="dossier-meta">Deterministic Three-Layer Self-Healing</span>
+        </div>
+        <span class="dossier-meta">Transport · Spatial · Mathematical</span>
+      </div>
+
+      <div>
+        <h2 class="section-title">Three interlocking algebraic layers detect, pinpoint, and regenerate state without rollbacks</h2>
+        <p class="section-standfirst">
+          Rather than non-deterministic noise averaging or expensive retraining, SHD-CCP pairs Linear Fractional Coding with a toroidal 12 × 12 panmagic defense and Rational Trigonometry quadrance invariants.
+        </p>
+      </div>
+
+      <!-- LAYER 1 -->
+      <article class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">LAYER 01</span>
+            <span class="dossier-meta">Transport &amp; Erasure — Linear Fractional Coding (LFC)</span>
+          </div>
+          <span class="tag tag-info">Chiral Parity Pre-Filter</span>
+        </div>
+        <div class="split-grid-equal">
+          <div>
+            <p>
+              At the transport layer, all 16 sub-packets inside a 1024-bit frame are encapsulated inside a <strong>Linear Fractional Coding (LFC)</strong> algebraic envelope that distributes payload entropy evenly across every execution lane.
+            </p>
+            <p>
+              If jamming, bus faults, or adversarial injections corrupt up to $k$ sub-packets, the surviving $16 - k$ intact lanes algebraically synthesize the missing 64-bit atoms in linear time—zero retransmissions, zero execution stalls.
+            </p>
+          </div>
+          <div class="aside-box">
+            <div class="aside-label">Local Frame Coherence Gate</div>
+            <p>
+              Prior to LFC envelope decoding, every sub-packet undergoes a chiral parity check comparing its <strong>8-bit dynamics/spin-class header</strong> against the expected <strong>32-bit quaternion phase signature</strong>. Spoofed payload scalers with mismatched headers are dropped immediately before algebraic synthesis begins.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- LAYER 2: PANMAGIC TORUS SIMULATOR -->
+      <article class="figure-card card-wrapper">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">LAYER 02</span>
+            <span class="dossier-meta">Spatial Moving-Target Defense — 12 × 12 Panmagic Torus</span>
+          </div>
+          <span id="pm-status-tag" class="tag tag-ok">All 48 Invariants = 870</span>
+        </div>
+
+        <p style="margin-bottom: var(--space-md);">
+          To defeat side-channel analysis and contiguous burst attacks, the 12 kernels and 16 packet lanes are swizzled across a <strong>12 × 12 pandiagonal magic square</strong> (<code>1…144</code>) on a continuous 2D torus where every row, column, main diagonal, and broken diagonal sums to <strong>S = 870</strong>. Click any cell below to inject a memory tamper and watch the 4-line integer syndrome pinpoint $(i, j)$ in $O(1)$ time—or rotate the torus with zero physical data copies.
+        </p>
+
+        <div class="torus-layout">
+          <div>
+            <div class="btn-row" style="margin-bottom: var(--space-md);">
+              <button type="button" class="btn btn-danger" onclick="tamperRandomCell()">Simulate Burst Tamper</button>
+              <button type="button" class="btn btn-primary" onclick="rotatePanmagicTorus()">Quaternion Phase Shift (Rotate Torus)</button>
+              <button type="button" class="btn btn-secondary" onclick="clearPanmagicTamper()">Clear Tamper</button>
+            </div>
+            <div class="panmagic-grid-wrap">
+              <div id="panmagic-grid" class="panmagic-grid" role="grid" aria-label="12 by 12 panmagic torus matrix"></div>
+            </div>
+          </div>
+
+          <div class="syndrome-list">
+            <div class="aside-box" style="margin-bottom: var(--space-xs);">
+              <div class="aside-label">O(1) Cross-Check Syndrome</div>
+              <div id="pm-coord-readout" class="mono-readout" style="background: var(--surface-container-low);">
+                TORUS SHIFT: (Δi = 0, Δj = 0) · STATUS: CLEAN
+              </div>
+            </div>
+            <div id="syn-row" class="syndrome-row is-clean"><span>Row Sum</span><span>870</span></div>
+            <div id="syn-col" class="syndrome-row is-clean"><span>Column Sum</span><span>870</span></div>
+            <div id="syn-rdiag" class="syndrome-row is-clean"><span>Right-Down Broken Diag</span><span>870</span></div>
+            <div id="syn-ldiag" class="syndrome-row is-clean"><span>Left-Down Broken Diag</span><span>870</span></div>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">
+              Because panmagic invariants hold under cyclic toroidal translation, a single quaternion phase shift instantly invalidates an adversary’s mapped memory layout at zero copy cost.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- LAYER 3: TQF CLOSED-FORM HEALING -->
+      <article class="figure-card card-wrapper">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">LAYER 03</span>
+            <span class="dossier-meta">Mathematical State Regeneration — Triple Quadrance Formulas</span>
+          </div>
+          <span id="tqf-badge" class="tag tag-ok">Δ_TQF = 0 (Verified)</span>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <p>
+              Floating-point neural networks suffer from rounding drift that masks subtle weight poisoning. SHD-CCP replaces transcendental calculations ($\sin, \cos, \arctan$) with exact <strong>Rational Trigonometry Quadrance</strong> ($Q = \Delta x^2 + \Delta y^2 + \Delta z^2$) evaluated over integer or fixed-point Multiply-Accumulate (MAC) hardware.
+            </p>
+            <div class="formula-box" style="margin: var(--space-md) 0;">
+              <p style="margin-bottom: var(--space-xs); font-size: 0.875rem; color: var(--on-surface-variant);">
+                <strong>Exact Triple Quad Formula (TQF) Identity:</strong>
+              </p>
+              <div>$$(Q_1 + Q_2 + Q_3)^2 = 2(Q_1^2 + Q_2^2 + Q_3^2)$$</div>
+              <p style="margin-top: var(--space-sm); margin-bottom: var(--space-xs); font-size: 0.875rem; color: var(--on-surface-variant);">
+                <strong>Implied Fourth Closed-Form Restoration:</strong>
+              </p>
+              <div>$$Q_3 = Q_1 + Q_2 \pm 2\sqrt{Q_1 Q_2}$$</div>
+            </div>
+            <p>
+              Any unauthorized perturbation produces a non-zero algebraic residual ($\Delta_{\text{TQF}} \neq 0$). Once Layers 1 and 2 localize the corrupted node $Q_3$ between intact anchors $(Q_1, Q_2)$, hardware evaluates the closed-form equation to snap $Q_3$ back to its exact manifold in sub-microsecond latency.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="tqf-controls">
+              <div class="field-group">
+                <label for="tqf-preset">Anchor Triad Preset</label>
+                <select id="tqf-preset" class="field-select" onchange="applyTqfPreset(this.value)">
+                  <option value="4,9,25">Q₁=4, Q₂=9 → Valid Q₃∈{1, 25}</option>
+                  <option value="9,16,49">Q₁=9, Q₂=16 → Valid Q₃∈{1, 49}</option>
+                  <option value="2,8,18">Q₁=2, Q₂=8 → Valid Q₃∈{2, 18}</option>
+                  <option value="16,25,81">Q₁=16, Q₂=25 → Valid Q₃∈{1, 81}</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="tqf-q3-input">Node State Q₃ (Exact Integer)</label>
+                <input type="number" id="tqf-q3-input" class="field-input" value="25" min="0" max="500" oninput="updateTqfFromInput(this.value)">
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-danger" onclick="poisonTqfState()">Inject Weight Poisoning (+7)</button>
+              <button type="button" class="btn btn-primary" onclick="healTqfState()">Snap to Valid Manifold (Closed-Form Heal)</button>
+            </div>
+
+            <div class="tqf-metrics">
+              <div class="tqf-stat">
+                <div class="tqf-k">Anchors (Q₁, Q₂)</div>
+                <div class="tqf-v" id="tqf-anchors-val">4, 9</div>
+              </div>
+              <div class="tqf-stat">
+                <div class="tqf-k">Residual Δ_TQF</div>
+                <div class="tqf-v" id="tqf-residual-val">0</div>
+              </div>
+              <div class="tqf-stat">
+                <div class="tqf-k">Valid Roots (Q₁+Q₂±2√Q₁Q₂)</div>
+                <div class="tqf-v" id="tqf-roots-val">25 or 1</div>
+              </div>
+            </div>
+
+            <div id="tqf-log" class="mono-readout">
+              EXACT MAC CHECK: (4 + 9 + 25)² = 1444 == 2(16 + 81 + 625) = 1444 · Δ_TQF = 0
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 04: OPERATIONAL ENVELOPE & DARPA ALIGNMENT -->
+    <section id="sec-envelope" class="section-block">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 04</span>
+          <span class="dossier-meta">DARPA Strategic Alignment &amp; SWaP-C</span>
+        </div>
+        <span class="dossier-meta">Operational Corruption Envelope</span>
+      </div>
+
+      <div>
+        <h2 class="section-title">Guaranteed algebraic recovery up to 37.5% frame corruption with strict SWaP-C determinism</h2>
+        <p class="section-standfirst">
+          Double-redundant LFC parity prioritizes control authority in the 8-bit Form IDs and 32-bit quaternion pointers, while exact integer MACs strip out power-hungry transcendental units.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE CORRUPTION ENVELOPE -->
+      <article class="figure-card card-wrapper">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">INTERACTIVE</span>
+            <span class="dossier-meta">Bounded Operational Corruption Envelope</span>
+          </div>
+          <span id="env-regime-tag" class="tag tag-ok">Nominal · 0% Loss</span>
+        </div>
+
+        <div class="split-grid">
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="field-group">
+              <label for="env-slider">Simulated Sub-Packet Loss per 1024-Bit Frame (<span id="env-slider-readout">0 of 16 lanes · 0.0%</span>)</label>
+              <input type="range" id="env-slider" class="envelope-slider" min="0" max="10" step="1" value="0" oninput="updateEnvelope(this.value)">
+            </div>
+
+            <div class="tqf-metrics">
+              <div class="tqf-stat">
+                <div class="tqf-k">Intact Lanes</div>
+                <div class="tqf-v" id="env-intact-val">16 / 16</div>
+              </div>
+              <div class="tqf-stat">
+                <div class="tqf-k">LFC + TQF Restored</div>
+                <div class="tqf-v" id="env-restored-val">0</div>
+              </div>
+              <div class="tqf-stat">
+                <div class="tqf-k">Refinement Shed</div>
+                <div class="tqf-v" id="env-shed-val">0</div>
+              </div>
+            </div>
+
+            <div id="env-explanation" class="mono-readout">
+              NOMINAL: All 16 lanes active. Double-redundant LFC parity guards 8-bit Structural Form IDs and 32-bit Quaternion Pointers.
+            </div>
+          </div>
+
+          <div class="envelope-svg-wrap">
+            <svg id="envelope-svg" viewBox="0 0 540 210" width="100%" height="100%" role="img" aria-label="Operational corruption envelope diagram from 0 percent to 62.5 percent sub-packet loss">
+              <rect x="20" y="24" width="500" height="24" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+              <!-- Nominal zone (0%) -->
+              <rect x="20" y="24" width="35" height="24" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="1"></rect>
+              <!-- Deterministic recovery zone (up to 37.5% = 6/16) -->
+              <rect x="55" y="24" width="265" height="24" fill="var(--secondary-bg)" stroke="var(--secondary)" stroke-width="1"></rect>
+              <!-- Highlighted 25%-37.5% threshold band -->
+              <rect x="215" y="24" width="105" height="24" fill="var(--gold-chip-bg)" stroke="var(--warning)" stroke-width="1.5"></rect>
+              <!-- Graceful degradation zone (>37.5%) -->
+              <rect x="320" y="24" width="200" height="24" fill="var(--error-bg)" stroke="var(--error)" stroke-width="1"></rect>
+
+              <text x="24" y="16" font-family="Geist Mono, monospace" font-size="10" fill="var(--on-surface-variant)">0% NOMINAL</text>
+              <text x="112" y="16" font-family="Geist Mono, monospace" font-size="10" fill="var(--secondary)">DETERMINISTIC RECOVERY</text>
+              <text x="218" y="64" font-family="Geist Mono, monospace" font-size="10" fill="var(--tertiary)">25.0%–37.5% LFC THRESHOLD</text>
+              <text x="345" y="16" font-family="Geist Mono, monospace" font-size="10" fill="var(--error)">GRACEFUL DEGRADATION (&gt;37.5%)</text>
+
+              <!-- 16 lane state blocks -->
+              <g id="env-lane-rects"></g>
+
+              <!-- Dynamic marker -->
+              <line id="env-marker-line" x1="20" y1="20" x2="20" y2="56" stroke="var(--on-surface)" stroke-width="2.5"></line>
+              <circle id="env-marker-dot" cx="20" cy="36" r="5" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"></circle>
+
+              <text x="20" y="196" font-family="Geist Mono, monospace" font-size="11" fill="var(--on-surface-variant)">16-LANE FRAME STATUS (ACTIVE · LFC/TQF RECONSTRUCTED · SHED REFINEMENT)</text>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- DARPA ALIGNMENT -->
+      <div class="darpa-grid">
+        <article class="darpa-card">
+          <div class="darpa-card-head">
+            <span class="index-num">01 · DARPA I2O</span>
+            <span class="tag tag-gold">Security-by-Design</span>
+          </div>
+          <h3 class="sub-heading">Information Innovation Office</h3>
+          <p>
+            Embeds security directly into hardware execution mechanics via zero-overhead panmagic spatial moving-target defense and $O(1)$ cross-check integer syndromes—localizing tampering before corruption disrupts execution.
+          </p>
+        </article>
+
+        <article class="darpa-card">
+          <div class="darpa-card-head">
+            <span class="index-num">02 · HYPER-CAP</span>
+            <span class="tag tag-info">Neuro-Symbolic</span>
+          </div>
+          <h3 class="sub-heading">Replanning Under Obfuscation</h3>
+          <p>
+            Sustains real-time cognitive replanning and symbolic logic under hostile RF jamming and cyber injections by encapsulating control dynamics and continuous quaternion pointers in structured 1024-bit frames.
+          </p>
+        </article>
+
+        <article class="darpa-card">
+          <div class="darpa-card-head">
+            <span class="index-num">03 · AMCOM-DI</span>
+            <span class="tag tag-ok">Local Refinement</span>
+          </div>
+          <h3 class="sub-heading">Closed-Form State Recovery</h3>
+          <p>
+            Adapts internal representations locally on deployed edge nodes without cloud links or offline retraining—achieving sub-microsecond self-healing through TQF “Implied Fourth” state regeneration.
+          </p>
+        </article>
+      </div>
+
+      <!-- SWaP-C & ENGINEERING TRADE-OFFS -->
+      <div class="split-grid-equal">
+        <aside class="aside-box">
+          <div class="aside-label">SWaP-C &amp; Latency Determinism</div>
+          <h3 class="sub-heading">Zero hardware transcendental logic units</h3>
+          <p>
+            Executing all TQF quadrance checks via exact integer and fixed-point MAC operations eliminates hardware $\sin$, $\cos$, and $\arctan$ logic—shrinking silicon footprint, complexity, and thermal dissipation. Mapping the 1024-bit frame to a single 128-byte L1 cache line and single GPU/FPGA bus transaction guarantees predictable latency bounds.
+          </p>
+        </aside>
+
+        <aside class="aside-box">
+          <div class="aside-label">Header Protection Priority</div>
+          <h3 class="sub-heading">Asymmetric redundancy for control authority</h3>
+          <p>
+            Unlike flat 10,000-bit hypervectors where every bit holds uniform statistical weight, SHD-CCP concentrates routing authority inside its 8-bit Structural Form IDs and 32-bit quaternion pointers. Applying double-redundant LFC parity to those control fields isolates routing from spoofing without inflating memory overhead.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SOURCE ATTRIBUTION FOOTER -->
+    <footer style="border-top: var(--section-rule); padding-top: var(--space-md); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm);">
+      <span class="dossier-meta">Source: Research Grant Proposal — 1024-Bit Symbolic High-Dimensional Context Compression Protocol (SHD-CCP) for DARPA Tactical Cyber-Resilience</span>
+      <span class="dossier-meta">Self-Contained Interactive Technical Briefing</span>
+    </footer>
+  </main>
+
+  <script>
+    /* =========================================================================
+       SECTION 01: PARADIGM FAULT SIMULATOR
+       ========================================================================= */
+    const PARADIGM_META = {
+      nn: {
+        label: `Dense Neural Network`,
+        nodes: [
+          { id: `W[0..k]`, desc: `Entangled Weights` },
+          { id: `L1_ACT`, desc: `Layer 1 Activations` },
+          { id: `L2_ACT`, desc: `Layer 2 Activations` },
+          { id: `L3_OUT`, desc: `Inference Output` }
+        ],
+        healthyReadout: `DENSE NN NOMINAL: Unbounded tensor space. Lookup requires O(N) matrix traversal across coupled layers.`,
+        faultReadout: `CATASTROPHIC DRIFT: Bit-flip in W[0..k] propagates laterally through L1→L2→L3. Requires full checkpoint rollback or gradient retraining.`
+      },
+      hdc: {
+        label: `Flat Binary HDC`,
+        nodes: [
+          { id: `BV[0..4k]`, desc: `Unindexed Bits` },
+          { id: `BV[4..8k]`, desc: `Unindexed Bits` },
+          { id: `BV[8..12k]`, desc: `Unindexed Bits` },
+          { id: `BV[12..16k]`, desc: `Cosine / Hamming` }
+        ],
+        healthyReadout: `FLAT HDC NOMINAL: 10,000–16,384 unstructured bits. Every query requires O(N) Hamming or cosine distance scan.`,
+        faultReadout: `STATISTICAL DEGRADATION: Bit-flip blends into vector noise; localization impossible until global SNR drops below majority-vote threshold.`
+      },
+      shd: {
+        label: `1024-Bit SHD-CCP`,
+        nodes: [
+          { id: `LANE 00`, desc: `Form ID 0x1A` },
+          { id: `LANE 01`, desc: `Form ID 0x2C` },
+          { id: `LANE 02`, desc: `Form ID 0x3F` },
+          { id: `LANE 03..15`, desc: `13 Active Streams` }
+        ],
+        healthyReadout: `SHD-CCP NOMINAL: 1024-bit frame aligned to 128-byte L1 cache line. O(1) quaternion codex lookup active.`,
+        faultReadout: `SURGICAL O(1) QUARANTINE: Tamper localized to LANE 01 (Form ID flipped → 0xFF Bypass). Remaining 15 lanes sustain uninterrupted inference while LFC + TQF reconstructs LANE 01.`
+      }
+    };
+
+    let activeParadigm = `shd`;
+    let paradigmFaultActive = false;
+
+    function selectParadigm(mode) {
+      activeParadigm = mode;
+      renderParadigmSim();
+    }
+
+    function injectParadigmFault() {
+      paradigmFaultActive = true;
+      renderParadigmSim();
+    }
+
+    function resetParadigmFault() {
+      paradigmFaultActive = false;
+      renderParadigmSim();
+    }
+
+    function renderParadigmSim() {
+      const meta = PARADIGM_META[activeParadigm];
+      if (!meta) return;
+
+      const btnIds = { nn: `arch-btn-nn`, hdc: `arch-btn-hdc`, shd: `arch-btn-shd` };
+      Object.keys(btnIds).forEach(function (k) {
+        const b = document.getElementById(btnIds[k]);
+        if (b) b.classList.toggle(`is-active`, k === activeParadigm);
+      });
+
+      const statusTag = document.getElementById(`sim-status-tag`);
+      if (statusTag) {
+        if (!paradigmFaultActive) {
+          statusTag.className = `tag tag-ok`;
+          statusTag.textContent = `Nominal State`;
+        } else if (activeParadigm === `shd`) {
+          statusTag.className = `tag tag-info`;
+          statusTag.textContent = `O(1) Isolated · Inference Active`;
+        } else if (activeParadigm === `hdc`) {
+          statusTag.className = `tag tag-warn`;
+          statusTag.textContent = `Global SNR Degradation`;
+        } else {
+          statusTag.className = `tag tag-err`;
+          statusTag.textContent = `Systemic Layer Drift`;
+        }
+      }
+
+      const nodesEl = document.getElementById(`paradigm-nodes`);
+      if (nodesEl) {
+        nodesEl.innerHTML = meta.nodes.map(function (n, idx) {
+          let cls = `arch-node is-healthy`;
+          let stateLabel = `OK`;
+          if (paradigmFaultActive) {
+            if (activeParadigm === `nn`) {
+              cls = `arch-node is-entangled`;
+              stateLabel = idx === 0 ? `BIT-FLIP` : `DRIFT`;
+            } else if (activeParadigm === `hdc`) {
+              cls = `arch-node is-noisy`;
+              stateLabel = `SNR -δ`;
+            } else {
+              if (idx === 1) {
+                cls = `arch-node is-isolated`;
+                stateLabel = `BYPASS`;
+              } else {
+                cls = `arch-node is-healthy`;
+                stateLabel = `ACTIVE`;
+              }
+            }
+          }
+          return `<div class="${cls}"><strong>${n.id}</strong><span>${n.desc}</span><span>[${stateLabel}]</span></div>`;
+        }).join(``);
+      }
+
+      const readoutEl = document.getElementById(`paradigm-readout`);
+      if (readoutEl) {
+        readoutEl.textContent = paradigmFaultActive ? meta.faultReadout : meta.healthyReadout;
+      }
+    }
+
+    /* =========================================================================
+       SECTION 02: 16-LANE SUPER-PACKET & 12-KERNEL FABRIC
+       ========================================================================= */
+    const KERNEL_ROLES = [
+      `Dynamic Spatial Routing A`,
+      `Phase Conjugation Plane I`,
+      `Chiral Parity Verification α`,
+      `Boundary Quarantine Gate 1`,
+      `Manifold Projection X`,
+      `Dynamic Spatial Routing B`,
+      `Phase Conjugation Plane II`,
+      `Chiral Parity Verification β`,
+      `Boundary Quarantine Gate 2`,
+      `Manifold Projection Y`,
+      `Octant-Pair Synchronization`,
+      `Clifford-Torus Closure Check`
+    ];
+
+    const LANES = Array.from({ length: 16 }, function (_, i) {
+      const octant = Math.floor(i / 2);
+      const parity = i % 2 === 0 ? `+` : `-`;
+      const hexPad = (n, w) => n.toString(16).toUpperCase().padStart(w, `0`);
+      return {
+        index: i,
+        name: `Lane ${String(i).padStart(2, `0`)}`,
+        role: `Octant ${octant}${parity} · Trefoil Stream ${i}`,
+        quatPtr: `0x${hexPad(0x4A10B200 + i * 0x137F, 8)}`,
+        scaler: `0x${hexPad(0x3F80 + i * 0x0115, 4)}`,
+        spinHeader: `0x${hexPad(0x80 + i * 5, 2)}`,
+        formId: `0x${hexPad(0x10 + i * 3, 2)}`,
+        quarantined: false
+      };
+    });
+
+    let selectedLaneIdx = 0;
+
+    function selectLane(idx) {
+      selectedLaneIdx = idx;
+      renderMicroArch();
+    }
+
+    function toggleSelectedLaneFault() {
+      const lane = LANES[selectedLaneIdx];
+      if (!lane) return;
+      lane.quarantined = !lane.quarantined;
+      renderMicroArch();
+    }
+
+    function restoreAllLanes() {
+      LANES.forEach(function (l) { l.quarantined = false; });
+      renderMicroArch();
+    }
+
+    function renderMicroArch() {
+      const strip = document.getElementById(`lane-strip`);
+      const quarantinedCount = LANES.filter(function (l) { return l.quarantined; }).length;
+
+      if (strip) {
+        strip.innerHTML = LANES.map(function (l) {
+          const selCls = l.index === selectedLaneIdx ? ` is-selected` : ``;
+          const qCls = l.quarantined ? ` is-quarantined` : ``;
+          const stateText = l.quarantined ? `BYPASS` : `ACTIVE`;
+          return `<button type="button" class="lane-btn${selCls}${qCls}" onclick="selectLane(${l.index})">
+            <span class="lane-id">L${String(l.index).padStart(2, `0`)}</span>
+            <span class="lane-state">${stateText}</span>
+          </button>`;
+        }).join(``);
+      }
+
+      const healthBadge = document.getElementById(`packet-health-badge`);
+      if (healthBadge) {
+        const activeCount = 16 - quarantinedCount;
+        healthBadge.textContent = `${activeCount} / 16 Lanes Active`;
+        if (quarantinedCount === 0) {
+          healthBadge.className = `tag tag-ok`;
+        } else if (quarantinedCount <= 6) {
+          healthBadge.className = `tag tag-warn`;
+        } else {
+          healthBadge.className = `tag tag-err`;
+        }
+      }
+
+      const lane = LANES[selectedLaneIdx];
+      if (!lane) return;
+
+      const labelEl = document.getElementById(`selected-lane-label`);
+      const roleEl = document.getElementById(`selected-lane-role`);
+      const toggleBtn = document.getElementById(`btn-quarantine-lane`);
+      const formSeg = document.getElementById(`bit-seg-form`);
+      const formTxt = document.getElementById(`bit-seg-form-txt`);
+
+      if (labelEl) labelEl.textContent = lane.name.toUpperCase();
+      if (roleEl) roleEl.textContent = lane.role;
+      if (toggleBtn) {
+        toggleBtn.textContent = lane.quarantined ? `Restore Lane ${String(lane.index).padStart(2, `0`)}` : `Flip Form ID to Quarantine`;
+      }
+      if (formSeg) formSeg.classList.toggle(`is-bypass`, lane.quarantined);
+      if (formTxt) formTxt.textContent = lane.quarantined ? `BYPASS (0xFF)` : `Form ID (${lane.formId})`;
+
+      const fieldsEl = document.getElementById(`atom-fields-grid`);
+      if (fieldsEl) {
+        const displayedForm = lane.quarantined ? `0xFF (QUARANTINE)` : lane.formId;
+        fieldsEl.innerHTML = `
+          <div class="atom-field-card">
+            <div class="field-bits">32 BITS · 50.0% ATOM</div>
+            <div class="field-name">Compressed Quaternion Pointer</div>
+            <div class="field-hex">${lane.quatPtr}</div>
+            <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">Continuous geometric coordinates for O(1) codex address lookup.</div>
+          </div>
+          <div class="atom-field-card">
+            <div class="field-bits">16 BITS · 25.0% ATOM</div>
+            <div class="field-name">Payload Scaler</div>
+            <div class="field-hex">${lane.scaler}</div>
+            <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">Dynamic activation magnitudes and vector scaling factors.</div>
+          </div>
+          <div class="atom-field-card">
+            <div class="field-bits">8 BITS · 12.5% ATOM</div>
+            <div class="field-name">Dynamics / Spin-Class Header</div>
+            <div class="field-hex">${lane.spinHeader}</div>
+            <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">Rotational state, phase signature, and chiral parity key.</div>
+          </div>
+          <div class="atom-field-card">
+            <div class="field-bits">8 BITS · 12.5% ATOM</div>
+            <div class="field-name">Structural Form ID</div>
+            <div class="field-hex">${displayedForm}</div>
+            <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">Constant-time codex routing and O(1) quarantine switch.</div>
+          </div>
+        `;
+      }
+
+      const kernelGrid = document.getElementById(`kernel-grid`);
+      if (kernelGrid) {
+        kernelGrid.innerHTML = KERNEL_ROLES.map(function (role, idx) {
+          const isGate = quarantinedCount > 0 && (idx === 3 || idx === 8 || idx === 2 || idx === 7);
+          const cls = isGate ? `kernel-cell is-handling-quarantine` : `kernel-cell`;
+          return `<div class="${cls}">
+            <div class="k-num">KERNEL ${String(idx + 1).padStart(2, `0`)}</div>
+            <div>${role}</div>
+          </div>`;
+        }).join(``);
+      }
+
+      const noteEl = document.getElementById(`fabric-live-note`);
+      if (noteEl) {
+        const quarantinedNames = LANES.filter(function (l) { return l.quarantined; }).map(function (l) { return `L${String(l.index).padStart(2, `0`)}`; });
+        const qList = quarantinedNames.length > 0 ? quarantinedNames.join(`, `) : `NONE`;
+        const forwardState = quarantinedCount <= 6 ? `UNINTERRUPTED (${16 - quarantinedCount} ACTIVE)` : `SHEDDING REFINEMENT LANES`;
+        noteEl.textContent = `ACTIVE STREAMS: ${16 - quarantinedCount} / 16 · QUARANTINED: ${qList} · FORWARD PASS: ${forwardState}`;
+      }
+    }
+
+    /* =========================================================================
+       SECTION 03 LAYER 2: 12x12 PANMAGIC TORUS SIMULATOR (SUM S = 870)
+       ========================================================================= */
+    const PM_SA = [11, 1, 4, 9, 3, 5];
+    const PM_SB = [5, 11, 3, 1, 9, 4];
+
+    function buildBasePanmagic12() {
+      const grid = [];
+      for (let r = 0; r < 12; r++) {
+        const row = [];
+        for (let c = 0; c < 12; c++) {
+          const baseA = PM_SA[r % 6];
+          const a = c < 6 ? baseA : 11 - baseA;
+          const baseB = PM_SB[c % 6];
+          const b = r < 6 ? baseB : 11 - baseB;
+          row.push(1 + 12 * a + b);
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    const BASE_PANMAGIC = buildBasePanmagic12();
+    let torusShiftR = 2;
+    let torusShiftC = 3;
+    let tamperedCell = null; // { r, c, delta }
+
+    function getPanmagicValue(r, c) {
+      const srcR = (r - torusShiftR + 120) % 12;
+      const srcC = (c - torusShiftC + 120) % 12;
+      let val = BASE_PANMAGIC[srcR][srcC];
+      if (tamperedCell && tamperedCell.r === r && tamperedCell.c === c) {
+        val += tamperedCell.delta;
+      }
+      return val;
+    }
+
+    function clickPanmagicCell(r, c) {
+      if (tamperedCell && tamperedCell.r === r && tamperedCell.c === c) {
+        tamperedCell = null;
+      } else {
+        tamperedCell = { r: r, c: c, delta: 13 };
+      }
+      renderPanmagic();
+    }
+
+    function tamperRandomCell() {
+      const r = Math.floor(Math.random() * 12);
+      const c = Math.floor(Math.random() * 12);
+      tamperedCell = { r: r, c: c, delta: 17 };
+      renderPanmagic();
+    }
+
+    function rotatePanmagicTorus() {
+      torusShiftR = (torusShiftR + 5) % 12;
+      torusShiftC = (torusShiftC + 7) % 12;
+      if (tamperedCell) {
+        tamperedCell.r = (tamperedCell.r + 5) % 12;
+        tamperedCell.c = (tamperedCell.c + 7) % 12;
+      }
+      renderPanmagic();
+    }
+
+    function clearPanmagicTamper() {
+      tamperedCell = null;
+      renderPanmagic();
+    }
+
+    function renderPanmagic() {
+      const gridEl = document.getElementById(`panmagic-grid`);
+      if (!gridEl) return;
+
+      const t = tamperedCell;
+      const tRDiag = t ? (t.c - t.r + 12) % 12 : -1;
+      const tLDiag = t ? (t.c + t.r) % 12 : -1;
+
+      let html = ``;
+      for (let r = 0; r < 12; r++) {
+        for (let c = 0; c < 12; c++) {
+          const val = getPanmagicValue(r, c);
+          const isT = t && t.r === r && t.c === c;
+          const inLine = t && (
+            r === t.r ||
+            c === t.c ||
+            ((c - r + 12) % 12) === tRDiag ||
+            ((c + r) % 12) === tLDiag
+          );
+          const cls = isT ? `pm-cell is-tampered` : (inLine ? `pm-cell in-syndrome-line` : `pm-cell`);
+          html += `<button type="button" class="${cls}" onclick="clickPanmagicCell(${r},${c})" title="Cell (${r},${c}) = ${val}">${val}</button>`;
+        }
+      }
+      gridEl.innerHTML = html;
+
+      const statusTag = document.getElementById(`pm-status-tag`);
+      const coordReadout = document.getElementById(`pm-coord-readout`);
+      const synRow = document.getElementById(`syn-row`);
+      const synCol = document.getElementById(`syn-col`);
+      const synRDiag = document.getElementById(`syn-rdiag`);
+      const synLDiag = document.getElementById(`syn-ldiag`);
+
+      if (!t) {
+        if (statusTag) {
+          statusTag.className = `tag tag-ok`;
+          statusTag.textContent = `All 48 Invariants = 870`;
+        }
+        if (coordReadout) {
+          coordReadout.textContent = `TORUS PHASE SHIFT: (Δi=${torusShiftR}, Δj=${torusShiftC}) · STATUS: ALL INVARIANTS 870`;
+        }
+        if (synRow) { synRow.className = `syndrome-row is-clean`; synRow.innerHTML = `<span>Row Sum</span><span>870</span>`; }
+        if (synCol) { synCol.className = `syndrome-row is-clean`; synCol.innerHTML = `<span>Column Sum</span><span>870</span>`; }
+        if (synRDiag) { synRDiag.className = `syndrome-row is-clean`; synRDiag.innerHTML = `<span>Right-Down Broken Diag</span><span>870</span>`; }
+        if (synLDiag) { synLDiag.className = `syndrome-row is-clean`; synLDiag.innerHTML = `<span>Left-Down Broken Diag</span><span>870</span>`; }
+      } else {
+        let sumR = 0, sumC = 0, sumRD = 0, sumLD = 0;
+        for (let k = 0; k < 12; k++) {
+          sumR += getPanmagicValue(t.r, k);
+          sumC += getPanmagicValue(k, t.c);
+          sumRD += getPanmagicValue(k, (k + tRDiag) % 12);
+          sumLD += getPanmagicValue(k, (tLDiag - k + 12) % 12);
+        }
+        if (statusTag) {
+          statusTag.className = `tag tag-err`;
+          statusTag.textContent = `Syndrome Localized: (${t.r}, ${t.c})`;
+        }
+        if (coordReadout) {
+          coordReadout.textContent = `O(1) SYNDROME PINPOINT: (i=${t.r}, j=${t.c}) · PERTURBATION: +${t.delta} · SHIFT: (${torusShiftR},${torusShiftC})`;
+        }
+        if (synRow) { synRow.className = `syndrome-row is-deviated`; synRow.innerHTML = `<span>Row ${t.r} Sum</span><span>${sumR} (870 + ${t.delta})</span>`; }
+        if (synCol) { synCol.className = `syndrome-row is-deviated`; synCol.innerHTML = `<span>Col ${t.c} Sum</span><span>${sumC} (870 + ${t.delta})</span>`; }
+        if (synRDiag) { synRDiag.className = `syndrome-row is-deviated`; synRDiag.innerHTML = `<span>R-Diag d=${tRDiag}</span><span>${sumRD} (870 + ${t.delta})</span>`; }
+        if (synLDiag) { synLDiag.className = `syndrome-row is-deviated`; synLDiag.innerHTML = `<span>L-Diag d=${tLDiag}</span><span>${sumLD} (870 + ${t.delta})</span>`; }
+      }
+    }
+
+    /* =========================================================================
+       SECTION 03 LAYER 3: TRIPLE QUADRANCE FORMULA (TQF) LAB
+       ========================================================================= */
+    let tqfQ1 = 4;
+    let tqfQ2 = 9;
+    let tqfQ3 = 25;
+
+    function applyTqfPreset(val) {
+      const parts = val.split(`,`).map(Number);
+      if (parts.length !== 3) return;
+      tqfQ1 = parts[0];
+      tqfQ2 = parts[1];
+      tqfQ3 = parts[2];
+      const inp = document.getElementById(`tqf-q3-input`);
+      if (inp) inp.value = String(tqfQ3);
+      renderTqf();
+    }
+
+    function updateTqfFromInput(val) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n) || n < 0) return;
+      tqfQ3 = n;
+      renderTqf();
+    }
+
+    function poisonTqfState() {
+      tqfQ3 = tqfQ3 + 7;
+      const inp = document.getElementById(`tqf-q3-input`);
+      if (inp) inp.value = String(tqfQ3);
+      renderTqf();
+    }
+
+    function healTqfState() {
+      const cross = Math.round(2 * Math.sqrt(tqfQ1 * tqfQ2));
+      const rootPlus = tqfQ1 + tqfQ2 + cross;
+      const rootMinus = tqfQ1 + tqfQ2 - cross;
+      tqfQ3 = Math.abs(tqfQ3 - rootPlus) <= Math.abs(tqfQ3 - rootMinus) ? rootPlus : rootMinus;
+      const inp = document.getElementById(`tqf-q3-input`);
+      if (inp) inp.value = String(tqfQ3);
+      renderTqf();
+    }
+
+    function renderTqf() {
+      const lhs = Math.pow(tqfQ1 + tqfQ2 + tqfQ3, 2);
+      const rhs = 2 * (tqfQ1 * tqfQ1 + tqfQ2 * tqfQ2 + tqfQ3 * tqfQ3);
+      const residual = lhs - rhs;
+      const cross = Math.round(2 * Math.sqrt(tqfQ1 * tqfQ2));
+      const rootPlus = tqfQ1 + tqfQ2 + cross;
+      const rootMinus = tqfQ1 + tqfQ2 - cross;
+
+      const badge = document.getElementById(`tqf-badge`);
+      if (badge) {
+        if (residual === 0) {
+          badge.className = `tag tag-ok`;
+          badge.textContent = `Δ_TQF = 0 (Verified)`;
+        } else {
+          badge.className = `tag tag-err`;
+          badge.textContent = `Δ_TQF ≠ 0 (Corruption Flagged)`;
+        }
+      }
+
+      const anchorsEl = document.getElementById(`tqf-anchors-val`);
+      const resEl = document.getElementById(`tqf-residual-val`);
+      const rootsEl = document.getElementById(`tqf-roots-val`);
+      const logEl = document.getElementById(`tqf-log`);
+
+      if (anchorsEl) anchorsEl.textContent = `${tqfQ1}, ${tqfQ2}`;
+      if (resEl) resEl.textContent = String(residual);
+      if (rootsEl) rootsEl.textContent = `${rootPlus} or ${rootMinus}`;
+      if (logEl) {
+        const cmp = residual === 0 ? `==` : `!=`;
+        logEl.textContent = `EXACT MAC CHECK: (${tqfQ1} + ${tqfQ2} + ${tqfQ3})² = ${lhs} ${cmp} 2(${tqfQ1 * tqfQ1} + ${tqfQ2 * tqfQ2} + ${tqfQ3 * tqfQ3}) = ${rhs} · Δ_TQF = ${residual}`;
+      }
+    }
+
+    /* =========================================================================
+       SECTION 04: OPERATIONAL CORRUPTION ENVELOPE
+       ========================================================================= */
+    function updateEnvelope(val) {
+      const k = Math.max(0, Math.min(10, parseInt(val, 10) || 0));
+      const pct = ((k / 16) * 100).toFixed(1);
+
+      const sliderReadout = document.getElementById(`env-slider-readout`);
+      if (sliderReadout) sliderReadout.textContent = `${k} of 16 lanes · ${pct}%`;
+
+      const intact = 16 - k;
+      const restored = k <= 6 ? k : 0;
+      const shed = k > 6 ? k : 0;
+
+      const intactEl = document.getElementById(`env-intact-val`);
+      const restoredEl = document.getElementById(`env-restored-val`);
+      const shedEl = document.getElementById(`env-shed-val`);
+      const tagEl = document.getElementById(`env-regime-tag`);
+      const expEl = document.getElementById(`env-explanation`);
+
+      if (intactEl) intactEl.textContent = `${intact} / 16`;
+      if (restoredEl) restoredEl.textContent = String(restored);
+      if (shedEl) shedEl.textContent = String(shed);
+
+      if (k === 0) {
+        if (tagEl) { tagEl.className = `tag tag-ok`; tagEl.textContent = `Nominal · 0.0% Loss`; }
+        if (expEl) expEl.textContent = `NOMINAL: All 16 lanes active. Double-redundant LFC parity guards 8-bit Structural Form IDs and 32-bit Quaternion Pointers.`;
+      } else if (k <= 6) {
+        if (tagEl) {
+          tagEl.className = k >= 4 ? `tag tag-warn` : `tag tag-info`;
+          tagEl.textContent = k >= 4 ? `LFC Threshold Band (${pct}%)` : `Deterministic Recovery (${pct}%)`;
+        }
+        if (expEl) expEl.textContent = `DETERMINISTIC RECOVERY: ${k} corrupted sub-packet(s) (${pct}%) cleanly reconstructed in linear time by ${intact} intact lanes via LFC + TQF.`;
+      } else {
+        if (tagEl) { tagEl.className = `tag tag-err`; tagEl.textContent = `Graceful Degradation (${pct}%)`; }
+        if (expEl) expEl.textContent = `GRACEFUL DEGRADATION: Loss (${pct}%) exceeds 37.5% LFC erasure threshold. 12-kernel router sheds ${shed} non-critical refinement lanes to protect core inference invariants.`;
+      }
+
+      // Update SVG marker (0..10 maps across 20..520)
+      const xPos = 20 + (k / 10) * 500;
+      const lineEl = document.getElementById(`env-marker-line`);
+      const dotEl = document.getElementById(`env-marker-dot`);
+      if (lineEl) {
+        lineEl.setAttribute(`x1`, String(xPos));
+        lineEl.setAttribute(`x2`, String(xPos));
+      }
+      if (dotEl) dotEl.setAttribute(`cx`, String(xPos));
+
+      // Render 16 lane status blocks inside SVG
+      const laneGroup = document.getElementById(`env-lane-rects`);
+      if (laneGroup) {
+        let blocks = ``;
+        const w = 28;
+        const gap = 3.2;
+        for (let i = 0; i < 16; i++) {
+          const bx = 20 + i * (w + gap);
+          let fill = `var(--positive-bg)`;
+          let stroke = `var(--positive)`;
+          let txt = `ACT`;
+          if (i >= intact) {
+            if (k <= 6) {
+              fill = `var(--secondary-bg)`;
+              stroke = `var(--secondary)`;
+              txt = `LFC`;
+            } else {
+              fill = `var(--error-bg)`;
+              stroke = `var(--error)`;
+              txt = `SHED`;
+            }
+          }
+          blocks += `<rect x="${bx}" y="96" width="${w}" height="68" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.2"></rect>`;
+          blocks += `<text x="${bx + w / 2}" y="122" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" font-weight="600" fill="var(--on-surface)">L${String(i).padStart(2, `0`)}</text>`;
+          blocks += `<text x="${bx + w / 2}" y="144" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" fill="${stroke}">${txt}</text>`;
+        }
+        laneGroup.innerHTML = blocks;
+      }
+    }
+
+    /* =========================================================================
+       INITIALIZATION & KATEX RENDERING
+       ========================================================================= */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      renderParadigmSim();
+      renderMicroArch();
+      renderPanmagic();
+      renderTqf();
+      updateEnvelope(0);
+
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>

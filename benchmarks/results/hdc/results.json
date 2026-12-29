@@ -1,0 +1,2937 @@
+{
+ "config": {
+  "seeds": 5,
+  "n": 1000,
+  "episodes": 1000,
+  "n_scale": 400,
+  "n_share": 400,
+  "epochs": 60
+ },
+ "fingerprint": "1e2acd55b1e8a0d3a44382953aff59c02a2b942f79fde6c91f7407895f043d43",
+ "sizes": {
+  "hdc_search": 512000,
+  "hdc_editable": 8192000,
+  "overlap": 16000,
+  "mlp": 1049592
+ },
+ "accuracy": [
+  {
+   "recovery": {
+    "acc": {
+     "0/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.3": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.4": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.25/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.25/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.3": {
+      "hdc": 0.999,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.996
+     },
+     "0.25/0.4": {
+      "hdc": 0.994,
+      "overlap": 0.998,
+      "rule": 0.0,
+      "mlp": 0.987
+     },
+     "0.5/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.5/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.998
+     },
+     "0.5/0.2": {
+      "hdc": 0.996,
+      "overlap": 0.996,
+      "rule": 0.0,
+      "mlp": 0.988
+     },
+     "0.5/0.3": {
+      "hdc": 0.986,
+      "overlap": 0.988,
+      "rule": 0.0,
+      "mlp": 0.967
+     },
+     "0.5/0.4": {
+      "hdc": 0.968,
+      "overlap": 0.97,
+      "rule": 0.0,
+      "mlp": 0.933
+     },
+     "0.75/0": {
+      "hdc": 0.957,
+      "overlap": 0.962,
+      "rule": 0.938,
+      "mlp": 0.945
+     },
+     "0.75/0.1": {
+      "hdc": 0.951,
+      "overlap": 0.937,
+      "rule": 0.0,
+      "mlp": 0.918
+     },
+     "0.75/0.2": {
+      "hdc": 0.866,
+      "overlap": 0.88,
+      "rule": 0.0,
+      "mlp": 0.839
+     },
+     "0.75/0.3": {
+      "hdc": 0.879,
+      "overlap": 0.892,
+      "rule": 0.0,
+      "mlp": 0.841
+     },
+     "0.75/0.4": {
+      "hdc": 0.753,
+      "overlap": 0.781,
+      "rule": 0.0,
+      "mlp": 0.712
+     }
+    }
+   },
+   "dimension": {
+    "512": {
+     "recognise": 0.957,
+     "fill_missing": 0.8946875
+    },
+    "1024": {
+     "recognise": 0.985,
+     "fill_missing": 0.9921875
+    },
+    "2048": {
+     "recognise": 0.991,
+     "fill_missing": 1.0
+    },
+    "4096": {
+     "recognise": 0.997,
+     "fill_missing": 1.0
+    },
+    "8192": {
+     "recognise": 0.998,
+     "fill_missing": 1.0
+    },
+    "16384": {
+     "recognise": 0.997,
+     "fill_missing": 1.0
+    },
+    "overlap": {
+     "recognise": 0.999,
+     "fill_missing": 1.0
+    }
+   },
+   "new_knowledge": {
+    "mlp_before": {
+     "old": 1.0,
+     "new": 0.0
+    },
+    "hdc": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "overlap": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "mlp_finetune_new_only": {
+     "old": 1.0,
+     "new": 1.0,
+     "epochs": 2
+    },
+    "mlp_finetune_replay": {
+     "old": 1.0,
+     "new": 0.999,
+     "epochs": 1,
+     "met_goal": true
+    }
+   },
+   "replan": {
+    "hdc": {
+     "before": 0.915,
+     "after": 1.0
+    },
+    "overlap": {
+     "before": 0.919,
+     "after": 1.0
+    },
+    "mlp": {
+     "before": 0.798,
+     "after": 0.998
+    }
+   },
+   "scaling": {
+    "32": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9775,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.99,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9875,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9925,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9775,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.99,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 0.97,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.8425,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9875,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.98,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 0.89,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.655,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.98,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9275,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 0.99,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 0.6775,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.445,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9225,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.805,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 0.4925,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.3525,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.805,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.6575,
+      "bytes": 512000
+     }
+    }
+   },
+   "sharing": {
+    "far": {
+     "32": {
+      "facts2": 1.0,
+      "tiles8": 0.94,
+      "hdc": 0.9975,
+      "minhash": 0.81
+     },
+     "64": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 0.965
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 0.995
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     }
+    },
+    "near": {
+     "32": {
+      "facts2": 0.755,
+      "tiles8": 0.28,
+      "hdc": 0.455,
+      "minhash": 0.2975
+     },
+     "64": {
+      "facts2": 0.94,
+      "tiles8": 0.4775,
+      "hdc": 0.6,
+      "minhash": 0.3875
+     },
+     "128": {
+      "facts2": 0.9975,
+      "tiles8": 0.7025,
+      "hdc": 0.84,
+      "minhash": 0.5425
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 0.9125,
+      "hdc": 0.965,
+      "minhash": 0.8
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 0.9925,
+      "minhash": 0.9425
+     }
+    }
+   }
+  },
+  {
+   "recovery": {
+    "acc": {
+     "0/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.3": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.4": {
+      "hdc": 0.999,
+      "overlap": 0.998,
+      "rule": 0.0,
+      "mlp": 0.994
+     },
+     "0.25/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.25/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.3": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.25/0.4": {
+      "hdc": 0.994,
+      "overlap": 0.996,
+      "rule": 0.0,
+      "mlp": 0.973
+     },
+     "0.5/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.5/0.1": {
+      "hdc": 0.997,
+      "overlap": 0.998,
+      "rule": 0.0,
+      "mlp": 0.996
+     },
+     "0.5/0.2": {
+      "hdc": 0.997,
+      "overlap": 0.998,
+      "rule": 0.0,
+      "mlp": 0.989
+     },
+     "0.5/0.3": {
+      "hdc": 0.983,
+      "overlap": 0.985,
+      "rule": 0.0,
+      "mlp": 0.967
+     },
+     "0.5/0.4": {
+      "hdc": 0.972,
+      "overlap": 0.971,
+      "rule": 0.0,
+      "mlp": 0.928
+     },
+     "0.75/0": {
+      "hdc": 0.956,
+      "overlap": 0.958,
+      "rule": 0.935,
+      "mlp": 0.953
+     },
+     "0.75/0.1": {
+      "hdc": 0.92,
+      "overlap": 0.932,
+      "rule": 0.0,
+      "mlp": 0.897
+     },
+     "0.75/0.2": {
+      "hdc": 0.876,
+      "overlap": 0.872,
+      "rule": 0.0,
+      "mlp": 0.83
+     },
+     "0.75/0.3": {
+      "hdc": 0.877,
+      "overlap": 0.894,
+      "rule": 0.0,
+      "mlp": 0.835
+     },
+     "0.75/0.4": {
+      "hdc": 0.77,
+      "overlap": 0.78,
+      "rule": 0.0,
+      "mlp": 0.7
+     }
+    }
+   },
+   "dimension": {
+    "512": {
+     "recognise": 0.96,
+     "fill_missing": 0.8940625
+    },
+    "1024": {
+     "recognise": 0.98,
+     "fill_missing": 0.99
+    },
+    "2048": {
+     "recognise": 0.989,
+     "fill_missing": 0.9996875
+    },
+    "4096": {
+     "recognise": 0.994,
+     "fill_missing": 1.0
+    },
+    "8192": {
+     "recognise": 0.995,
+     "fill_missing": 1.0
+    },
+    "16384": {
+     "recognise": 0.995,
+     "fill_missing": 1.0
+    },
+    "overlap": {
+     "recognise": 0.995,
+     "fill_missing": 1.0
+    }
+   },
+   "new_knowledge": {
+    "mlp_before": {
+     "old": 1.0,
+     "new": 0.0
+    },
+    "hdc": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "overlap": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "mlp_finetune_new_only": {
+     "old": 1.0,
+     "new": 1.0,
+     "epochs": 2
+    },
+    "mlp_finetune_replay": {
+     "old": 1.0,
+     "new": 0.99,
+     "epochs": 1,
+     "met_goal": true
+    }
+   },
+   "replan": {
+    "hdc": {
+     "before": 0.91,
+     "after": 1.0
+    },
+    "overlap": {
+     "before": 0.913,
+     "after": 1.0
+    },
+    "mlp": {
+     "before": 0.802,
+     "after": 0.999
+    }
+   },
+   "scaling": {
+    "32": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.95,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.995,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9925,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.99,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9925,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9925,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.95,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.995,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9925,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 0.98,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.83,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.975,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 0.9975,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 0.895,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.685,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9875,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9275,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 0.7175,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.505,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9425,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.8425,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 0.9925,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 0.44,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.3275,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.75,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.595,
+      "bytes": 512000
+     }
+    }
+   },
+   "sharing": {
+    "far": {
+     "32": {
+      "facts2": 1.0,
+      "tiles8": 0.9375,
+      "hdc": 1.0,
+      "minhash": 0.855
+     },
+     "64": {
+      "facts2": 1.0,
+      "tiles8": 0.9975,
+      "hdc": 1.0,
+      "minhash": 0.95
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 0.9975
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     }
+    },
+    "near": {
+     "32": {
+      "facts2": 0.72,
+      "tiles8": 0.3325,
+      "hdc": 0.4725,
+      "minhash": 0.24
+     },
+     "64": {
+      "facts2": 0.945,
+      "tiles8": 0.49,
+      "hdc": 0.6425,
+      "minhash": 0.375
+     },
+     "128": {
+      "facts2": 0.9925,
+      "tiles8": 0.7075,
+      "hdc": 0.8175,
+      "minhash": 0.6025
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 0.9525,
+      "hdc": 0.9575,
+      "minhash": 0.745
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 0.995,
+      "minhash": 0.9175
+     }
+    }
+   }
+  },
+  {
+   "recovery": {
+    "acc": {
+     "0/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.3": {
+      "hdc": 0.999,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0/0.4": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.998
+     },
+     "0.25/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.25/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.25/0.3": {
+      "hdc": 0.998,
+      "overlap": 0.999,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.25/0.4": {
+      "hdc": 0.996,
+      "overlap": 0.997,
+      "rule": 0.0,
+      "mlp": 0.979
+     },
+     "0.5/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.5/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.998
+     },
+     "0.5/0.2": {
+      "hdc": 0.998,
+      "overlap": 0.997,
+      "rule": 0.0,
+      "mlp": 0.995
+     },
+     "0.5/0.3": {
+      "hdc": 0.983,
+      "overlap": 0.984,
+      "rule": 0.0,
+      "mlp": 0.965
+     },
+     "0.5/0.4": {
+      "hdc": 0.972,
+      "overlap": 0.972,
+      "rule": 0.0,
+      "mlp": 0.923
+     },
+     "0.75/0": {
+      "hdc": 0.966,
+      "overlap": 0.971,
+      "rule": 0.942,
+      "mlp": 0.958
+     },
+     "0.75/0.1": {
+      "hdc": 0.926,
+      "overlap": 0.933,
+      "rule": 0.0,
+      "mlp": 0.898
+     },
+     "0.75/0.2": {
+      "hdc": 0.877,
+      "overlap": 0.874,
+      "rule": 0.0,
+      "mlp": 0.84
+     },
+     "0.75/0.3": {
+      "hdc": 0.863,
+      "overlap": 0.865,
+      "rule": 0.0,
+      "mlp": 0.828
+     },
+     "0.75/0.4": {
+      "hdc": 0.76,
+      "overlap": 0.756,
+      "rule": 0.0,
+      "mlp": 0.667
+     }
+    }
+   },
+   "dimension": {
+    "512": {
+     "recognise": 0.96,
+     "fill_missing": 0.8865625
+    },
+    "1024": {
+     "recognise": 0.986,
+     "fill_missing": 0.9915625
+    },
+    "2048": {
+     "recognise": 0.994,
+     "fill_missing": 1.0
+    },
+    "4096": {
+     "recognise": 0.997,
+     "fill_missing": 1.0
+    },
+    "8192": {
+     "recognise": 0.997,
+     "fill_missing": 1.0
+    },
+    "16384": {
+     "recognise": 0.999,
+     "fill_missing": 1.0
+    },
+    "overlap": {
+     "recognise": 0.998,
+     "fill_missing": 1.0
+    }
+   },
+   "new_knowledge": {
+    "mlp_before": {
+     "old": 1.0,
+     "new": 0.0
+    },
+    "hdc": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "overlap": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "mlp_finetune_new_only": {
+     "old": 1.0,
+     "new": 0.999,
+     "epochs": 2
+    },
+    "mlp_finetune_replay": {
+     "old": 1.0,
+     "new": 0.983,
+     "epochs": 1,
+     "met_goal": true
+    }
+   },
+   "replan": {
+    "hdc": {
+     "before": 0.915,
+     "after": 1.0
+    },
+    "overlap": {
+     "before": 0.919,
+     "after": 1.0
+    },
+    "mlp": {
+     "before": 0.805,
+     "after": 0.998
+    }
+   },
+   "scaling": {
+    "32": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.945,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.995,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.975,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.98,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9875,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9925,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.945,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.995,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 0.9825,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.8625,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.97,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 0.99,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 0.885,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.65,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9825,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9025,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 0.9925,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 0.685,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.45,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9525,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.8275,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 0.9875,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 0.4675,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.3375,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.7775,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.62,
+      "bytes": 512000
+     }
+    }
+   },
+   "sharing": {
+    "far": {
+     "32": {
+      "facts2": 1.0,
+      "tiles8": 0.9375,
+      "hdc": 1.0,
+      "minhash": 0.85
+     },
+     "64": {
+      "facts2": 1.0,
+      "tiles8": 0.995,
+      "hdc": 1.0,
+      "minhash": 0.9625
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     }
+    },
+    "near": {
+     "32": {
+      "facts2": 0.7175,
+      "tiles8": 0.315,
+      "hdc": 0.42,
+      "minhash": 0.28
+     },
+     "64": {
+      "facts2": 0.9425,
+      "tiles8": 0.4875,
+      "hdc": 0.6025,
+      "minhash": 0.4125
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 0.73,
+      "hdc": 0.8375,
+      "minhash": 0.605
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 0.925,
+      "hdc": 0.9725,
+      "minhash": 0.81
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 0.9975,
+      "hdc": 0.995,
+      "minhash": 0.9275
+     }
+    }
+   }
+  },
+  {
+   "recovery": {
+    "acc": {
+     "0/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.3": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0/0.4": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.996
+     },
+     "0.25/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.25/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.3": {
+      "hdc": 0.999,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.25/0.4": {
+      "hdc": 0.997,
+      "overlap": 0.997,
+      "rule": 0.0,
+      "mlp": 0.981
+     },
+     "0.5/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 0.999
+     },
+     "0.5/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.5/0.2": {
+      "hdc": 0.995,
+      "overlap": 0.997,
+      "rule": 0.0,
+      "mlp": 0.987
+     },
+     "0.5/0.3": {
+      "hdc": 0.981,
+      "overlap": 0.983,
+      "rule": 0.0,
+      "mlp": 0.956
+     },
+     "0.5/0.4": {
+      "hdc": 0.974,
+      "overlap": 0.976,
+      "rule": 0.0,
+      "mlp": 0.941
+     },
+     "0.75/0": {
+      "hdc": 0.964,
+      "overlap": 0.969,
+      "rule": 0.943,
+      "mlp": 0.965
+     },
+     "0.75/0.1": {
+      "hdc": 0.934,
+      "overlap": 0.936,
+      "rule": 0.0,
+      "mlp": 0.926
+     },
+     "0.75/0.2": {
+      "hdc": 0.876,
+      "overlap": 0.874,
+      "rule": 0.0,
+      "mlp": 0.818
+     },
+     "0.75/0.3": {
+      "hdc": 0.866,
+      "overlap": 0.872,
+      "rule": 0.0,
+      "mlp": 0.833
+     },
+     "0.75/0.4": {
+      "hdc": 0.777,
+      "overlap": 0.789,
+      "rule": 0.0,
+      "mlp": 0.699
+     }
+    }
+   },
+   "dimension": {
+    "512": {
+     "recognise": 0.954,
+     "fill_missing": 0.9
+    },
+    "1024": {
+     "recognise": 0.99,
+     "fill_missing": 0.9903125
+    },
+    "2048": {
+     "recognise": 0.995,
+     "fill_missing": 1.0
+    },
+    "4096": {
+     "recognise": 0.996,
+     "fill_missing": 1.0
+    },
+    "8192": {
+     "recognise": 0.996,
+     "fill_missing": 1.0
+    },
+    "16384": {
+     "recognise": 0.996,
+     "fill_missing": 1.0
+    },
+    "overlap": {
+     "recognise": 0.995,
+     "fill_missing": 1.0
+    }
+   },
+   "new_knowledge": {
+    "mlp_before": {
+     "old": 1.0,
+     "new": 0.0
+    },
+    "hdc": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "overlap": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "mlp_finetune_new_only": {
+     "old": 1.0,
+     "new": 1.0,
+     "epochs": 2
+    },
+    "mlp_finetune_replay": {
+     "old": 1.0,
+     "new": 1.0,
+     "epochs": 2,
+     "met_goal": true
+    }
+   },
+   "replan": {
+    "hdc": {
+     "before": 0.911,
+     "after": 1.0
+    },
+    "overlap": {
+     "before": 0.924,
+     "after": 1.0
+    },
+    "mlp": {
+     "before": 0.785,
+     "after": 0.998
+    }
+   },
+   "scaling": {
+    "32": {
+     "index": {
+      "acc": 0.9975,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.9925,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9225,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.99,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9875,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9775,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9875,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.985,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9875,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": {
+      "acc": 0.9975,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.9925,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9225,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.99,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9875,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 0.97,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.835,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.995,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.98,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 0.895,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.6475,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9875,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.915,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 0.9875,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 0.71,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.4475,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.915,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.7925,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 0.9925,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 0.4425,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.3675,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.785,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.66,
+      "bytes": 512000
+     }
+    }
+   },
+   "sharing": {
+    "far": {
+     "32": {
+      "facts2": 1.0,
+      "tiles8": 0.9325,
+      "hdc": 0.9975,
+      "minhash": 0.8425
+     },
+     "64": {
+      "facts2": 1.0,
+      "tiles8": 0.995,
+      "hdc": 1.0,
+      "minhash": 0.9725
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     }
+    },
+    "near": {
+     "32": {
+      "facts2": 0.7375,
+      "tiles8": 0.3,
+      "hdc": 0.4325,
+      "minhash": 0.335
+     },
+     "64": {
+      "facts2": 0.95,
+      "tiles8": 0.49,
+      "hdc": 0.62,
+      "minhash": 0.4
+     },
+     "128": {
+      "facts2": 0.9975,
+      "tiles8": 0.71,
+      "hdc": 0.845,
+      "minhash": 0.5525
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 0.93,
+      "hdc": 0.9675,
+      "minhash": 0.795
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 0.9975,
+      "minhash": 0.9075
+     }
+    }
+   }
+  },
+  {
+   "recovery": {
+    "acc": {
+     "0/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.3": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0/0.4": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.998
+     },
+     "0.25/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.25/0.1": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 1.0
+     },
+     "0.25/0.2": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.999
+     },
+     "0.25/0.3": {
+      "hdc": 0.999,
+      "overlap": 1.0,
+      "rule": 0.0,
+      "mlp": 0.997
+     },
+     "0.25/0.4": {
+      "hdc": 0.986,
+      "overlap": 0.989,
+      "rule": 0.0,
+      "mlp": 0.974
+     },
+     "0.5/0": {
+      "hdc": 1.0,
+      "overlap": 1.0,
+      "rule": 1.0,
+      "mlp": 1.0
+     },
+     "0.5/0.1": {
+      "hdc": 0.998,
+      "overlap": 0.998,
+      "rule": 0.0,
+      "mlp": 0.997
+     },
+     "0.5/0.2": {
+      "hdc": 0.998,
+      "overlap": 0.998,
+      "rule": 0.0,
+      "mlp": 0.996
+     },
+     "0.5/0.3": {
+      "hdc": 0.988,
+      "overlap": 0.984,
+      "rule": 0.0,
+      "mlp": 0.956
+     },
+     "0.5/0.4": {
+      "hdc": 0.977,
+      "overlap": 0.97,
+      "rule": 0.0,
+      "mlp": 0.944
+     },
+     "0.75/0": {
+      "hdc": 0.966,
+      "overlap": 0.964,
+      "rule": 0.945,
+      "mlp": 0.954
+     },
+     "0.75/0.1": {
+      "hdc": 0.921,
+      "overlap": 0.927,
+      "rule": 0.0,
+      "mlp": 0.919
+     },
+     "0.75/0.2": {
+      "hdc": 0.86,
+      "overlap": 0.858,
+      "rule": 0.0,
+      "mlp": 0.82
+     },
+     "0.75/0.3": {
+      "hdc": 0.881,
+      "overlap": 0.885,
+      "rule": 0.0,
+      "mlp": 0.84
+     },
+     "0.75/0.4": {
+      "hdc": 0.774,
+      "overlap": 0.772,
+      "rule": 0.0,
+      "mlp": 0.705
+     }
+    }
+   },
+   "dimension": {
+    "512": {
+     "recognise": 0.956,
+     "fill_missing": 0.8946875
+    },
+    "1024": {
+     "recognise": 0.987,
+     "fill_missing": 0.9921875
+    },
+    "2048": {
+     "recognise": 0.998,
+     "fill_missing": 1.0
+    },
+    "4096": {
+     "recognise": 0.999,
+     "fill_missing": 1.0
+    },
+    "8192": {
+     "recognise": 0.998,
+     "fill_missing": 1.0
+    },
+    "16384": {
+     "recognise": 0.998,
+     "fill_missing": 1.0
+    },
+    "overlap": {
+     "recognise": 0.999,
+     "fill_missing": 1.0
+    }
+   },
+   "new_knowledge": {
+    "mlp_before": {
+     "old": 1.0,
+     "new": 0.0
+    },
+    "hdc": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "overlap": {
+     "old": 1.0,
+     "new": 1.0
+    },
+    "mlp_finetune_new_only": {
+     "old": 1.0,
+     "new": 1.0,
+     "epochs": 2
+    },
+    "mlp_finetune_replay": {
+     "old": 1.0,
+     "new": 0.991,
+     "epochs": 1,
+     "met_goal": true
+    }
+   },
+   "replan": {
+    "hdc": {
+     "before": 0.916,
+     "after": 1.0
+    },
+    "overlap": {
+     "before": 0.919,
+     "after": 1.0
+    },
+    "mlp": {
+     "before": 0.785,
+     "after": 0.998
+    }
+   },
+   "scaling": {
+    "32": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.965,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.985,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9725,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9875,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 1.0,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 1.0,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 1.0,
+      "bytes": 512000
+     }
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 64000
+     },
+     "hdc2048": {
+      "acc": 0.995,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.965,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9975,
+      "bytes": 512000
+     }
+    },
+    "64": {
+     "index": {
+      "acc": 0.9975,
+      "bytes": 128000
+     },
+     "hdc2048": {
+      "acc": 0.975,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.84,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9925,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.98,
+      "bytes": 512000
+     }
+    },
+    "128": {
+     "index": {
+      "acc": 0.9975,
+      "bytes": 256000
+     },
+     "hdc2048": {
+      "acc": 0.9225,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.64,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.9875,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.9275,
+      "bytes": 512000
+     }
+    },
+    "256": {
+     "index": {
+      "acc": 0.99,
+      "bytes": 512000
+     },
+     "hdc2048": {
+      "acc": 0.6825,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.46,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.915,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.785,
+      "bytes": 512000
+     }
+    },
+    "512": {
+     "index": {
+      "acc": 0.995,
+      "bytes": 1024000
+     },
+     "hdc2048": {
+      "acc": 0.39,
+      "bytes": 128000
+     },
+     "minhash2048": {
+      "acc": 0.3975,
+      "bytes": 128000
+     },
+     "hdc8192": {
+      "acc": 0.765,
+      "bytes": 512000
+     },
+     "minhash8192": {
+      "acc": 0.6425,
+      "bytes": 512000
+     }
+    }
+   },
+   "sharing": {
+    "far": {
+     "32": {
+      "facts2": 1.0,
+      "tiles8": 0.92,
+      "hdc": 1.0,
+      "minhash": 0.7975
+     },
+     "64": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 0.9625
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 0.995
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 1.0,
+      "hdc": 1.0,
+      "minhash": 1.0
+     }
+    },
+    "near": {
+     "32": {
+      "facts2": 0.745,
+      "tiles8": 0.3325,
+      "hdc": 0.4525,
+      "minhash": 0.2575
+     },
+     "64": {
+      "facts2": 0.9275,
+      "tiles8": 0.5075,
+      "hdc": 0.6475,
+      "minhash": 0.42
+     },
+     "128": {
+      "facts2": 1.0,
+      "tiles8": 0.7125,
+      "hdc": 0.8225,
+      "minhash": 0.625
+     },
+     "256": {
+      "facts2": 1.0,
+      "tiles8": 0.9575,
+      "hdc": 0.955,
+      "minhash": 0.7625
+     },
+     "512": {
+      "facts2": 1.0,
+      "tiles8": 0.9975,
+      "hdc": 0.995,
+      "minhash": 0.94
+     }
+    }
+   }
+  }
+ ],
+ "timing": [
+  {
+   "recovery": {
+    "latency_s": {
+     "hdc": 0.00010549450001917648,
+     "overlap": 2.6914499926533608e-05,
+     "mlp": 0.0001716450000230907
+    },
+    "build_s": {
+     "hdc": 0.024678190000031464,
+     "mlp": 8.316063943000017
+    }
+   },
+   "new_knowledge": {
+    "hdc": 0.000733245999981591,
+    "overlap": 7.580900000903057e-05,
+    "mlp_finetune_new_only": 0.12630713199996535,
+    "mlp_finetune_replay": 0.12698834099990108
+   },
+   "replan": {
+    "hdc": 0.0001435574999959499,
+    "overlap": 8.475650002992552e-05,
+    "mlp": 0.0002570445000174004
+   },
+   "scaling": {
+    "32": {
+     "index": 1.4905999989878183e-05,
+     "hdc2048": 4.775899992637278e-05,
+     "minhash2048": 4.795449996208845e-05,
+     "hdc8192": 0.00012704400000984606,
+     "minhash8192": 0.00011606049997681112
+    },
+    "64": {
+     "index": 2.2354000009272568e-05,
+     "hdc2048": 5.396099999188664e-05,
+     "minhash2048": 5.140349998100646e-05,
+     "hdc8192": 0.00016278849994932898,
+     "minhash8192": 0.0001315645000090626
+    },
+    "128": {
+     "index": 3.687449998324155e-05,
+     "hdc2048": 6.944249997786756e-05,
+     "minhash2048": 5.862800003342272e-05,
+     "hdc8192": 0.000309443499986628,
+     "minhash8192": 0.00016052450001780016
+    },
+    "256": {
+     "index": 7.503649999307527e-05,
+     "hdc2048": 0.00010612449995051065,
+     "minhash2048": 7.311849998359321e-05,
+     "hdc8192": 0.00044052650002868177,
+     "minhash8192": 0.0002124480000134099
+    },
+    "512": {
+     "index": 0.000134896000020035,
+     "hdc2048": 0.0001945459999888044,
+     "minhash2048": 0.00010199249999232052,
+     "hdc8192": 0.0007490794999966965,
+     "minhash8192": 0.0003460514999460429
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": 1.5551999979379616e-05,
+     "hdc2048": 4.790500003082343e-05,
+     "minhash2048": 4.794199998059412e-05,
+     "hdc8192": 0.0001245990000029451,
+     "minhash8192": 0.00011864799995464637
+    },
+    "64": {
+     "index": 2.1607999997286242e-05,
+     "hdc2048": 5.396149998659894e-05,
+     "minhash2048": 4.9486999955661304e-05,
+     "hdc8192": 0.00017837350003446772,
+     "minhash8192": 0.0001315950000275734
+    },
+    "128": {
+     "index": 3.545050003594952e-05,
+     "hdc2048": 6.730450002123689e-05,
+     "minhash2048": 5.978550001373151e-05,
+     "hdc8192": 0.00025195050000093033,
+     "minhash8192": 0.0001501225000311024
+    },
+    "256": {
+     "index": 6.171499995843988e-05,
+     "hdc2048": 0.00010076650005430565,
+     "minhash2048": 7.246600000598846e-05,
+     "hdc8192": 0.00043293599998150967,
+     "minhash8192": 0.00021847849995992874
+    },
+    "512": {
+     "index": 0.0001293484999678185,
+     "hdc2048": 0.00025019150001526214,
+     "minhash2048": 0.00013670050003611323,
+     "hdc8192": 0.0010357049999925039,
+     "minhash8192": 0.000373736499966526
+    }
+   }
+  },
+  {
+   "recovery": {
+    "latency_s": {
+     "hdc": 0.00012197949996561874,
+     "overlap": 2.6864499943712872e-05,
+     "mlp": 0.0001658785000699936
+    },
+    "build_s": {
+     "hdc": 0.02137084000003142,
+     "mlp": 8.481530221000071
+    }
+   },
+   "new_knowledge": {
+    "hdc": 0.0005680300000676652,
+    "overlap": 5.213699989781162e-05,
+    "mlp_finetune_new_only": 0.1309731640000109,
+    "mlp_finetune_replay": 0.12861745899999733
+   },
+   "replan": {
+    "hdc": 0.00014429700001983292,
+    "overlap": 8.382849995314245e-05,
+    "mlp": 0.0002551655000502251
+   },
+   "scaling": {
+    "32": {
+     "index": 1.5351000001828652e-05,
+     "hdc2048": 4.69120000161638e-05,
+     "minhash2048": 4.774799998585877e-05,
+     "hdc8192": 0.00012229049997358743,
+     "minhash8192": 0.00011585499999000604
+    },
+    "64": {
+     "index": 2.196200000526005e-05,
+     "hdc2048": 5.4295000040838204e-05,
+     "minhash2048": 5.114099997172161e-05,
+     "hdc8192": 0.0001657474999774422,
+     "minhash8192": 0.00013039399999570378
+    },
+    "128": {
+     "index": 6.224399999155139e-05,
+     "hdc2048": 9.951250001449807e-05,
+     "minhash2048": 7.913249999091931e-05,
+     "hdc8192": 0.0003637785000023541,
+     "minhash8192": 0.00020336350002025938
+    },
+    "256": {
+     "index": 6.63994999854367e-05,
+     "hdc2048": 9.620449998237746e-05,
+     "minhash2048": 6.902250004259258e-05,
+     "hdc8192": 0.00043180150004218376,
+     "minhash8192": 0.00023451449999356555
+    },
+    "512": {
+     "index": 0.00014359650003825664,
+     "hdc2048": 0.0001890145000515986,
+     "minhash2048": 0.00010650099994791162,
+     "hdc8192": 0.0007700980000322488,
+     "minhash8192": 0.0003640190000169241
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": 1.5211000004455855e-05,
+     "hdc2048": 4.787049999777082e-05,
+     "minhash2048": 4.8128000059932674e-05,
+     "hdc8192": 0.00012261149998948895,
+     "minhash8192": 0.00011444949996075593
+    },
+    "64": {
+     "index": 2.147250000916756e-05,
+     "hdc2048": 5.3405499954806146e-05,
+     "minhash2048": 5.062099995711833e-05,
+     "hdc8192": 0.00016587599998274527,
+     "minhash8192": 0.00012966949998372002
+    },
+    "128": {
+     "index": 3.525400001080925e-05,
+     "hdc2048": 6.768649996047316e-05,
+     "minhash2048": 5.869000000302549e-05,
+     "hdc8192": 0.00025124949996779833,
+     "minhash8192": 0.0001619779999941784
+    },
+    "256": {
+     "index": 6.095499998082232e-05,
+     "hdc2048": 0.0001107725000224491,
+     "minhash2048": 7.351499999685984e-05,
+     "hdc8192": 0.00041668999995181366,
+     "minhash8192": 0.00023526199998968877
+    },
+    "512": {
+     "index": 0.0001248355000598167,
+     "hdc2048": 0.00018616549999705967,
+     "minhash2048": 0.00010817750006708593,
+     "hdc8192": 0.0007750249999958214,
+     "minhash8192": 0.0003526550000287898
+    }
+   }
+  },
+  {
+   "recovery": {
+    "latency_s": {
+     "hdc": 0.00010252199996330091,
+     "overlap": 2.6449000017692015e-05,
+     "mlp": 0.0001684194999711508
+    },
+    "build_s": {
+     "hdc": 0.02366778099997191,
+     "mlp": 8.256640317000006
+    }
+   },
+   "new_knowledge": {
+    "hdc": 0.0005478589999938777,
+    "overlap": 5.0566000027174596e-05,
+    "mlp_finetune_new_only": 0.13000264799995875,
+    "mlp_finetune_replay": 0.13095450399998754
+   },
+   "replan": {
+    "hdc": 0.0001435199999946235,
+    "overlap": 8.34574999544202e-05,
+    "mlp": 0.0002508819999889056
+   },
+   "scaling": {
+    "32": {
+     "index": 1.660450004692393e-05,
+     "hdc2048": 4.6132500017392886e-05,
+     "minhash2048": 4.734949999374294e-05,
+     "hdc8192": 0.0001270334999503575,
+     "minhash8192": 0.00011533549997011505
+    },
+    "64": {
+     "index": 2.529250002680783e-05,
+     "hdc2048": 5.402650003816234e-05,
+     "minhash2048": 5.346999995481383e-05,
+     "hdc8192": 0.00018354250005359063,
+     "minhash8192": 0.0001382780000085404
+    },
+    "128": {
+     "index": 3.6834999946222524e-05,
+     "hdc2048": 6.875099995795608e-05,
+     "minhash2048": 5.8078500046576664e-05,
+     "hdc8192": 0.0002558859999908236,
+     "minhash8192": 0.00017779349997226745
+    },
+    "256": {
+     "index": 6.924699994215189e-05,
+     "hdc2048": 9.989749997885156e-05,
+     "minhash2048": 6.957099998317062e-05,
+     "hdc8192": 0.00040423500001907087,
+     "minhash8192": 0.00020840949997591451
+    },
+    "512": {
+     "index": 0.00013773449995824194,
+     "hdc2048": 0.00018805050001446943,
+     "minhash2048": 0.00010187200001610108,
+     "hdc8192": 0.0007708734999596345,
+     "minhash8192": 0.00035057399998095207
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": 1.5185999984623777e-05,
+     "hdc2048": 4.9028499972791906e-05,
+     "minhash2048": 4.8081000045385736e-05,
+     "hdc8192": 0.0001262179999912405,
+     "minhash8192": 0.00011485049998327668
+    },
+    "64": {
+     "index": 2.0974999983991438e-05,
+     "hdc2048": 5.364250000639004e-05,
+     "minhash2048": 5.0830499958465225e-05,
+     "hdc8192": 0.00017964599999231723,
+     "minhash8192": 0.0001289214999928845
+    },
+    "128": {
+     "index": 3.6512999997739826e-05,
+     "hdc2048": 7.465300001285868e-05,
+     "minhash2048": 5.784699999367149e-05,
+     "hdc8192": 0.00028111699998589756,
+     "minhash8192": 0.00017377250003391964
+    },
+    "256": {
+     "index": 0.00011185199997498785,
+     "hdc2048": 0.000153259999990496,
+     "minhash2048": 9.68194999586558e-05,
+     "hdc8192": 0.0005918434999898636,
+     "minhash8192": 0.000313691000030758
+    },
+    "512": {
+     "index": 0.0002435419999642363,
+     "hdc2048": 0.0003083725000578852,
+     "minhash2048": 0.00013716850003220316,
+     "hdc8192": 0.0010288970000260633,
+     "minhash8192": 0.00035471899997219225
+    }
+   }
+  },
+  {
+   "recovery": {
+    "latency_s": {
+     "hdc": 0.00010439400000450405,
+     "overlap": 2.685300000848656e-05,
+     "mlp": 0.0001619445000073938
+    },
+    "build_s": {
+     "hdc": 0.0322288300000082,
+     "mlp": 9.553683230000047
+    }
+   },
+   "new_knowledge": {
+    "hdc": 0.000519284000006337,
+    "overlap": 4.9756000066736306e-05,
+    "mlp_finetune_new_only": 0.13553532399998858,
+    "mlp_finetune_replay": 0.2636325799999213
+   },
+   "replan": {
+    "hdc": 0.0001456339999776901,
+    "overlap": 8.443700005500432e-05,
+    "mlp": 0.00025481299996954476
+   },
+   "scaling": {
+    "32": {
+     "index": 1.4784500024234148e-05,
+     "hdc2048": 4.570400000147856e-05,
+     "minhash2048": 4.763699996601645e-05,
+     "hdc8192": 0.00012254399996436405,
+     "minhash8192": 0.00011921449998908429
+    },
+    "64": {
+     "index": 2.40974999314858e-05,
+     "hdc2048": 5.547250003701265e-05,
+     "minhash2048": 5.481199997348085e-05,
+     "hdc8192": 0.00018613200001027508,
+     "minhash8192": 0.00013617800004794844
+    },
+    "128": {
+     "index": 3.585749999501786e-05,
+     "hdc2048": 6.698149996964275e-05,
+     "minhash2048": 5.758550003065466e-05,
+     "hdc8192": 0.00025796749997653023,
+     "minhash8192": 0.00017560100002356194
+    },
+    "256": {
+     "index": 7.138699999131859e-05,
+     "hdc2048": 9.926849992325515e-05,
+     "minhash2048": 7.302049993995752e-05,
+     "hdc8192": 0.000452138500008914,
+     "minhash8192": 0.0003042669999899772
+    },
+    "512": {
+     "index": 0.0002666804999194028,
+     "hdc2048": 0.00029559600000084174,
+     "minhash2048": 0.00013866399996231848,
+     "hdc8192": 0.0011114515000372194,
+     "minhash8192": 0.000520028499977343
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": 2.784499997687817e-05,
+     "hdc2048": 7.418500001676875e-05,
+     "minhash2048": 7.144749997678446e-05,
+     "hdc8192": 0.00019990099997357902,
+     "minhash8192": 0.00016686100002516469
+    },
+    "64": {
+     "index": 4.084199997578253e-05,
+     "hdc2048": 8.385000000998843e-05,
+     "minhash2048": 7.564650002223061e-05,
+     "hdc8192": 0.00027231900003243936,
+     "minhash8192": 0.00019055100000286984
+    },
+    "128": {
+     "index": 6.430899998122186e-05,
+     "hdc2048": 0.0001233300000080817,
+     "minhash2048": 9.364549998736038e-05,
+     "hdc8192": 0.00043711250003752866,
+     "minhash8192": 0.00026862999999366366
+    },
+    "256": {
+     "index": 0.00011585400000058144,
+     "hdc2048": 0.00010354150003877294,
+     "minhash2048": 9.020900000678012e-05,
+     "hdc8192": 0.0006321010000078786,
+     "minhash8192": 0.0003097585000091385
+    },
+    "512": {
+     "index": 0.00012656050000714458,
+     "hdc2048": 0.00019590800002333708,
+     "minhash2048": 0.00010296099992501695,
+     "hdc8192": 0.0008077859999957582,
+     "minhash8192": 0.00037423399999170215
+    }
+   }
+  },
+  {
+   "recovery": {
+    "latency_s": {
+     "hdc": 0.0001596960000256331,
+     "overlap": 3.3379499939201196e-05,
+     "mlp": 0.00026761049997503505
+    },
+    "build_s": {
+     "hdc": 0.025055554999994456,
+     "mlp": 8.434285928000008
+    }
+   },
+   "new_knowledge": {
+    "hdc": 0.0008447489999525715,
+    "overlap": 6.125200002315978e-05,
+    "mlp_finetune_new_only": 0.17119631399998525,
+    "mlp_finetune_replay": 0.16544859800001177
+   },
+   "replan": {
+    "hdc": 0.00018819500007793977,
+    "overlap": 0.00012258250001195847,
+    "mlp": 0.0003054924999901232
+   },
+   "scaling": {
+    "32": {
+     "index": 1.4899500001774868e-05,
+     "hdc2048": 4.4333999994705664e-05,
+     "minhash2048": 4.8024000022905966e-05,
+     "hdc8192": 0.00012302649997764092,
+     "minhash8192": 0.0001129259999856913
+    },
+    "64": {
+     "index": 2.2355499936566048e-05,
+     "hdc2048": 5.476699993778311e-05,
+     "minhash2048": 5.167899996649794e-05,
+     "hdc8192": 0.0001698195000017222,
+     "minhash8192": 0.0001796749999698477
+    },
+    "128": {
+     "index": 3.690250002819084e-05,
+     "hdc2048": 6.884550003860568e-05,
+     "minhash2048": 5.863199999112112e-05,
+     "hdc8192": 0.00023517649998439083,
+     "minhash8192": 0.00016411650000236477
+    },
+    "256": {
+     "index": 0.00012113050001971715,
+     "hdc2048": 0.0001669640000727668,
+     "minhash2048": 0.00010172300000022005,
+     "hdc8192": 0.0006215614999973695,
+     "minhash8192": 0.0003334979999749521
+    },
+    "512": {
+     "index": 0.00014451600003440035,
+     "hdc2048": 0.00019395950005218765,
+     "minhash2048": 0.00010312849997262674,
+     "hdc8192": 0.0007662775000198963,
+     "minhash8192": 0.00035144349999427504
+    }
+   },
+   "scaling_near": {
+    "32": {
+     "index": 1.519350001899511e-05,
+     "hdc2048": 4.5278499953838036e-05,
+     "minhash2048": 4.659450007693522e-05,
+     "hdc8192": 0.0001323694999655345,
+     "minhash8192": 0.00011549850000847073
+    },
+    "64": {
+     "index": 2.25444999841784e-05,
+     "hdc2048": 5.4615000010471704e-05,
+     "minhash2048": 5.172699997046948e-05,
+     "hdc8192": 0.00017282200002455284,
+     "minhash8192": 0.00013132300006191144
+    },
+    "128": {
+     "index": 3.824149996489723e-05,
+     "hdc2048": 6.85420000081649e-05,
+     "minhash2048": 5.917900000440568e-05,
+     "hdc8192": 0.00023320300005025274,
+     "minhash8192": 0.00015880199998719036
+    },
+    "256": {
+     "index": 6.130050002184362e-05,
+     "hdc2048": 0.0001016285000332573,
+     "minhash2048": 7.348850004973428e-05,
+     "hdc8192": 0.00042593149998992885,
+     "minhash8192": 0.00022600699998065465
+    },
+    "512": {
+     "index": 0.00023320500002910194,
+     "hdc2048": 0.00028803300000390664,
+     "minhash2048": 0.00014280599998528487,
+     "hdc8192": 0.0010855944999548228,
+     "minhash8192": 0.0003538160000289281
+    }
+   }
+  }
+ ],
+ "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz, 1 thread, 1 job(s), Python 3.13.18, NumPy 2.6.0, scikit-learn 1.10.0"
+}

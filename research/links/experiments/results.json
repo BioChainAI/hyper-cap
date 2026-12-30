@@ -1,0 +1,72 @@
+{
+ "fingerprint": "b2eb5187f748e3f9",
+ "python": "3.13.18",
+ "numpy": "2.6.0",
+ "checks": [
+  {
+   "key": "trapdoor",
+   "title": "Is quaternionic delta encoding a cryptographic trapdoor?",
+   "claim": "\"The non-commutative nature of quaternions serves as a natural, order-dependent cryptographic trapdoor, mirroring the chronological security of standard hashing.\"",
+   "status": "FAILS",
+   "findings": [
+    "Given two consecutive states, the delta between them is recovered by one conjugate and one multiplication: 200,000 of 200,000 recovered to within 1e-6 radians, at 5.74 microseconds each on one core.",
+    "A trapdoor needs a direction that is hard to invert. Quaternion multiplication is invertible in constant time, so knowing any two of (state, next state, delta) gives the third.",
+    "Non-commutativity is real: 2,000 of 2,000 random pairs differ when swapped. That makes the chain order-dependent, which is a data-structure property, not a security property.",
+    "Nothing in the chain binds a state to a holder of a secret, so it cannot authorize a transfer."
+   ],
+   "use": "Drop the trapdoor claim. Keep the delta chain as an ordered, invertible state log, and get authorization and tamper evidence from a signature scheme and a hash function beside it."
+  },
+  {
+   "key": "spinor",
+   "title": "Does iteration 720 force a return to the identity?",
+   "claim": "\"At exactly iteration 720, the product of all quaternion deltas and toroidal symmetries mathematically guarantees a return to the Identity Matrix. This acts as a continuous, automated zeroing function.\"",
+   "status": "FAILS",
+   "findings": [
+    "720 arbitrary unit-quaternion updates end 155.5 degrees from the identity, not at it.",
+    "A cycle built to close (720 equal steps of 4 pi / 720 about one axis) returns to within 0.00e+00 degrees: the 720-step structure closes only when it is constructed to.",
+    "Repeating that closed cycle 1,000 times (720,000 multiplications in double precision) leaves a component error of 1.5e-11 and a norm error of 1.5e-11: small, but not zeroed by reaching iteration 720. The cycle returns to the identity because its steps sum to 4 pi, not because 720 has a property.",
+    "Drift is removed by exact arithmetic or by renormalising to a canonical quantised value, not by the cycle length."
+   ],
+   "use": "State it as: cycles constructed to close return to the identity, and consensus relies on exact integer or fixed-point state, not on a 720-step reset."
+  },
+  {
+   "key": "quantize",
+   "title": "Does 32-bit quantisation of the state keep nodes in consensus?",
+   "claim": "\"The full-precision quaternion is compressed into a fixed-size 32-bit packet using an E4M3 FP8 quantization scheme ... achieving flawless integer synchronization among validating nodes.\"",
+   "status": "QUALIFIED",
+   "findings": [
+    "Round-trip error of the 'smallest three' 32-bit encoding over 20,000 random rotations: median 0.342 degrees, worst 0.865 degrees.",
+    "Quantising at every step and quantising once at the end diverge by 8.9 degrees after 500 steps, so the two are different protocols and nodes must be told which one is normative.",
+    "Two nodes that both quantise at every step reach a bit-identical state: True.",
+    "That makes the quantised value the state, not an approximation of it. The full-precision quaternion is then a local detail, and the chain is exact over a finite alphabet, which is what consensus needs."
+   ],
+   "use": "Specify the quantisation as normative and applied at every step, with a fixed rounding rule, and define the canonical byte encoding. Then say the state is exact, rather than claiming floating point has no drift."
+  },
+  {
+   "key": "capacity",
+   "title": "Can an M x P toroidal matrix store the ledger it replaces?",
+   "claim": "\"Because M x P << N, we have achieved massive geometric compression\" of the chain's history.",
+   "status": "FAILS",
+   "findings": [
+    "Mapping N distinct states onto an M x M grid fills every cell long before N is large: N=10,000 on 64x64: 3,739 of 4,096 cells used; N=10,000 on 256x256: 9,294 of 65,536 cells used; N=100,000 on 64x64: 4,096 of 4,096 cells used; N=100,000 on 256x256: 51,402 of 65,536 cells used; N=1,000,000 on 64x64: 4,096 of 4,096 cells used; N=1,000,000 on 256x256: 65,536 of 65,536 cells used.",
+    "Past that point extra states cannot change the grid, so the grid cannot distinguish them. A 256 x 256 grid of 32-bit cells holds 256 KB: that is its total capacity, whatever N is.",
+    "Counting argument: N independent transactions carry about N x (bits per transaction) of entropy. No fixed-size structure recovers them. Compression here is lossy by construction.",
+    "The cited space bound S = O(sqrt(t log t)) is Williams' result on simulating a t-step computation in less space. It is about recomputing, not about storing data that cannot be recomputed."
+   ],
+   "use": "Present the toroidal matrix as an index or summary layer over the ledger: fast similarity lookup, redundancy detection, analytics. Keep an exact ledger underneath, and use accumulators (Utreexo-style) or recursive proofs for state bloat, which are the tools built for it."
+  },
+  {
+   "key": "tqf_prune",
+   "title": "Does the Triple Quad Formula prune redundant blocks?",
+   "claim": "\"Three states are perfectly collinear (meaning A2 is a redundant intermediate state and can be compressed) if and only if (Q1+Q2+Q3)^2 = 2(Q1^2+Q2^2+Q3^2).\"",
+   "status": "QUALIFIED",
+   "findings": [
+    "The identity is exactly collinearity, confirmed separately in verification/verify_math.py.",
+    "On unstructured data it almost never fires: 0 of 200,000 random integer triples were collinear.",
+    "It fires on states that are constructed to be collinear, for example successive states under one repeated rotation. Those are exactly the states a run-length encoding would already collapse.",
+    "A middle state that is collinear is not necessarily redundant in a ledger: it may carry a transaction whose effect on the geometry happens to be linear."
+   ],
+   "use": "Use the TQF as an exact integer test for 'this step continued the previous one', computed with no floating point, and measure how often it fires on real chain data before claiming compression from it."
+  }
+ ]
+}

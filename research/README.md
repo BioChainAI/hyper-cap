@@ -5,7 +5,8 @@ Work that is not part of the pre-proposal package, kept beside it so it can grow
 | Folder | What it is | Status |
 |---|---|---|
 | [`open-questions/`](open-questions/) | The claims in the earlier material that the checks qualified or contradicted. Each page holds the claim as written, what running it showed, the wording to use now, and the experiment that would settle it. | Open; feeds the proposal |
-| [`cryptographic/`](cryptographic/) | Scaffolded investigations: complexity claims, elliptic-curve work, Pollard's rho, and post-quantum wrapping of SHD-CCP packets. | Scaffolds only; **not cited in the HYPER-CAP submission** |
+| [`cryptographic/`](cryptographic/) | Scaffolded investigations: complexity claims, elliptic-curve work, Pollard's rho, and post-quantum wrapping of SHD-CCP packets, including two worked options for signing frames. | Scaffolds, plus byte accounting that has been run; **not cited in the HYPER-CAP submission** |
+| [`links/`](links/) | A quaternionic block-tensor chain: the 2025 *Quaternionic Upgrade* material, corrected against what has since been measured. | Checks run; design updated; **not cited in the submission** |
 
 ## Rules for both folders
 

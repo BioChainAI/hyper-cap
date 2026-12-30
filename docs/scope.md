@@ -12,9 +12,6 @@
 
 ## Availability
 
-**Open: choose one.**
-
-- 40 hours per month (about 10 hours a week) for 24 months: 960 hours in total.
-- 20 hours per month (about 5 hours a week) for 24 months: 480 hours in total.
+**20 hours per month** (about 5 hours a week) for 24 months: 480 hours in total.
 
 The 24 months match the topic's 18-month Phase II base plus the 6-month option.

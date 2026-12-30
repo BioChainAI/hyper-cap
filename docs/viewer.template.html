@@ -137,7 +137,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
     <p class="note">Percent correct, situations differing in up to 25% of 256 facts. When they differ in only 8 facts, 2-byte codes lead at every size (73.5% against 44.6% at 32 bytes).</p>
    </div>
   </div>
-  <p style="margin-top:20px" class="note">Both results are written up in full, with method and limits, in the package repository.</p>
+  <p style="margin-top:20px">Written up in full, with method and limits, in <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/writeups/01-feasibility-result.md">the feasibility result</a> and <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/writeups/02-multi-step-plan-test.md">the multi-step plan test</a>.</p>
  </div>
 </section>
 
@@ -165,7 +165,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
     <h3>Exchange and integrity</h3><p>1,024-bit frames carry 16 atoms with Reed–Solomon parity lanes, or one hypervector slice. Delta-chain blocks give coarse summaries. A SHA-256 chain and keyed MACs give tamper evidence; panmagic and TQF checks catch accidental faults.</p>
    </div>
   </div>
-  <p class="note">The repository holds the full approach and a claim-by-claim review of the earlier material.</p>
+  <p><a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/approach.md">Full approach</a> · <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/source-review.md">Claim-by-claim review of the earlier material</a> · <a href="https://github.com/BioChainAI/hyper-cap/tree/main/research/open-questions">Open questions, with the experiment that would settle each</a></p>
  </div>
 </section>
 
@@ -187,7 +187,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
  <div class="wrap">
   <h2>Six published papers ground the design directly</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Used for</th><th>Checked</th></tr></thead><tbody id="pap"></tbody></table></div>
-  <p class="note">These are the papers the plan depends on. Other work in the collection is background and is not cited here.</p>
+  <p class="note">These are the papers the plan depends on. Other work in the collection is background and is not cited here; see <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/papers.md">the full mapping</a>.</p>
  </div>
 </section>
 
@@ -195,7 +195,7 @@ blockquote{margin:0;padding:14px 18px;background:var(--mist);border-radius:8px;m
  <div class="wrap">
   <h2>Scope of the HDC role</h2>
   <blockquote>I will own the hands-on design, benchmarking, and stress-testing of the hypervector encoding and symbolic reasoning pipeline. This covers mapping cyber entities, rules, and states into high-dimensional vectors, updating them as intelligence changes without retraining a neural network, and measuring how reliably the correct state is recovered from noisy, spoofed, or missing inputs. It also covers a compact, error-correcting exchange format for sharing plan state between planning cells. All work will target commodity CPU hardware and be delivered as reproducible code and benchmarks. I will also review the HDC technical section before submission. Analog hardware and radiation tolerance are out of scope for this phase, and low-level acceleration is a possible later extension.</blockquote>
-  <p style="margin-top:14px"><span class="open">Hours: still to be chosen.</span> 40 hours a month for 24 months (960 hours), or 20 hours a month (480 hours). The 24 months match the 18-month base plus the 6-month option.</p>
+  <p style="margin-top:14px"><strong>20 hours a month</strong>, about 5 hours a week, for 24 months: 480 hours in total. The 24 months match the 18-month Phase II base plus the 6-month option.</p>
  </div>
 </section>
 
@@ -214,8 +214,8 @@ env/bin/python benchmarks/plan_benchmark.py --out benchmarks/results/plan-rerun<
 
 <footer class="band" id="files">
  <div class="wrap">
-  <h2>Getting the code</h2>
-  <p>The benchmarks, the verification script and the full write-ups are in a private repository. Reviewers named by the proposing team are invited to it; everything they need to rerun the numbers on this page is there.</p>
+  <h2>Code</h2>
+  <p><a href="https://github.com/BioChainAI/hyper-cap">Repository</a> · <a href="https://github.com/BioChainAI/hyper-cap/tree/main/benchmarks">Benchmarks</a> · <a href="https://github.com/BioChainAI/hyper-cap/blob/main/verification/results.md">Math check results</a> · <a href="https://github.com/BioChainAI/hyper-cap/tree/main/research">Research, outside the submission</a></p>
   <p class="note">No license is granted; all rights reserved. The code is new and does not copy GPL-3.0 code from other BioChain AI repositories. Contact through <a href="https://independent.academia.edu/GHoard">the author's publication page</a>.</p>
  </div>
 </footer>

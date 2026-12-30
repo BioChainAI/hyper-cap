@@ -11,6 +11,9 @@ evidence, and the first experiment to run.
 | [pollard-rho.md](pollard-rho.md) | Can geometric guidance give a measurable constant-factor speedup to Pollard's rho? | Scaffold |
 | [falcon-packet-wrapping.md](falcon-packet-wrapping.md) | How should FN-DSA (Falcon) signatures wrap SHD-CCP frames when a signature is five to ten times a frame? | Scaffold |
 | [packet-security.md](packet-security.md) | What is the full security wrapping of a frame: confidentiality, integrity, replay, key management? | Scaffold |
+| [falcon-per-frame/](falcon-per-frame/) | Option A: every 128-byte frame carries its own signature. | Costed |
+| [falcon-session-mac/](falcon-session-mac/) | Option B: one signature per session, an 8-byte MAC on every frame. | Costed |
+| [experiments/overhead_table.py](experiments/overhead_table.py) | Byte accounting behind both options. Output: [overhead.md](experiments/overhead.md) | Run |
 
 ## Ground rules
 

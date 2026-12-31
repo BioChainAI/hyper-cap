@@ -123,8 +123,10 @@
           <span class="tag t-QUALIFIED">QUALIFIED</span></h3>
         <p><b>What it carries.</b> The 64-bit codex packet layout, which is the 32-bit quantised quaternion, the form
           and amplitude ID, the spin class and the FP16 scaler, and which the exchange format builds on
-          (<code>approach.md</code> §2.2 and §2.6). The layout is used as published and its packer is checked against
-          the SHD-CCP-core golden vector. See <a href="seed64.html">the 64-bit seed visualizer</a>.</p>
+          (<code>approach.md</code> §2.2 and §2.6). The paper's field widths are the briefing's; the packer in the benchmark
+          writes the published tile spec, SHDCCP-EINSTEIN-2, and is asserted against the SHD-CCP-core golden vector
+          <span class="mono">0x169A542304112233</span>. The two layouts differ and the proposal should say which one a
+          frame uses. <span class="tag t-QUALIFIED">QUALIFIED</span> See <a href="seed64.html">the 64-bit seed visualizer</a>.</p>
         <p><b>What failed.</b> §7's claim that 720 iterations always return the product to the identity
           <b>fails</b> for arbitrary deltas: 720 arbitrary unit-quaternion updates end 155.5 degrees away from it. It
           holds only for cycles built to close, because their steps sum to 4&pi;. That claim is therefore not cited.

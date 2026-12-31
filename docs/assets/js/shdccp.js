@@ -19,38 +19,95 @@
     };
   }
 
-  /* ---------------- 64-bit SHD-CCP atom.
-     Layout as published: 32-bit quaternion pointer, 16-bit payload scaler,
-     8-bit dynamics/spin class, 8-bit Structural Form ID (Initial_Proposal.txt).
-     Golden vector from SHD-CCP-core: 0x169A542304112233. -------------- */
+  /* ---------------- 64-bit SHD-CCP atom, two readings.
+
+     READING A, the spec: SHDCCP-EINSTEIN-2, as SHD-CCP-core publishes it in
+     spec/shdccp_einstein_v2.json and as benchmarks/hdc_benchmark.py packs it.
+     Bit numbering LSB = 0. Form 15 is the external-codex escape, so the 32-bit
+     core can carry an application symbol. Golden vector 0x169A542304112233.
+
+     READING B, the briefing: the 1,024-bit frame material describes a lane atom
+     as a 32-bit quaternion pointer, a 16-bit payload scaler, an 8-bit spin class
+     and an 8-bit Structural Form ID. That is the briefing's layout for the
+     frame, not the core spec, and the two disagree: the core Form ID is 4 bits,
+     so the briefing's 0xFF quarantine value does not exist in it. Both are kept
+     here, named apart, because the pages explain both. ------------------- */
   var GOLDEN = 0x169a542304112233n;
-  var FIELDS = [
-    { key: "quat", label: "Quaternion pointer", bits: 32, shift: 32n, cls: "f-quat", color: "var(--cyan)",
-      what: "A 32-bit compressed unit quaternion: the symbol's geometric coordinate, not a memory offset." },
-    { key: "scaler", label: "Payload scaler", bits: 16, shift: 16n, cls: "f-scal", color: "var(--violet)",
-      what: "A 16-bit amplitude (FP16-shaped) for the value this atom carries." },
-    { key: "spin", label: "Spin class", bits: 8, shift: 8n, cls: "f-spin", color: "var(--emerald)",
-      what: "An 8-bit dynamics/spin-class header. The chiral parity check compares it with the quaternion phase." },
-    { key: "form", label: "Structural Form ID", bits: 8, shift: 0n, cls: "f-form", color: "var(--amber)",
-      what: "An 8-bit codex form. 0xFF is the quarantine/bypass state; Form 15 is the external-codex escape." }
+
+  var EINSTEIN = [
+    { key: "form_id", label: "Form ID", lsb: 60, bits: 4, cls: "f-form", color: "var(--amber)",
+      what: "Which form the 32-bit core is in. Form 15 is the external-codex escape, which the benchmark uses to name application symbols." },
+    { key: "cycle_step", label: "Cycle step", lsb: 57, bits: 3, cls: "f-spin", color: "var(--emerald)",
+      what: "Position in the eight-step cycle. Part of the South Halo prefilter, with structure and wheel unit." },
+    { key: "wheel_unit", label: "Wheel unit", lsb: 54, bits: 3, cls: "f-spin", color: "var(--emerald)",
+      what: "Which wheel unit the tile belongs to. Part of the South Halo." },
+    { key: "structure", label: "Structure", lsb: 52, bits: 2, cls: "f-spin", color: "var(--emerald)",
+      what: "Structural class. Part of the South Halo, so word >> 52 gives the Form and the halo together." },
+    { key: "gate", label: "Gate", lsb: 44, bits: 8, cls: "f-scal", color: "var(--violet)",
+      what: "Form-dependent gate byte: the routing decision carried with the value." },
+    { key: "step_index", label: "Step index", lsb: 40, bits: 4, cls: "f-scal", color: "var(--violet)",
+      what: "Index of this step within the stream." },
+    { key: "stream_slot", label: "Stream slot", lsb: 36, bits: 4, cls: "f-scal", color: "var(--violet)",
+      what: "Which of the sixteen streams the tile travels in." },
+    { key: "scale", label: "Scale", lsb: 32, bits: 4, cls: "f-scal", color: "var(--violet)",
+      what: "Scale exponent for the core." },
+    { key: "core", label: "Core", lsb: 0, bits: 32, cls: "f-quat", color: "var(--cyan)",
+      what: "Form-dependent 32-bit payload. Under Form 0 it is a quantised quaternion; under Form 15 it is an application symbol, which is how the benchmark names a role or a value." }
   ];
-  function unpack(atom) {
+
+  var LANE = [
+    { key: "quat", label: "Quaternion pointer", lsb: 32, bits: 32, cls: "f-quat", color: "var(--cyan)",
+      what: "A 32-bit compressed quaternion: the lane's geometric coordinate, not a memory offset." },
+    { key: "scaler", label: "Payload scaler", lsb: 16, bits: 16, cls: "f-scal", color: "var(--violet)",
+      what: "A 16-bit amplitude for the value this lane carries." },
+    { key: "spin", label: "Spin class", lsb: 8, bits: 8, cls: "f-spin", color: "var(--emerald)",
+      what: "An 8-bit dynamics and spin-class header. The chiral parity check compares it with the quaternion phase." },
+    { key: "form", label: "Structural Form ID", lsb: 0, bits: 8, cls: "f-form", color: "var(--amber)",
+      what: "The briefing's 8-bit form, with 0xFF as the quarantine or bypass state. The core spec's Form ID is 4 bits, so this width is the briefing's own." }
+  ];
+  var FIELDS = LANE;
+
+  function unpackWith(atom, layout) {
     var a = BigInt(atom) & M64, o = {};
-    FIELDS.forEach(function (f) { o[f.key] = Number((a >> f.shift) & ((1n << BigInt(f.bits)) - 1n)); });
+    layout.forEach(function (f) { o[f.key] = Number((a >> BigInt(f.lsb)) & ((1n << BigInt(f.bits)) - 1n)); });
     return o;
   }
-  function pack(o) {
+  function packWith(o, layout) {
     var a = 0n;
-    FIELDS.forEach(function (f) { a |= (BigInt(o[f.key] >>> 0) & ((1n << BigInt(f.bits)) - 1n)) << f.shift; });
+    layout.forEach(function (f) {
+      a |= (BigInt(o[f.key] || 0) & ((1n << BigInt(f.bits)) - 1n)) << BigInt(f.lsb);
+    });
     return a & M64;
   }
-  function fieldOfBit(i) {            // i = 0 is the most significant bit
-    return i < 32 ? FIELDS[0] : i < 48 ? FIELDS[1] : i < 56 ? FIELDS[2] : FIELDS[3];
+  function fieldOfBitIn(i, layout) {       // i = 0 is the most significant bit as displayed
+    var lsb = 63 - i;
+    for (var k = 0; k < layout.length; k++) {
+      var f = layout[k];
+      if (lsb >= f.lsb && lsb < f.lsb + f.bits) return f;
+    }
+    return layout[layout.length - 1];
   }
+  function unpack(atom) { return unpackWith(atom, LANE); }
+  function pack(o) { return packWith(o, LANE); }
+  function unpackTile(atom) { return unpackWith(atom, EINSTEIN); }
+  function packTile(o) { return packWith(o, EINSTEIN); }
+  function fieldOfBit(i) { return fieldOfBitIn(i, LANE); }
+
+  /* The benchmark's symbol naming: role in the high half of the core, value in
+     the low half, 0xFFFF in the half that is not used, Form 15.
+     (benchmarks/hdc_benchmark.py: role_tile, value_tile.) */
+  var NONE16 = 0xffff;
+  function roleTile(r) { return packTile({ form_id: 15, core: (((r & NONE16) * 65536) + NONE16) >>> 0 }); }
+  function valueTile(v) { return packTile({ form_id: 15, core: ((NONE16 * 65536) + (v & NONE16)) >>> 0 }); }
+  function symbolIndex(name) {             // FNV-1a, so a name maps to a stable 16-bit symbol id
+    var h = 0x811c9dc5;
+    for (var i = 0; i < name.length; i++) { h ^= name.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h & NONE16;
+  }
+
   function hex64(v) { return "0x" + (BigInt(v) & M64).toString(16).toUpperCase().padStart(16, "0"); }
   function bits64(v) {
-    var s = (BigInt(v) & M64).toString(2).padStart(64, "0");
-    return s.split("").map(Number);
+    return (BigInt(v) & M64).toString(2).padStart(64, "0").split("").map(Number);
   }
 
   /* 4x4x4 cubic voxel reading of the same 64 bits: bit i -> (x, y, z) in Z_4^3. */
@@ -284,9 +341,40 @@
     for (var i = 0; i < w; i++) a[i] = seedFn() >>> 0;
     return a;
   }
+  /* Mirrors benchmarks/hdc_benchmark.py atoms(): for word j = 1 .. dim/64,
+     splitmix(splitmix(tile) + j * 0x9E3779B97F4A7C15), read little-endian.
+     Same tile, same bits, in Python and here. */
   function hvFromTile(tile, dim) {
-    var next = splitmix64(BigInt(tile) & M64);
-    return hv(dim, function () { return Number(next() & 0xffffffffn); });
+    var t = BigInt(tile) & M64, out = new Uint32Array(dim / 32);
+    var inner = mix64(t);
+    for (var j = 1; j <= dim / 64; j++) {
+      var w = mix64((inner + (BigInt(j) * 0x9e3779b97f4a7c15n)) & M64);
+      var lo = Number(w & 0xffffffffn) >>> 0, hi = Number((w >> 32n) & 0xffffffffn) >>> 0;
+      /* bit k of the word (LSB first) is bit (64(j-1) + k) of the vector,
+         and the packed form here stores bit i in word i>>>5 at 31 - (i & 31). */
+      setWordBits(out, (j - 1) * 64, lo, hi);
+    }
+    return out;
+  }
+  function mix64(x) {
+    x = ((x ^ (x >> 30n)) * 0xbf58476d1ce4e5b9n) & M64;
+    x = ((x ^ (x >> 27n)) * 0x94d049bb133111ebn) & M64;
+    return (x ^ (x >> 31n)) & M64;
+  }
+  function setWordBits(out, base, lo, hi) {
+    for (var k = 0; k < 32; k++) if (lo & (1 << k)) { var i = base + k; out[i >>> 5] |= 1 << (31 - (i & 31)); }
+    for (var k2 = 0; k2 < 32; k2++) if (hi & (1 << k2)) { var i2 = base + 32 + k2; out[i2 >>> 5] |= 1 << (31 - (i2 & 31)); }
+  }
+
+  /* The benchmark binds in +1/-1 space: bound = role * value, which is +1 where
+     the bits agree, so its packed form is the XNOR of the two vectors. hvBind
+     mirrors that exactly; hvXor is the same relation complemented, which gives
+     identical Hamming distances. Use hvBind when a page claims to reproduce
+     benchmarks/hdc_benchmark.py bit for bit. */
+  function hvBind(a, b) {
+    var o = new Uint32Array(a.length);
+    for (var i = 0; i < a.length; i++) o[i] = (~(a[i] ^ b[i])) >>> 0;
+    return o;
   }
   function hvXor(a, b) {
     var o = new Uint32Array(a.length);
@@ -321,6 +409,9 @@
     return this;
   };
   Bundle.prototype.remove = function (v) { return this.add(v, -1); };
+  /* Majority vote. The benchmark settles exact ties with a fixed random vector
+     (pack_sign); here a tie resolves to 0, which differs only on tied positions
+     and only when an even number of facts is bundled. */
   Bundle.prototype.pack = function () {
     var o = new Uint32Array(this.dim / 32);
     for (var i = 0; i < this.dim; i++) if (this.acc[i] > 0) o[i >>> 5] |= 1 << (31 - (i & 31));
@@ -341,6 +432,10 @@
   root.SHD = {
     M64: M64, GOLDEN: GOLDEN, FIELDS: FIELDS, MAGIC_SUM: MAGIC_SUM,
     splitmix64: splitmix64, unpack: unpack, pack: pack, fieldOfBit: fieldOfBit,
+    EINSTEIN: EINSTEIN, LANE: LANE,
+    unpackWith: unpackWith, packWith: packWith, fieldOfBitIn: fieldOfBitIn,
+    unpackTile: unpackTile, packTile: packTile,
+    roleTile: roleTile, valueTile: valueTile, symbolIndex: symbolIndex, mix64: mix64,
     hex64: hex64, bits64: bits64, voxels: voxels, chiralParity: chiralParity,
     gmul: gmul, ginv: ginv, generator: generator, gsolve: gsolve,
     rsEncode: rsEncode, rsRecover: rsRecover, gfRank: gfRank,
@@ -349,7 +444,7 @@
     qmul: qmul, qconj: qconj, qnorm: qnorm, qunit: qunit, qangle: qangle, qaxisAngle: qaxisAngle,
     deltaOf: deltaOf, quantise32: quantise32, dequantise32: dequantise32,
     ringKernel: ringKernel, stationary: stationary, forwardCurrent: forwardCurrent,
-    hv: hv, hvFromTile: hvFromTile, hvXor: hvXor, hvRotate: hvRotate,
+    hv: hv, hvFromTile: hvFromTile, hvBind: hvBind, hvXor: hvXor, hvRotate: hvRotate,
     hamming: hamming, bit: bit, popcount32: popcount32, Bundle: Bundle, rng: rng
   };
 })(window);

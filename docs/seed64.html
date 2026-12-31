@@ -17,14 +17,18 @@
   <section class="panel glow">
     <p class="eyebrow">Visualizer 01 · the seed</p>
     <h1>One 64-bit atom is a <span style="color:var(--cyan)">name and a coordinate</span>, not a hypervector</h1>
-    <p class="lede">Every role, entity type, action and value in a plan is named by a single 64-bit SHD-CCP tile. The tile
-      carries four fields, reads as a 4&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;4 voxel cube, and seeds the symbol's
-      hypervector through a fixed generator, so a planning cell rebuilds the whole codebook from 8-byte names and the
-      codebook is never sent. What the tile cannot do is hold a situation: bundling seven facts into 64 bits recovered
-      42% of them.</p>
+    <p class="lede">Every role, entity type, action and value in a plan is named by a single 64-bit SHD-CCP tile. The
+      tile reads as a 4&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;4 voxel cube and seeds the symbol's hypervector through a
+      fixed generator, so a planning cell rebuilds the whole codebook from 8-byte names and the codebook is never sent.
+      What the tile cannot do is hold a situation: bundling seven facts into 64 bits recovered 42% of them.</p>
+    <p class="note" style="max-width:78ch">Two layouts are in play and they disagree. The spec is
+      <strong>SHDCCP-EINSTEIN-2</strong>, published in <code>SHD-CCP-core/spec/shdccp_einstein_v2.json</code>, which is
+      what the benchmark packs and what the golden vector asserts. The 1,024-bit briefing describes a frame lane as
+      32&nbsp;/&nbsp;16&nbsp;/&nbsp;8&nbsp;/&nbsp;8 bits instead. This page shows both, switched below, rather than
+      blending them.</p>
     <div class="stats" style="margin-top:18px">
       <div class="stat"><div class="k">Atom</div><div class="v-num">64 bits</div><div class="d">4&times;4&times;4 voxel lattice, 8 bytes on the wire</div></div>
-      <div class="stat v"><div class="k">Fields</div><div class="v-num">32 / 16 / 8 / 8</div><div class="d">quaternion pointer, scaler, spin class, Form ID</div></div>
+      <div class="stat v"><div class="k">Spec fields</div><div class="v-num">9</div><div class="d">Form ID, cycle step, wheel unit, structure, gate, step index, stream slot, scale, 32-bit core</div></div>
       <div class="stat e"><div class="k">Golden vector</div><div class="v-num mono" style="font-size:16px">0x169A542304112233</div><div class="d">SHD-CCP-core contract vector the packer is checked against</div></div>
       <div class="stat a"><div class="k">As a hypervector</div><div class="v-num">42%</div><div class="d">of 7 bundled facts recovered from 64 bits <span class="tag t-MEASURED">MEASURED</span></div></div>
     </div>
@@ -32,18 +36,23 @@
 
   <section class="section" id="inspector">
     <h2>Atom inspector</h2>
-    <p>Click any bit to flip it. The fields, the hex form and the chiral parity check all recompute from the live value,
-      exactly as <code>SHD-CCP-core</code>'s packer and the briefing's lane inspector do.</p>
+    <p>Click any bit to flip it. The fields and the hex form recompute from the live value. The spec reading uses the
+      field positions in <code>SHD-CCP-core/spec/shdccp_einstein_v2.json</code>, the same ones
+      <code>benchmarks/hdc_benchmark.py</code> packs and asserts against the golden vector; the frame reading uses the
+      briefing's lane description.</p>
+    <div class="seg" id="segLayout" style="margin-bottom:14px" role="group" aria-label="Which layout to read the 64 bits with">
+      <button type="button" data-l="spec" aria-pressed="true">SHDCCP-EINSTEIN-2, the spec</button>
+      <button type="button" data-l="lane" aria-pressed="false">Briefing frame lane, 32/16/8/8</button>
+    </div>
     <div class="cols-38">
       <div class="stack">
         <div class="controls">
           <div class="ctl"><label for="preset">Tile</label>
             <select id="preset">
-              <option value="golden">Golden vector (contract)</option>
-              <option value="host">Symbol: HOST role</option>
-              <option value="action">Symbol: ACTION role</option>
-              <option value="escape">Form 15: external codex escape</option>
-              <option value="quarantine">Form 0xFF: quarantined lane</option>
+              <option value="golden">Golden vector, form1_sample</option>
+              <option value="role">Symbol: the role <span>host.role</span></option>
+              <option value="value">Symbol: the value web-server</option>
+              <option value="allones">All ones, the spec's second golden case</option>
               <option value="random">Random tile</option>
             </select></div>
           <button class="btn" id="reseed" type="button">New random tile</button>
@@ -56,23 +65,16 @@
         </div>
         <div class="panel-sub" id="fieldsOut"></div>
         <div class="panel-sub">
-          <h4>Chiral parity check</h4>
+          <h4 id="checkHead">Checks on this value</h4>
           <p class="readout" id="parityOut"></p>
-          <p class="note">The check folds the 32-bit quaternion pointer into 8 bits and compares it with the spin class.
-            It is unkeyed: a random corruption passes 1 time in 256, and a forger who knows the rule always passes.
-            <span class="tag t-QUALIFIED">QUALIFIED</span> Adversarial integrity comes from a keyed MAC.</p>
+          <p class="note" id="checkNote"></p>
         </div>
       </div>
       <div class="stack">
         <div class="panel">
           <h3>64 bits, most significant first</h3>
           <div class="bitgrid" id="grid" style="grid-template-columns:repeat(16,minmax(0,1fr));max-width:620px"></div>
-          <p class="legend" style="margin-top:12px">
-            <span><i style="background:var(--cyan)"></i>Quaternion pointer (32)</span>
-            <span><i style="background:var(--violet)"></i>Payload scaler (16)</span>
-            <span><i style="background:var(--emerald)"></i>Spin class (8)</span>
-            <span><i style="background:var(--amber)"></i>Form ID (8)</span>
-          </p>
+          <p class="legend" style="margin-top:12px" id="legend"></p>
         </div>
         <div class="panel">
           <h3>The same 64 bits as a 4&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;4 cube</h3>
@@ -148,12 +150,16 @@
 (function () {
   "use strict";
   var S = window.SHD, D = window.HCDATA;
+  var LAYOUTS = {
+    spec: { fields: S.EINSTEIN, name: "SHDCCP-EINSTEIN-2" },
+    lane: { fields: S.LANE, name: "the briefing's frame lane" }
+  };
+  var layout = "spec";
   var PRESETS = {
     golden: S.GOLDEN,
-    host: S.pack({ quat: 0x4f2ac118, scaler: 0x3c00, spin: 0x66, form: 0x07 }),
-    action: S.pack({ quat: 0x9b70d3a2, scaler: 0x2e40, spin: 0x2b, form: 0x0b }),
-    escape: S.pack({ quat: 0x169a5423, scaler: 0x0411, spin: 0x22, form: 0x0f }),
-    quarantine: S.pack({ quat: 0x169a5423, scaler: 0x0411, spin: 0x22, form: 0xff }),
+    role: S.roleTile(S.symbolIndex("host.role")),
+    value: S.valueTile(S.symbolIndex("web-server")),
+    allones: S.M64,
     random: S.GOLDEN
   };
   var atom = S.GOLDEN, flipped = {}, base = S.GOLDEN;
@@ -162,13 +168,10 @@
   var grid = document.getElementById("grid");
   var cells = [];
   for (var i = 0; i < 64; i++) {
-    var f = S.fieldOfBit(i);
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "bit " + f.cls;
+    b.className = "bit";
     b.dataset.i = i;
-    b.setAttribute("aria-label", "bit " + (63 - i) + ", " + f.label);
-    b.textContent = "";
     b.addEventListener("click", function (e) {
       var k = +e.currentTarget.dataset.i;
       atom = atom ^ (1n << BigInt(63 - k));
@@ -179,40 +182,93 @@
     cells.push(b);
   }
 
+  function hexw(v, bits) { return "0x" + v.toString(16).toUpperCase().padStart(Math.ceil(bits / 4), "0"); }
+
   function render() {
-    var bits = S.bits64(atom), f = S.unpack(atom);
+    var L = LAYOUTS[layout].fields;
+    var bits = S.bits64(atom), f = S.unpackWith(atom, L);
+
     cells.forEach(function (c, i) {
+      var fl = S.fieldOfBitIn(i, L);
+      c.className = "bit " + fl.cls;
       c.dataset.on = bits[i];
       c.classList.toggle("flipped", !!flipped[i]);
+      c.setAttribute("aria-label", "bit " + (63 - i) + ", " + fl.label);
     });
+
+    var seen = {}, legend = "";
+    L.forEach(function (fl) {
+      if (seen[fl.color]) return;
+      seen[fl.color] = 1;
+      var names = L.filter(function (x) { return x.color === fl.color; }).map(function (x) { return x.label; });
+      legend += '<span><i style="background:' + fl.color + '"></i>' + names.join(", ") + "</span>";
+    });
+    document.getElementById("legend").innerHTML = legend;
+
     document.getElementById("valueOut").innerHTML =
       "<b>" + S.hex64(atom) + "</b><br>binary " + bits.join("").replace(/(.{8})/g, "$1 ").trim() +
-      "<br>population count <b>" + bits.reduce(function (a, b2) { return a + b2; }, 0) + "</b> of 64" +
-      (atom === S.GOLDEN ? '<br><span class="ok">matches the SHD-CCP-core golden vector</span>' :
-        '<br><span class="warn">differs from the golden vector by ' +
-        S.bits64(atom ^ S.GOLDEN).reduce(function (a, b2) { return a + b2; }, 0) + " bits</span>");
+      "<br>population count <b>" + bits.reduce(function (a2, b2) { return a2 + b2; }, 0) + "</b> of 64" +
+      (atom === S.GOLDEN
+        ? '<br><span class="ok">matches the golden vector form1_sample in SHD-CCP-core/spec/golden_vectors.json</span>'
+        : '<br><span class="warn">differs from that golden vector by ' +
+          S.bits64(atom ^ S.GOLDEN).reduce(function (a2, b2) { return a2 + b2; }, 0) + " bits</span>");
 
-    document.getElementById("fieldsOut").innerHTML = "<h4>Fields</h4>" + S.FIELDS.map(function (fl) {
-      var v = f[fl.key], hexw = fl.bits / 4;
-      return '<p class="readout" style="margin:0 0 7px"><span class="tag" style="color:' + fl.color +
-        ";border-color:" + fl.color + '">' + fl.label + " \u00b7 " + fl.bits + "b</span> <b>0x" +
-        v.toString(16).toUpperCase().padStart(hexw, "0") + "</b> <span class=\"note\">(" + v.toLocaleString() + ")</span><br>" +
-        '<span class="note">' + fl.what + "</span></p>";
-    }).join("");
+    document.getElementById("fieldsOut").innerHTML =
+      "<h4>Fields, read as " + LAYOUTS[layout].name + "</h4>" + L.map(function (fl) {
+        return '<p class="readout" style="margin:0 0 7px"><span class="tag" style="color:' + fl.color +
+          ";border-color:" + fl.color + '">' + fl.label + " \u00b7 bits " +
+          (fl.bits === 1 ? fl.lsb : fl.lsb + "\u2013" + (fl.lsb + fl.bits - 1)) + "</span> <b>" +
+          hexw(f[fl.key], fl.bits) + '</b> <span class="note">(' + f[fl.key].toLocaleString() + ")</span><br>" +
+          '<span class="note">' + fl.what + "</span></p>";
+      }).join("");
 
-    var p = S.chiralParity(atom);
-    document.getElementById("parityOut").innerHTML =
-      "folded quaternion parity <b>0x" + p.expected.toString(16).toUpperCase().padStart(2, "0") +
-      "</b> vs spin class <b>0x" + p.actual.toString(16).toUpperCase().padStart(2, "0") + "</b> &rarr; " +
-      (p.ok ? '<span class="ok">coherent</span>' : '<span class="bad">mismatch: this lane would be dropped before decoding</span>');
-
-    if (f.form === 0xff) {
-      document.getElementById("parityOut").innerHTML +=
-        '<br><span class="warn">Form ID 0xFF: lane marked quarantined, the other 15 continue.</span>';
+    var out = "", note = "";
+    if (layout === "spec") {
+      document.getElementById("checkHead").textContent = "What the spec says about this value";
+      out = "Form ID <b>" + f.form_id + "</b>: " +
+        (f.form_id === 15 ? '<span class="ok">the external-codex escape, so the 32-bit core carries an application symbol.</span>'
+          : f.form_id === 0 ? "canonical form 0, a lossy smallest-three quaternion in the core."
+          : f.form_id === 1 ? "form 1, a doubled Hurwitz exact core. The golden case is asserted for packing only, not as a canonical quaternion."
+          : "form " + f.form_id + ", one of the sixteen codex forms.") +
+        "<br>South Halo (structure, wheel unit, cycle step) = <b>0x" +
+        ((Number(atom >> 52n) & 0xff).toString(16).toUpperCase().padStart(2, "0")) +
+        "</b>, so <span class=\"mono\">word &gt;&gt; 52</span> gives the Form and the halo together.";
+      if (f.form_id === 15) {
+        var hi = (f.core >>> 16) & 0xffff, lo = f.core & 0xffff;
+        out += "<br>Core as a symbol: role <b>" + (hi === 0xffff ? "none" : hi) + "</b>, value <b>" +
+          (lo === 0xffff ? "none" : lo) + "</b>, which is how <code>hdc_benchmark.py</code> names one.";
+      }
+      note = "The South Halo is a prefilter, not authentication: the spec says so in as many words. " +
+        "There is no chiral parity check in the core spec; that belongs to the briefing's frame lane, on the other tab.";
+    } else {
+      document.getElementById("checkHead").textContent = "Chiral parity check";
+      var p = S.chiralParity(atom);
+      out = "folded quaternion parity <b>0x" + p.expected.toString(16).toUpperCase().padStart(2, "0") +
+        "</b> vs spin class <b>0x" + p.actual.toString(16).toUpperCase().padStart(2, "0") + "</b> &rarr; " +
+        (p.ok ? '<span class="ok">coherent</span>'
+          : '<span class="bad">mismatch: this lane would be dropped before decoding</span>');
+      if (f.form === 0xff) out += '<br><span class="warn">Form ID 0xFF: lane marked quarantined, the other 15 continue.</span>';
+      note = "The check folds the 32-bit quaternion pointer into 8 bits and compares it with the spin class. It is " +
+        "unkeyed: a random corruption passes 1 time in 256, and a forger who knows the rule always passes. " +
+        '<span class="tag t-QUALIFIED">QUALIFIED</span> Adversarial integrity comes from a keyed MAC. This 8-bit Form ' +
+        "ID is the briefing's: the core spec's Form ID is 4 bits, so 0xFF cannot be written in a spec tile.";
     }
+    document.getElementById("parityOut").innerHTML = out;
+    document.getElementById("checkNote").innerHTML = note;
+
     drawCube();
     drawStrip();
   }
+
+  document.getElementById("segLayout").addEventListener("click", function (e) {
+    var b2 = e.target.closest("button[data-l]");
+    if (!b2) return;
+    layout = b2.dataset.l;
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) {
+      x.setAttribute("aria-pressed", String(x.dataset.l === layout));
+    });
+    render();
+  });
 
   document.getElementById("preset").addEventListener("change", function (e) {
     var k = e.target.value;
@@ -264,12 +320,13 @@
       var a = project(box[e[0]], w, h, scale), b = project(box[e[1]], w, h, scale);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     });
+    var LF = LAYOUTS[layout].fields;
     var vox = S.voxels(atom).map(function (v) {
       var p = project([(v.x - 1.5) * 1.05, (v.y - 1.5) * 1.05, (v.z - 1.5) * 1.05], w, h, scale);
       v.p = p; return v;
     }).sort(function (a, b) { return b.p[2] - a.p[2]; });
     vox.forEach(function (v) {
-      var f = S.fieldOfBit(v.i), r = 0.34 * scale * v.p[3];
+      var f = S.fieldOfBitIn(v.i, LF), r = 0.34 * scale * v.p[3];
       var col = style.getPropertyValue(f.color.replace("var(", "").replace(")", "")).trim() || "#22d3ee";
       ctx.beginPath(); ctx.arc(v.p[0], v.p[1], r, 0, 6.2832);
       if (v.on) {

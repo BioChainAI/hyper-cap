@@ -255,18 +255,13 @@
   var S = window.SHD, D = window.HCDATA;
 
   /* ---------- symbol names -> 64-bit tiles -> hypervectors ---------- */
+  /* Named exactly as benchmarks/hdc_benchmark.py names symbols: SHDCCP-EINSTEIN-2,
+     Form 15 (the external-codex escape), the role in the high half of the 32-bit
+     core and the value in the low half, with 0xFFFF in the half not used. */
   function tileFor(name) {
-    var h = 0xcbf29ce484222325n;                  // FNV-1a over the symbol name
-    for (var i = 0; i < name.length; i++) {
-      h = ((h ^ BigInt(name.charCodeAt(i))) * 0x100000001b3n) & S.M64;
-    }
-    var next = S.splitmix64(h);
-    return S.pack({
-      quat: Number(next() & 0xffffffffn),
-      scaler: Number(next() & 0xffffn),
-      spin: Number(next() & 0xffn),
-      form: 0x0f                                   // Form 15: external-codex escape
-    });
+    var kind = name.slice(0, name.indexOf(":"));
+    var id = S.symbolIndex(name.slice(name.indexOf(":") + 1));
+    return kind === "role" ? S.roleTile(id) : S.valueTile(id);
   }
   var vecCache = {};
   function vecOf(name, dim) {
@@ -298,7 +293,7 @@
   ROLES.forEach(function (r, ri) {
     r[1].forEach(function (v) { FACTS.push({ id: FACTS.length, role: r[0], value: v, ri: ri }); });
   });
-  function factVec(f, dim) { return S.hvXor(vecOf("role:" + f.role, dim), vecOf("value:" + f.value, dim)); }
+  function factVec(f, dim) { return S.hvBind(vecOf("role:" + f.role, dim), vecOf("value:" + f.value, dim)); }
   function factLabel(f) { return f.role + "=" + f.value; }
 
   /* ---------- the library: four families of two, differing in one fact ---- */
@@ -431,7 +426,7 @@
 
     if (lastFact) {
       var fv = factVec(lastFact, d), rv = vecOf("role:" + lastFact.role, d), vv = vecOf("value:" + lastFact.value, d);
-      var unbound = S.hvXor(fv, rv);
+      var unbound = S.hvBind(fv, rv);
       document.getElementById("factOut").innerHTML =
         "<b>" + factLabel(lastFact) + "</b> is " + (active[lastFact.id] ? '<span class="ok">in the bundle</span>' : '<span class="warn">out of the bundle</span>') + "<br>" +
         "role tile <b>" + S.hex64(tileFor("role:" + lastFact.role)) + "</b><br>" +

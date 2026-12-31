@@ -94,6 +94,12 @@
       <code>SHD.rsRecover</code> over whichever lanes survive. Click a lane to select it, then mark it lost or corrupt.
       Lost lanes are erasures, so the decoder knows to leave them out. Corrupt lanes carry wrong bytes with nothing to
       say which, so the decoder cannot leave them out, and the recovery fails in a way the readout names.</p>
+    <p class="note">The lane atoms here are read with the <strong>briefing's</strong> layout, a 32-bit quaternion
+      pointer, a 16-bit payload scaler, an 8-bit spin class and an 8-bit Structural Form ID, because that is what the
+      1,024-bit frame material describes. It is not the published tile spec: in SHDCCP-EINSTEIN-2 the Form ID is four
+      bits at 60&ndash;63, so the 0xFF quarantine value below cannot be written in a spec tile. The
+      <a href="seed64.html">seed page</a> shows both layouts side by side. Reconciling them is an open item for the
+      proposal, not something the erasure coding depends on: the code works on bytes, whatever the lanes mean.</p>
     <div class="controls" style="margin-bottom:14px">
       <div class="ctl"><label>Parity lanes</label>
         <span class="seg" id="segParity" role="group" aria-label="Number of parity lanes">

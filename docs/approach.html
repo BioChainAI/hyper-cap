@@ -148,15 +148,14 @@
     "Rotate credentials and re-image", "Hold and collect for attribution",
     "Fail over the asset and cut the relay", "Deceive the collector with a decoy feed"];
 
-  function tileFor(role, value) {
-    var h = 0x811c9dc5, s = role + "=" + value;
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    return S.pack({ quat: h, scaler: (h >>> 7) & 0xffff, spin: (h >>> 3) & 0xff, form: 0x0f });
-  }
+  /* The benchmark's own symbol naming: SHDCCP-EINSTEIN-2, Form 15, role in the
+     high half of the core and value in the low half. */
+  function roleTileFor(role) { return S.roleTile(S.symbolIndex(role)); }
+  function valueTileFor(value) { return S.valueTile(S.symbolIndex(value)); }
   var VEC = {};
   function vecFor(role, value) {
     var k = role + "=" + value;
-    if (!VEC[k]) VEC[k] = S.hvFromTile(tileFor(role, value), DIM);
+    if (!VEC[k]) VEC[k] = S.hvBind(S.hvFromTile(roleTileFor(role), DIM), S.hvFromTile(valueTileFor(value), DIM));
     return VEC[k];
   }
 
@@ -274,14 +273,14 @@
         " facts usable \u00b7 " + state.report.filter(function (r) { return r.state === "false"; }).length +
         " of them false \u00b7 sources: host-telemetry and partner-feed, alternating.</p>";
     } else if (sel === 1) {
-      html = "<h3>Every surviving term gets its 8-byte name</h3><div class=\"scroll-x\"><table><thead><tr><th>Fact</th><th>Tile</th><th>Form</th></tr></thead><tbody>" +
+      html = "<h3>Every surviving term gets its 8-byte name</h3><div class=\"scroll-x\"><table><thead><tr><th>Fact</th><th>Role tile</th><th>Value tile</th></tr></thead><tbody>" +
         activeFacts(skip).slice(0, 8).map(function (r) {
-          var t = tileFor(r.role, r.value), f = S.unpack(t);
-          return "<tr><td class=\"mono\">" + esc(r.role + "=" + r.value) + "</td><td class=\"mono\">" + S.hex64(t) +
-            "</td><td class=\"mono\">0x" + f.form.toString(16).toUpperCase().padStart(2, "0") + "</td></tr>";
-        }).join("") + "</tbody></table></div><p class=\"note\">Form 0x0F is the external-codex escape used for symbols with no codex entry. " +
-        "The tile seeds SplitMix64, so two cells that know the name build bit-identical vectors. " +
-        "<a href=\"seed64.html\">Inspect a tile</a>.</p>";
+          return "<tr><td class=\"mono\">" + esc(r.role + "=" + r.value) + "</td><td class=\"mono\">" +
+            S.hex64(roleTileFor(r.role)) + "</td><td class=\"mono\">" + S.hex64(valueTileFor(r.value)) + "</td></tr>";
+        }).join("") + "</tbody></table></div><p class=\"note\">Form 15, the external-codex escape, so the 32-bit core " +
+        "carries the symbol: the role in its high half, the value in its low half, 0xFFFF in the half not used. That is " +
+        "how <code>benchmarks/hdc_benchmark.py</code> names a symbol. The tile seeds SplitMix64, so two cells that know " +
+        "the name build bit-identical vectors. <a href=\"seed64.html\">Inspect a tile</a>.</p>";
     } else if (sel === 2) {
       var depth = 0;
       for (var i = 0; i < DIM; i++) depth = Math.max(depth, Math.abs(q.bundle.acc[i]));

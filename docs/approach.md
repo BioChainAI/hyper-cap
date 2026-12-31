@@ -1,5 +1,7 @@
 # How the HDC and symbolic reasoning work will be accomplished
 
+> The same material, traced stage by stage with live figures: <https://biochainai.github.io/hyper-cap/approach.html>
+
 Pre-proposal draft for DARPA topic DPA27BZ02-DV001 (HYPER-CAP), *Hyperdimensional Neurosymbolic Cyber Course-of-Action
 Planning and Replanning under Deception*. It covers the hyperdimensional computing (HDC) and symbolic representation
 work that Hermes Toph would own. The cyber domain content, operator workflow and mission scenarios belong to the

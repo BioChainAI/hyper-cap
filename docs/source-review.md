@@ -1,5 +1,7 @@
 # Review of the source material
 
+> Each claim with an interactive figure that recomputes it: <https://biochainai.github.io/hyper-cap/math.html>
+
 `source-material/` holds the four files the package started from, unchanged: the initial proposal text, the
 interactive 1,024-bit SHD-CCP briefing, and two slide decks (*Deterministic Self-Healing Architecture* and
 *Deterministic Edge Cyber Resilience*). This page checks each technical claim in them against the verification

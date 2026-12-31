@@ -1,5 +1,7 @@
 # Papers the plan depends on
 
+> As a page, with each check's status: <https://biochainai.github.io/hyper-cap/papers.html>
+
 Only the papers below are cited in this package. Each carries a specific part of the design, named in the
 "Used for" column. They are the proposer's own (Owl Academy / BioChain AI) and are listed at
 <https://independent.academia.edu/GHoard>.

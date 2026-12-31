@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research folders · HYPER-CAP</title>
+<meta name="description" content="The research kept beside the HYPER-CAP pre-proposal and deliberately out of it: open questions from the earlier material, scaffolded cryptographic investigations with a live signature-overhead calculator for the two Falcon wrapping options, and the quaternionic links chain with the corrections measured against its 2025 claims.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .ledger-table td.num b { color: var(--text); }
+  .bar.a .fill { background: color-mix(in srgb, var(--rose) 70%, transparent); }
+  .bar.b .fill { background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
+  .bar.c .fill { background: color-mix(in srgb, var(--violet) 70%, transparent); }
+  .agree { font: 600 12.5px var(--mono); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow violet">Research · kept out of the submission</p>
+    <h1>Three folders that grow beside the proposal, and are <span style="color:var(--violet)">not cited in it</span></h1>
+    <p class="lede">Open questions from the earlier material, scaffolded cryptographic investigations, and a
+      quaternionic ledger whose 2025 claims have now been run. None of this is part of the DARPA package. The reason
+      is simple: a proposal that also claims to break elliptic-curve cryptography or to resolve P versus NP invites
+      reviewers to judge the whole package by its strongest claim, and the measured planning results are what the
+      package is for.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><div class="k">Open questions</div><div class="v-num">5</div><div class="d">claims tracked from the briefing to a conclusion, each with the experiment that would settle it</div></div>
+      <div class="stat v"><div class="k">Cryptographic pages</div><div class="v-num">5</div><div class="d">scaffolds with no work done <span class="tag t-SCAFFOLD">SCAFFOLD</span></div></div>
+      <div class="stat a"><div class="k">Links checks</div><div class="v-num">3 of 5 fail</div><div class="d">two hold under a stated condition <span class="tag t-FAILS">FAILS</span></div></div>
+      <div class="stat e"><div class="k">Byte accounting</div><div class="v-num">9% vs 523%</div><div class="d">session MAC against a signature on every 128-byte frame <span class="tag t-ESTIMATE">ESTIMATE</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="separation">
+    <h2>Why these folders are separate</h2>
+    <div class="cols-2">
+      <div class="stack">
+        <p>Everything on this page lives in <code>research/</code>. Nothing in it is cited in the HYPER-CAP
+          submission, and nothing in it is claimed as a result. The submission depends on six papers and a set of
+          executed checks; those are listed on <a href="papers.html">the papers page</a>.</p>
+        <p>The separation is editorial, not a judgement about the work. The topic asks for interpretable planning
+          under deception. A package that also carries an unproven claim about ECDLP or about P versus NP gives a
+          reviewer a shortcut: judge the strongest claim, and the measured benchmark numbers never get read. Keeping
+          these questions open and separate protects the results that have been measured.</p>
+        <p>A page moves out of <code>research/</code> and into the package only when it is moved into
+          <code>docs/</code> with a check behind it and added to <code>docs/papers.md</code>.</p>
+      </div>
+      <div class="stack">
+        <div class="callout warn">
+          <h4>Ground rules in both folders</h4>
+          <ul class="clean" style="margin-bottom:0">
+            <li>A precise statement, then a reference implementation, then a measurement against a named baseline,
+              then a claim. In that order.</li>
+            <li>Every page names what would disprove it, and that experiment is run first.</li>
+            <li>A negative result is a result. A page that ends "this does not help, and here is the measurement" is
+              finished work.</li>
+            <li>A number without a script behind it is tagged as an estimate.</li>
+            <li>General methods, public sources and synthetic data only, as in the rest of the repository.</li>
+          </ul>
+        </div>
+        <div class="callout bad">
+          <h4>Coordinated disclosure</h4>
+          <p style="margin:0">From <code>research/cryptographic/elliptic-curve.md</code>: if anything there did work
+            on standard curves, it would not go in a repository or a proposal. It would go to the affected standards
+            bodies and implementers under coordinated disclosure first. The disclosure plan is written
+            <em>before</em> the experiments are run, not after.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="open-questions">
+    <h2>Open questions from the earlier material</h2>
+    <p>Each page takes one claim from the 1,024-bit SHD-CCP briefing, the initial proposal or the slide decks, and
+      carries it to a conclusion: the claim as written, what running it showed, the wording to use now, and the
+      measurement that would change that wording. <a href="math.html">The math checks page</a> holds the executed
+      checks these draw on.</p>
+    <div class="scroll-x">
+      <table class="stack">
+        <thead><tr><th>Question</th><th>Claim as written</th><th>Where it stands</th><th>First experiment</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Cache lines</b></td>
+            <td>A 1,024-bit frame aligns natively to a 128-byte L1 cache line.</td>
+            <td><span class="tag t-FAILS">FAILS</span> Wrong on x86: the benchmark machine reports a 64-byte line.
+              The defensible claim is no splits, not one line. 128-byte lines exist on Apple silicon, and GPUs move
+              128-byte sectors.</td>
+            <td>Read and decode 10<sup>7</sup> frames at 128-byte alignment, at 64-byte alignment, and deliberately
+              straddling. Report ns per frame and cache misses. If the aligned frame wins by under about 10%, drop
+              the alignment argument and keep the size argument.</td>
+          </tr>
+          <tr>
+            <td><b>Guaranteed recovery</b></td>
+            <td>25 to 37.5% of sub-packets per frame are recovered deterministically.</td>
+            <td><span class="tag t-QUALIFIED">QUALIFIED</span> True for <em>lost</em> lanes and at exactly that cost
+              in parity: 1,820 of 1,820 four-lane patterns and 8,008 of 8,008 six-lane patterns rebuilt. For
+              <em>wrong</em> lanes that nothing marks, six parity lanes correct at most three.</td>
+            <td>Measure planning accuracy against bytes per decision at k = 10, 12 and 14 payload lanes, then price a
+              32-bit CRC per lane that turns errors into erasures.</td>
+          </tr>
+          <tr>
+            <td><b>Healing latency</b></td>
+            <td>Sub-microsecond local self-healing.</td>
+            <td><span class="tag t-UNMEASURED">UNMEASURED</span> Nothing measures it, here or in the source
+              material. The adjacent measured figures are 92 to 666 microseconds, three orders of magnitude away,
+              because they include encoding a report and searching a library.</td>
+            <td>Time one lane repair end to end: detect, locate, solve the Reed-Solomon system, write back. Report
+              ns per repair, median and 99th percentile, separately from the panmagic syndrome and the TQF residual.</td>
+          </tr>
+          <tr>
+            <td><b>Self-healing math</b></td>
+            <td>The Triple Quad Formula regenerates the exact corrupted state in closed form.</td>
+            <td><span class="tag t-QUALIFIED">QUALIFIED</span> The residual is 16 &times; (area)<sup>2</sup>, so it
+              is zero exactly for collinear points. Every case has two roots, and a quadrance is one squared
+              distance, not a 64-bit atom.</td>
+            <td>Define which triples of atoms are meant to be collinear and why, specify the tie-break between the
+              two roots, then measure what TQF adds over the erasure code already checked.</td>
+          </tr>
+          <tr>
+            <td><b>Tamper checks</b></td>
+            <td>Panmagic sums and chiral parity pinpoint the exact coordinate of corruption.</td>
+            <td><span class="tag t-QUALIFIED">QUALIFIED</span> A single altered cell is located in 144 of 144
+              positions. Edits that keep all 48 sums form a 100-dimensional space, and the 144 shifts are about 7.2
+              bits that anyone can recompute. Accidental faults yes, an adversary no.</td>
+            <td>Pair it with a keyed MAC and measure bits and ns per frame, then quantify the fault model it does
+              cover against a plain CRC-32 of the same width.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">Open as of 2026-12-29 in every case. The corrected wording is in
+      <code>docs/source-review.md</code>; none of it is replaced by a number yet.</p>
+  </section>
+
+  <section class="section" id="cryptographic">
+    <h2>Cryptographic scaffolds</h2>
+    <p>These pages are defensive. They exist to understand the security margin of what the protocol relies on and to
+      decide which post-quantum primitives to adopt. Each one is a question, the state of the art it has to beat,
+      what would count as evidence, what would disprove it, and the first experiment. No work has been done on any
+      of them, and none of it is presented as a result.</p>
+    <div class="cards">
+      <div class="panel-sub stack">
+        <h3>Conditional P = NP equivalence <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
+        <p class="note">The first job is to write the claim in standard terms with no geometric vocabulary: the
+          problem and its input encoding, the claimed running time and model, the condition as a mathematical
+          sentence, and which direction of the equivalence each reduction covers.</p>
+        <p class="note"><b>First experiment.</b> Implement the claimed algorithm on the named NP-complete problem at
+          n = 20 to 40 and compare with a SAT solver on the same instances. If the running time does not behave as
+          claimed there, the claim fails before any proof is needed.</p>
+        <p class="note"><b>Disproved by.</b> The condition turning out to be false or equivalent to the conclusion;
+          exponential measured growth; or a reduction that loses information.</p>
+      </div>
+      <div class="panel-sub stack">
+        <h3>Elliptic-curve discrete logarithms <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
+        <p class="note">ECDLP on a well-chosen curve of order n takes about &radic;n group operations with the best
+          known general method, and nothing published has beaten that asymptotically in thirty years. The prior is
+          strongly against, and the burden is a measurement. The repository's own review of the Fifteen Lemmas
+          records Lemma 9 as proving an ECDLP <em>obstruction</em>, which points the other way from the Oracle paper;
+          reconciling the two is part of the work.</p>
+        <p class="note"><b>First experiment.</b> A Pollard rho baseline with distinguished points on 40 to 80-bit
+          curves, 50 instances per size, then the proposed method on the same instances. The claim lives or dies on
+          the slope of operations against log p.</p>
+        <p class="note"><b>Disproved by.</b> A slope matching &radic;n, precomputation proportional to n, or results
+          only on curves with special structure that are already excluded from use.</p>
+      </div>
+      <div class="panel-sub stack">
+        <h3>Pollard's rho optimizations <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
+        <p class="note">The most tractable of the three, because a constant-factor improvement is a legitimate,
+          measurable result that needs no extraordinary claim. The literature's own improvements are of that kind:
+          the negation map gives &radic;2, tag tracing and better partitions give a few percent each.</p>
+        <p class="note"><b>First experiment.</b> Write the harness with the baselines only and publish those numbers:
+          Floyd, Brent, r-adding walks, distinguished points, and the negation map with its cycle-collision fix.
+          Measure group operations to collision, not wall-clock time, over at least 100 instances per size.</p>
+        <p class="note"><b>Disproved by.</b> Guidance that biases the walk away from uniformity, which raises the
+          expected steps to collision, or a gain that disappears once the baseline includes the negation map.</p>
+      </div>
+      <div class="panel-sub stack">
+        <h3>Packet security wrapping <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
+        <p class="note">The frame today has fault tolerance and no security: the panmagic square and the chiral
+          parity check catch accidental faults, and an adversary who knows the rules passes both. This page decides
+          each property separately: integrity under a session key (8 bytes), confidentiality through an AEAD (no
+          extra bytes if the tag is the MAC), replay protection (2 to 4 bytes), non-repudiation per epoch, key
+          establishment with ML-KEM-768, and forward secrecy by ratcheting.</p>
+        <p class="note"><b>First experiment.</b> Write the frame header layout with sequence number and tag, then
+          compute the payload bits remaining at k = 10 and k = 12 payload lanes. That number constrains everything
+          else.</p>
+      </div>
+      <div class="panel-sub stack">
+        <h3>Falcon packet wrapping <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
+        <p class="note">One FN-DSA signature is five to ten times the frame it signs, so the design question is what
+          to sign instead. Five candidates are costed on this page: a Merkle batch, a session key plus MAC, signed
+          epoch headers, a signature spread across frames' parity lanes, and aggregate or one-time schemes. The
+          fourth is probably a bad idea and is worth measuring once to be able to say so.</p>
+        <p class="note">Parameters come from the public IETF LAMPS and COSE drafts. FIPS 206 was not final when those
+          were written, so the parameters are treated as stable and the standard as not.
+          <span class="tag t-ESTIMATE">ESTIMATE</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="falcon">
+    <h2>Two ways to sign a 128-byte frame</h2>
+    <p>Both options are written up in full in <code>research/cryptographic/falcon-per-frame/</code> and
+      <code>research/cryptographic/falcon-session-mac/</code>. The byte accounting behind them has been run: it is
+      arithmetic over published parameter sizes, so the numbers are exact and anyone can check them. No cryptography
+      is performed anywhere in this repository. <span class="tag t-ESTIMATE">ESTIMATE</span></p>
+    <div class="cols-2">
+      <div class="panel stack">
+        <h3>Option A: sign every frame</h3>
+        <p class="note">Every frame carries its own FN-DSA signature over (sender id, sequence, frame). Any frame
+          that arrives is verified on its own, by anyone holding the sender's public key, with no session state.</p>
+        <pre><code>frame        128 bytes   16 lanes x 8 bytes
+sequence       4 bytes   monotonic, replay rejection
+signature    666 bytes   FN-DSA-512, padded form
+---------------------------------------------
+on the wire  798 bytes   to deliver 128 bytes</code></pre>
+        <p><b>Costs 670 bytes per frame with FN-DSA-512, 523% overhead, and 1,284 bytes with FN-DSA-1024, 1,003%.
+          The cost does not fall with session length, because nothing is amortised.</b></p>
+        <p class="note"><b>Buys:</b> no session to establish or lose, per-frame non-repudiation for an after-action
+          audit, and independence from loss and reordering, so a lost frame costs one frame.</p>
+        <p class="note"><b>Right for:</b> low-rate, high-value traffic. Epoch headers, key announcements, mission
+          changes, a cell's final plan state, broadcast to an unknown receiving set, and anything that must be
+          admissible evidence later. Rough test: under a few frames per second per sender, the bytes do not matter
+          and this option is simpler and stronger.</p>
+      </div>
+      <div class="panel stack">
+        <h3>Option B: one session signature, a MAC on every frame</h3>
+        <p class="note">A session opens with one signed header binding sender, session key and parameters. Every
+          frame after that carries a truncated MAC under the session key. This is what TLS-style protocols do.</p>
+        <pre><code>header once  sender id 32 B, params 16 B, KEM ciphertext,
+             signature 666 B, public key 897 B
+every frame  frame 128 B + sequence 4 B + MAC 8 B
+---------------------------------------------
+on the wire  140 bytes   to deliver 128 bytes</code></pre>
+        <p><b>Settles near 12 bytes per frame, about 9%, past a few hundred frames, whichever signature scheme is
+          used. Encryption is then free: use an AEAD and the authentication tag is the MAC.</b></p>
+        <p class="note"><b>Gives up:</b> per-frame evidence. A MAC proves the frame came from someone holding the
+          session key, and both ends hold it, so either party could have produced it. A shared key among N cells
+          means any of them can forge to the others.</p>
+        <p class="note"><b>Right for:</b> steady inter-cell traffic. Plan-state updates, hypervector slices,
+          shortlists and coarse delta-chain summaries, which is almost all of the exchange in
+          <a href="index.html#approach">the approach</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="calculator">
+    <h2>Signature overhead calculator</h2>
+    <p>The same arithmetic as <code>research/cryptographic/experiments/overhead_table.py</code>: a 128-byte frame, a
+      4-byte sequence number, 32-byte hash nodes in a Merkle path, and a signature plus public key amortised over the
+      session. Move the session length and the published table beside it stays fixed, so the two can be compared
+      directly at 100, 1,000 and 10,000 frames.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="scheme">Scheme</label>
+            <select id="scheme">
+              <option value="FN-DSA-512">FN-DSA-512 (Falcon-512)</option>
+              <option value="FN-DSA-1024">FN-DSA-1024 (Falcon-1024)</option>
+              <option value="SQIsign-I">SQIsign level I</option>
+            </select></div>
+          <div class="ctl"><label for="mac">MAC</label>
+            <select id="mac"><option value="8">8 bytes (64-bit)</option><option value="16">16 bytes (128-bit)</option></select></div>
+          <div class="ctl"><label for="batch">Merkle batch</label>
+            <select id="batch"><option>16</option><option>64</option><option selected>256</option><option>1024</option><option>4096</option></select></div>
+        </div>
+        <div class="controls">
+          <div class="ctl" style="flex:1 1 260px">
+            <label for="n">Session</label>
+            <input type="range" id="n" min="1" max="5" step="0.01" value="2" style="flex:1" aria-label="Session length in frames, logarithmic">
+            <span class="val" id="nOut"></span>
+          </div>
+          <div class="seg" role="group" aria-label="Jump to a published session length">
+            <button type="button" data-n="100">100</button>
+            <button type="button" data-n="1000">1,000</button>
+            <button type="button" data-n="10000">10,000</button>
+          </div>
+        </div>
+        <div class="panel-sub">
+          <h4>Scheme parameters</h4>
+          <p class="readout" id="paramOut"></p>
+        </div>
+        <div class="panel-sub">
+          <h4>Bytes on the wire per decision at 30% packet loss</h4>
+          <p class="readout" id="lossOut"></p>
+          <p class="note" style="margin-bottom:0">The sharing experiment in <code>benchmarks/hdc_benchmark.py</code>
+            (experiment E) runs four cells at 30% loss with 32 to 512 bytes per cell. It has never been run with
+            signed or MACed frames, so the figures above are the byte expansion applied to that budget, not a
+            measurement of decisions lost. <span class="tag t-UNMEASURED">UNMEASURED</span> Running it at 798 and at
+            140 bytes per frame is the first experiment on both option pages, and that one number decides which
+            option each traffic class uses.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Bytes added per 128-byte frame</h3>
+          <div class="bars" id="calcBars"></div>
+          <p class="readout" id="calcOut" style="margin-top:12px"></p>
+        </div>
+        <div class="panel">
+          <h3>The published table, for comparison</h3>
+          <p class="note">Generated by <code>overhead_table.py</code> at an 8-byte MAC and batches of 256. The live
+            calculation reproduces it exactly at those settings.</p>
+          <div class="scroll-x">
+            <table class="stack ledger-table">
+              <thead><tr><th>Session</th><th class="num">A: every frame</th><th class="num">B: session + MAC</th><th class="num">C: Merkle batch</th></tr></thead>
+              <tbody id="pubBody"></tbody>
+            </table>
+          </div>
+          <p class="agree" id="agreeOut"></p>
+        </div>
+      </div>
+    </div>
+    <div class="callout">
+      <h4>What the table says</h4>
+      <p style="margin:0">Signing every frame costs 5.2 times the frame with FN-DSA-512 and 10 times with
+        FN-DSA-1024, whatever the session length. A session signature with a per-frame MAC settles at 12 bytes,
+        about 9%, once the session is a few hundred frames long, which is 40 to 100 times cheaper. A Merkle batch
+        sits between them and buys per-frame verifiability without a per-frame signature, at 260 bytes for batches
+        of 256. Verification cost is deliberately not in the table: it is a property of the implementation and the
+        target, and it has to be measured rather than quoted.</p>
+    </div>
+  </section>
+
+  <section class="section" id="links">
+    <h2>Links: a quaternionic block-tensor chain</h2>
+    <p>Links is the idea of a Bitcoin-like chain whose state transitions are quaternionic rather than scalar, with
+      SHD-CCP packets in place of transaction scripts and, in the original 2025 framing, quaternion algebra in place
+      of elliptic curves. The folder updates that work against what has since been measured. Three of the draft's
+      load-bearing claims do not hold, and one holds only under a condition. The planning work and the ledger work
+      share the SHD-CCP packet format and nothing else.</p>
+    <p class="note">Checks from <code>research/links/experiments/links_checks.py</code>, status fingerprint
+      <span class="mono" id="fpOut"></span>. Timings and floating-point magnitudes depend on the machine; the status
+      of each check does not.</p>
+    <div id="checks"></div>
+  </section>
+
+  <section class="section" id="tracer">
+    <h2>Why the delta chain is not a trapdoor, and what quantisation has to be</h2>
+    <p>The figure runs both of the measured claims at once. Each step applies a random unit-quaternion delta to the
+      state. The recovered delta is <code>deltaOf(next, prev)</code>, one conjugate and one multiplication, so the
+      recovery error is at the floating-point floor at every step: there is no direction here that is hard to
+      invert. The curve shows the second result: a node that quantises at every step and a node that quantises once
+      at the end are running different protocols, and they drift apart.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl" style="flex:1 1 220px"><label for="steps">Steps</label>
+            <input type="range" id="steps" min="20" max="1000" step="20" value="500" style="flex:1">
+            <span class="val" id="stepsOut"></span></div>
+          <div class="ctl"><label for="mag">Step size</label>
+            <select id="mag"><option value="0.5">0.5&deg;</option><option value="2" selected>2&deg;</option><option value="8">8&deg;</option></select></div>
+          <button class="btn" id="newchain" type="button">New chain</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Delta recovery</h4>
+          <p class="readout" id="recOut"></p>
+        </div>
+        <div class="panel-sub">
+          <h4>Quantisation</h4>
+          <p class="readout" id="quantOut"></p>
+          <p class="note" style="margin-bottom:0">Make the quantised 32-bit value <em>the</em> state, applied at
+            every step with a fixed rounding rule and a defined canonical byte encoding, and two nodes reach a
+            bit-identical state. The chain is then exact over a finite alphabet, which is what consensus needs.
+            <span class="tag t-QUALIFIED">QUALIFIED</span></p>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Divergence between the two protocols</h3>
+        <figure>
+          <div class="stage-canvas" style="height:300px"><canvas id="trace"></canvas>
+            <span class="hint">angle between the two chains, degrees</span></div>
+          <p class="legend" style="margin-top:12px">
+            <span><i style="background:var(--cyan)"></i>Quantisation divergence</span>
+            <span><i style="background:var(--violet)"></i>Recovered-delta error, flat on the axis</span>
+          </p>
+          <figcaption>Cyan: the angle between a chain quantised at every step and the same chain held in full
+            precision. Violet: the recovered-delta error, at the double-precision floor and flat, which is the
+            trapdoor claim failing. The published run measured 8.9 degrees of divergence after 500 steps; the exact
+            figure here depends on the random chain.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sqisign">
+    <h2>The constructive finding: SQIsign</h2>
+    <p>Bitcoin's elliptic curves provide signatures, not chain structure: SHA-256 does that. So a quaternionic
+      upgrade to ECDSA has to be a signature scheme resting on a hard problem, and quaternion multiplication is not
+      one. Quaternion <em>orders</em>, through the Deuring correspondence, are another matter: they are the
+      mathematics under SQIsign, whose own paper is subtitled <em>compact post-quantum signatures from quaternions
+      and isogenies</em>. At 200-byte signatures and 83-byte public keys it is the only post-quantum scheme small
+      enough to consider signing a 128-byte frame individually. It is a NIST round-2 additional-signature candidate,
+      not a standard, and its signing is roughly eight times its verification cost, so it suits write-rarely,
+      verify-often traffic and keeps FN-DSA as the fallback.</p>
+    <div class="scroll-x">
+      <table class="stack">
+        <thead><tr><th>Scheme</th><th class="num">Signature</th><th class="num">Public key</th><th>Standing</th></tr></thead>
+        <tbody>
+          <tr><td>ECDSA / Schnorr (secp256k1)</td><td class="num">64&ndash;72 B</td><td class="num">33 B</td><td>What Bitcoin uses. Not post-quantum.</td></tr>
+          <tr><td><b>SQIsign level I</b></td><td class="num"><b>200 B</b></td><td class="num"><b>83 B</b></td><td>Quaternions and isogenies. NIST round-2 additional-signature candidate, <b>not a standard</b>. Signing about 8&times; verification. <span class="tag t-ESTIMATE">ESTIMATE</span></td></tr>
+          <tr><td>FN-DSA-512 (Falcon)</td><td class="num">666 B</td><td class="num">897 B</td><td>FIPS 206, forthcoming. Fast verification, floating-point signing. <span class="tag t-ESTIMATE">ESTIMATE</span></td></tr>
+          <tr><td>ML-DSA-44 (Dilithium)</td><td class="num">2,420 B</td><td class="num">1,312 B</td><td>FIPS 204, published. The conservative default.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px">For a chain, signature size is the cost that recurs forever, because every
+      transaction stores one. SQIsign's 200 bytes is within a factor of three of Schnorr, where FN-DSA is ten times
+      and ML-DSA thirty-five times. That, not the quaternion vocabulary, is the reason to look at it.</p>
+    <div class="callout">
+      <h4>The research question, stated so it can be answered</h4>
+      <p style="margin:0">Is a chain whose signatures are SQIsign, whose transactions are SHD-CCP packets, and whose
+        history carries a quaternionic index, better in measurable ways than the same chain with Schnorr signatures?
+        The answer is a table of bytes, verification cycles and storage, not an argument about geometry.</p>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <h2>The design that survives the corrections</h2>
+    <p>The 2025 draft merged authorization, chain structure, wire format and indexing into one geometry. Separating
+      them is what makes each defensible, and an index is allowed to be lossy because the ledger under it is not.
+      That is the whole shift.</p>
+    <div class="pipe">
+      <div class="stage"><h3><span class="step-no">Layer 1</span> &nbsp;Authorization: post-quantum signatures</h3>
+        <p>SQIsign, or FN-DSA. This is what elliptic curves do today, and it is the layer the trapdoor claim was
+          supposed to supply. A chain is a broadcast medium with unknown receivers and a long evidentiary life, so
+          it is Option A territory: sign every transaction and amortise nothing.</p></div>
+      <div class="flow-arrow"></div>
+      <div class="stage"><h3><span class="step-no">Layer 2</span> &nbsp;Chain structure: hash chain plus accumulator</h3>
+        <p>Unchanged from Bitcoin, because it works. State bloat has tools built for it: Utreexo-style accumulators,
+          where a node keeps a short commitment and each spend carries its own inclusion proof, and recursive proofs
+          that let a new node verify in constant time. Both are lossless. The toroidal projection is not, which is
+          why it belongs in the index layer.</p></div>
+      <div class="flow-arrow"></div>
+      <div class="stage"><h3><span class="step-no">Layer 3</span> &nbsp;Wire format: 64-bit SHD-CCP packets</h3>
+        <p>The part of the draft that holds up unchanged, and its real contribution: a 32-bit quantised quaternion,
+          a Structural Form ID, a Spin Class ID and an FP16 scaler, sixteen to a 128-byte frame with Reed-Solomon
+          parity lanes. See <a href="seed64.html">the 64-bit seed</a> and
+          <a href="frame1024.html">the 1,024-bit frame</a>. Quantisation must be normative at every step.</p></div>
+      <div class="flow-arrow"></div>
+      <div class="stage"><h3><span class="step-no">Layer 4</span> &nbsp;Index: the quaternionic delta chain and toroidal map</h3>
+        <p>Over an exact ledger: ordered invertible history with multi-resolution summaries (720 to 72 to 10) that
+          telescope exactly, similarity lookup without scanning, and redundancy detection from the integer TQF test.
+          Lossy, and allowed to be.</p></div>
+    </div>
+    <div class="cols-2" style="margin-top:18px">
+      <div class="panel-sub">
+        <h4>What to build first</h4>
+        <ul class="clean" style="margin-bottom:0">
+          <li>Re-encode 100,000 real Bitcoin transactions as SHD-CCP packets and compute total bytes with Schnorr,
+            SQIsign, FN-DSA and ML-DSA. One table, no implementation.</li>
+          <li>Make quantisation normative and show determinism: replay 10<sup>6</sup> steps on two independently
+            written implementations and show bit-identical state. The hardest requirement for any consensus system,
+            and the cheapest to test early.</li>
+          <li>Build the delta-chain index over a real UTXO snapshot and measure lookup time and index size against a
+            plain hash index. If it does not win there, the geometry is decoration.</li>
+          <li>Only then consensus, incentives and network design, which this folder has not touched at all and which
+            is where most chain projects actually fail.</li>
+        </ul>
+      </div>
+      <div class="panel-sub">
+        <h4>Consistent with the repository's own catalog</h4>
+        <p class="note" style="margin-bottom:0">The catalog records this paper at stage <code>intake</code> with
+          release blockers noted. It already flags that a general unit quaternion has three degrees of freedom while
+          a fixed-radius Clifford torus has two, so two angles cannot encode every quaternion injectively. That is
+          the same information-loss result as the grid-capacity check above, reached from the geometry rather than
+          from counting.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Where to go next</h2>
+    <div class="cards">
+      <a class="card" href="papers.html"><h3>Papers the plan depends on</h3><p>The six papers that are cited, what
+        each one carries, what was checked, and which papers are deliberately left out.</p><span class="go">Read the papers page &rarr;</span></a>
+      <a class="card" href="scope.html"><h3>Scope and schedule</h3><p>20 hours a month for 24 months, the Phase II
+        schedule against the HDC deliverables, the risks, and the handling notes.</p><span class="go">Read the scope page &rarr;</span></a>
+      <a class="card" href="math.html"><h3>Math checks</h3><p>The executed checks the open questions draw on:
+        panmagic, TQF, erasure recovery, the delta chain and the Markov pump.</p><span class="go">See the checks &rarr;</span></a>
+      <a class="card" href="index.html"><h3>Overview</h3><p>The pre-proposal itself: what the topic asks for, the
+        architecture, and the measured benchmark results.</p><span class="go">Back to the overview &rarr;</span></a>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="research.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SHD, D = window.HCDATA;
+
+  /* ---------------- signature overhead calculator ----------------
+     Same arithmetic as research/cryptographic/experiments/overhead_table.py. */
+  var FRAME = 128, SEQ = 4, HASH = 32;
+  var SCHEMES = { "FN-DSA-512": [666, 897], "FN-DSA-1024": [1280, 1793], "SQIsign-I": [200, 83] };
+  var DESIGNS = [
+    ["a", "A \u00b7 sign every frame"],
+    ["b", "B \u00b7 session signature + MAC"],
+    ["c", "C \u00b7 Merkle batch"]
+  ];
+
+  function perFrame(sig) { return sig + SEQ; }
+  function session(sig, pk, n, mac) { return (sig + pk) / n + mac + SEQ; }
+  function merkle(sig, pk, n, batch) {
+    var depth = Math.max(1, Math.ceil(Math.log2(batch)));
+    return (sig + pk) / n + depth * HASH + SEQ;
+  }
+  function costs(name, n, mac, batch) {
+    var p = SCHEMES[name];
+    return [perFrame(p[0]), session(p[0], p[1], n, mac), merkle(p[0], p[1], n, batch)];
+  }
+  function fmtB(x) { return x.toLocaleString(undefined, { maximumFractionDigits: 1 }) + " B"; }
+  function pct(x) { return Math.round(100 * x / FRAME) + "%"; }
+
+  var elN = document.getElementById("n"), elScheme = document.getElementById("scheme"),
+      elMac = document.getElementById("mac"), elBatch = document.getElementById("batch");
+
+  function sessionLen() {
+    var n = Math.round(Math.pow(10, +elN.value));
+    return Math.max(10, Math.min(100000, n));
+  }
+
+  function renderCalc() {
+    var name = elScheme.value, n = sessionLen(), mac = +elMac.value, batch = +elBatch.value;
+    var c = costs(name, n, mac, batch), p = SCHEMES[name];
+    var max = Math.max.apply(null, c);
+
+    document.getElementById("nOut").textContent = n.toLocaleString() + " frames";
+    document.getElementById("calcBars").innerHTML = DESIGNS.map(function (d, i) {
+      return '<div class="bar ' + d[0] + (i === 1 ? " hl" : "") + '"><span>' + d[1] +
+        '</span><div class="track"><div class="fill" style="width:' +
+        (100 * c[i] / max).toFixed(1) + '%"></div></div><em>' + fmtB(c[i]) + "</em></div>";
+    }).join("");
+
+    document.getElementById("calcOut").innerHTML =
+      "At <b>" + n.toLocaleString() + " frames</b> with " + name + ", " + (mac === 8 ? "an " : "a ") + mac + "-byte MAC and batches of " +
+      batch.toLocaleString() + ":<br>" +
+      "A adds <b>" + fmtB(c[0]) + "</b> per frame (<b>" + pct(c[0]) + "</b>), " +
+      "B adds <b>" + fmtB(c[1]) + "</b> (<b>" + pct(c[1]) + "</b>), " +
+      "C adds <b>" + fmtB(c[2]) + "</b> (<b>" + pct(c[2]) + "</b>).<br>" +
+      "B is <b>" + (c[0] / c[1]).toFixed(0) + "\u00d7</b> cheaper than A here, and A does not improve with a longer " +
+      "session because nothing is amortised.";
+
+    document.getElementById("paramOut").innerHTML =
+      name + ": signature <b>" + p[0].toLocaleString() + " B</b>, public key <b>" + p[1].toLocaleString() +
+      " B</b>, frame <b>128 B</b>, sequence number <b>4 B</b>, hash node <b>32 B</b>, Merkle depth <b>" +
+      Math.max(1, Math.ceil(Math.log2(batch))) + "</b>.<br>" +
+      (name === "SQIsign-I"
+        ? '<span class="warn">NIST round-2 additional-signature candidate, not a standard.</span>'
+        : '<span class="warn">From the public IETF drafts; FIPS 206 was not final, so confirm before fixing a design.</span>');
+
+    /* bytes on the wire per decision at 30% loss: the benchmark's byte budget, expanded. */
+    var budget = 512;
+    document.getElementById("lossOut").innerHTML =
+      "Experiment E gives each cell up to <b>" + budget + " bytes</b> per decision, which is <b>" +
+      (budget / FRAME) + " frames</b> of payload. Authenticated with option A that becomes <b>" +
+      Math.round(budget / FRAME * (FRAME + c[0])).toLocaleString() + " bytes</b> on the wire; with option B, <b>" +
+      Math.round(budget / FRAME * (FRAME + c[1])).toLocaleString() + " bytes</b>. " +
+      '<span class="bad">Not yet measured for signed frames.</span>';
+
+    /* published table and the agreement check */
+    var pub = D.overhead, lens = ["100", "1000", "10000"];
+    document.getElementById("pubBody").innerHTML = lens.map(function (k) {
+      var r = pub[k][name], near = Math.abs(Math.log10(n) - Math.log10(+k)) < 0.005;
+      return "<tr" + (near ? ' style="background:color-mix(in srgb, var(--cyan) 12%, transparent)"' : "") +
+        "><td>" + (+k).toLocaleString() + " frames</td>" +
+        r.map(function (cell) {
+          return '<td class="num"><b>' + cell[0].toLocaleString() + "</b> B <span class=\"note\">(" + cell[1] + "%)</span></td>";
+        }).join("") + "</tr>";
+    }).join("");
+
+    var agree = document.getElementById("agreeOut");
+    if (mac === 8 && batch === 256) {
+      var worst = 0;
+      lens.forEach(function (k) {
+        var mine = costs(name, +k, 8, 256), theirs = pub[k][name];
+        for (var i = 0; i < 3; i++) worst = Math.max(worst, Math.abs(Math.round(mine[i] * 10) / 10 - theirs[i][0]));
+      });
+      agree.innerHTML = worst < 0.05
+        ? '<span class="readout"><span class="ok">Live calculation matches the published table at all three session lengths, to the tenth of a byte.</span></span>'
+        : '<span class="readout"><span class="bad">Live calculation differs from the published table by ' + worst.toFixed(2) + ' B.</span></span>';
+    } else {
+      agree.innerHTML = '<span class="readout"><span class="warn">Comparable at an 8-byte MAC and batches of 256; ' +
+        "the table above is fixed at those settings.</span></span>";
+    }
+  }
+
+  [elN, elScheme, elMac, elBatch].forEach(function (e) {
+    e.addEventListener("input", renderCalc);
+    e.addEventListener("change", renderCalc);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button[data-n]"), function (b) {
+    b.addEventListener("click", function () {
+      elN.value = Math.log10(+b.dataset.n);
+      Array.prototype.forEach.call(document.querySelectorAll(".seg button[data-n]"), function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      renderCalc();
+    });
+  });
+
+  /* ---------------- links checks ---------------- */
+  document.getElementById("fpOut").textContent = D.fingerprints.links;
+  document.getElementById("checks").innerHTML = D.linksChecks.map(function (c, i) {
+    return '<details class="check"' + (i === 0 ? " open" : "") + "><summary>" +
+      '<span class="tag t-' + c.status + '">' + c.status + "</span> " + c.title + "</summary><div>" +
+      '<blockquote style="margin-bottom:12px">' + c.claim + "</blockquote>" +
+      '<h4>What running it shows</h4><ul class="clean">' +
+      c.findings.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" +
+      '<div class="callout"><h4>How to put it</h4><p style="margin:0">' + c.use + "</p></div>" +
+      "</div></details>";
+  }).join("");
+
+  /* ---------------- delta-chain tracer ---------------- */
+  var cv = document.getElementById("trace"), ctx = cv.getContext("2d");
+  var seed = 7, series = [];
+
+  function lcg(s) { var x = s >>> 0; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+
+  function runChain() {
+    var n = +document.getElementById("steps").value, deg = +document.getElementById("mag").value;
+    var r = lcg(seed), qQ = [1, 0, 0, 0], qF = [1, 0, 0, 0];
+    var worstRec = 0, recovered = 0;
+    series = [];
+    for (var i = 0; i < n; i++) {
+      var ax = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1];
+      var d = S.qaxisAngle(ax, deg * (0.5 + r()));
+      var prevF = qF;
+      qQ = S.dequantise32(S.quantise32(S.qunit(S.qmul(d, qQ))));
+      qF = S.qunit(S.qmul(d, qF));
+      /* the trapdoor test: recover the delta from two consecutive states */
+      var rec = S.deltaOf(qF, prevF);
+      var err = 0;
+      for (var k = 0; k < 4; k++) err = Math.max(err, Math.abs(Math.abs(rec[k]) - Math.abs(d[k])));
+      if (err < 1e-6) recovered++;
+      worstRec = Math.max(worstRec, err);
+      series.push([S.qangle(S.qmul(qQ, S.qconj(qF))), err]);
+    }
+    document.getElementById("stepsOut").textContent = n.toLocaleString() + " steps";
+    document.getElementById("recOut").innerHTML =
+      "Deltas recovered by one conjugate and one multiplication: <b>" + recovered.toLocaleString() + " of " +
+      n.toLocaleString() + "</b>, worst component error <b>" + worstRec.toExponential(1) + "</b>.<br>" +
+      '<span class="bad">Knowing any two of (state, next state, delta) gives the third, in constant time.</span> ' +
+      "The published run recovered 200,000 of 200,000 at 5.74 microseconds each on one core, so order dependence " +
+      "is a data-structure property and not a security one. <span class=\"tag t-FAILS\">FAILS</span>";
+    document.getElementById("quantOut").innerHTML =
+      "After <b>" + n.toLocaleString() + " steps</b> the quantise-every-step chain sits <b>" +
+      series[series.length - 1][0].toFixed(1) + " degrees</b> from the full-precision chain. " +
+      "Round-trip error of the 32-bit smallest-three encoding is a median of 0.342 degrees and a worst case of " +
+      "0.865 degrees, so the gap is accumulated rounding, not a bug.";
+    draw();
+  }
+
+  function draw() {
+    var r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr);
+    var w = cv.width, h = cv.height, pad = 30 * dpr;
+    var st = getComputedStyle(document.documentElement);
+    ctx.clearRect(0, 0, w, h);
+    if (!series.length) return;
+    var maxY = Math.max(1, Math.max.apply(null, series.map(function (s) { return s[0]; })));
+    ctx.strokeStyle = st.getPropertyValue("--line-2").trim() || "#334";
+    ctx.lineWidth = dpr;
+    for (var g = 0; g <= 4; g++) {
+      var y = pad + (h - 2 * pad) * g / 4;
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad / 2, y); ctx.stroke();
+      ctx.fillStyle = st.getPropertyValue("--faint").trim() || "#667";
+      ctx.font = (10 * dpr) + "px " + (st.getPropertyValue("--mono").trim() || "monospace");
+      ctx.fillText((maxY * (1 - g / 4)).toFixed(1) + "\u00b0", 4 * dpr, y - 3 * dpr);
+    }
+    function line(idx, scaleMax, color) {
+      ctx.beginPath();
+      series.forEach(function (s, i) {
+        var x = pad + (w - pad - pad / 2) * i / Math.max(1, series.length - 1);
+        var y = h - pad - (h - 2 * pad) * Math.min(1, s[idx] / scaleMax);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = color; ctx.lineWidth = 2 * dpr; ctx.stroke();
+    }
+    line(0, maxY, st.getPropertyValue("--cyan").trim() || "#22d3ee");
+    line(1, maxY, st.getPropertyValue("--violet").trim() || "#a855f7");
+  }
+
+  document.getElementById("steps").addEventListener("input", runChain);
+  document.getElementById("mag").addEventListener("change", runChain);
+  document.getElementById("newchain").addEventListener("click", function () {
+    seed = (seed * 48271 + 11) >>> 0; runChain();
+  });
+  addEventListener("resize", draw);
+
+  renderCalc();
+  runChain();
+})();
+</script>
+</body>
+</html>

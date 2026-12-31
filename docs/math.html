@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mathematics, checked · HYPER-CAP</title>
+<meta name="description" content="An interactive tracer for the six executable checks behind the HYPER-CAP pre-proposal: the 12x12 panmagic square, the Triple Quad Formula, Reed-Solomon erasure recovery, the quaternionic delta chain, the Torsional Trefoil Markov Pump and hypervector capacity. Every figure recomputes the claim in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .pmgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; max-width: 620px; }
+  .pmcell { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--line); background: var(--panel-2);
+    font: 600 10.5px var(--mono); color: var(--muted); display: grid; place-items: center; cursor: pointer;
+    padding: 0; transition: transform .14s, background .18s, border-color .18s; }
+  .pmcell:hover { transform: scale(1.14); z-index: 6; border-color: var(--cyan); color: var(--text); }
+  .pmcell.hit { background: color-mix(in srgb, var(--amber) 16%, transparent); border-color: color-mix(in srgb, var(--amber) 55%, transparent); color: var(--text); }
+  .pmcell.edited { background: color-mix(in srgb, var(--fail) 26%, transparent); border-color: var(--fail); color: var(--text); }
+  .pmcell.moved { background: color-mix(in srgb, var(--violet) 18%, transparent); border-color: color-mix(in srgb, var(--violet) 50%, transparent); color: var(--text); }
+  .pmcell.loc { outline: 2px solid var(--cyan); outline-offset: 1px; }
+  .sumrow { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 5px; }
+  .sumrow > span { font: 600 11px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .06em; }
+  .sumline { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+  .sumchip { font: 600 10px var(--mono); text-align: center; padding: 4px 1px; border-radius: 5px;
+    border: 1px solid var(--line); color: var(--muted); background: var(--panel-2); }
+  .sumchip.off { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 55%, transparent); background: color-mix(in srgb, var(--fail) 12%, transparent); }
+  .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; font: 500 12.5px/1.7 var(--mono); }
+  .kv dt { color: var(--faint); }
+  .kv dd { margin: 0; color: var(--text); }
+  .kv dd.ok { color: var(--pass); } .kv dd.warn { color: var(--tol); } .kv dd.bad { color: var(--fail); }
+  details.check > summary .tag { margin-left: 2px; }
+  .checkbody h4 { margin-top: 12px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Explainer &middot; the mathematics</p>
+    <h1>Six statements were <span style="color:var(--cyan)">executed</span>, not asserted</h1>
+    <p class="lede">Each figure below recomputes, in this page, the same thing
+      <code>verification/verify_math.py</code> computes. Move the inputs and the claim is re-derived: the panmagic sums,
+      the Triple Quad residual against sixteen times the squared area, the delta chain and its telescoping, the Markov
+      pump's forward current, the capacity of a 1,024-bit hypervector. One of the six holds as written. Five hold only
+      under a condition, and the condition is stated beside each one, in the wording the proposal should use.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat e"><div class="k">Holds as written</div><div class="v-num">1 of 6</div><div class="d">the Markov pump current <span class="tag t-HOLDS">HOLDS</span></div></div>
+      <div class="stat a"><div class="k">Holds with conditions</div><div class="v-num">5 of 6</div><div class="d">the condition is named in each check <span class="tag t-QUALIFIED">QUALIFIED</span></div></div>
+      <div class="stat v"><div class="k">Ledger claims</div><div class="v-num">3 fail</div><div class="d">of five checked in the quaternionic ledger line</div></div>
+      <div class="stat"><div class="k">Fingerprint</div><div class="v-num mono" id="fpTop" style="font-size:16px">&mdash;</div><div class="d">rerun and compare: <code>python verification/verify_math.py</code></div></div>
+    </div>
+    <div class="callout" style="margin-bottom:0">
+      <h4>What "checked" means here</h4>
+      <p style="margin:0">Checked means the named statement was run and its result recorded. It does not mean a paper was
+        audited. Where a check is marked <span class="tag t-QUALIFIED">QUALIFIED</span> the mathematics is right and the
+        wording around it was too strong, so the corrected wording is given. The claims, findings and proposal wording on
+        this page are rendered from <code>verification/results.json</code>, so the page cannot drift from the script.
+        The geometry each check comes from is <a href="papers.html">listed by paper</a>.</p>
+    </div>
+  </section>
+
+  <!-- ==================================================== 1. PANMAGIC -->
+  <section class="section" id="panmagic">
+    <h2>1. The 12 &times; 12 panmagic square locates one accidental fault</h2>
+    <p>The square holds each of 1 to 144 once, and all 48 lines through the torus, 12 rows, 12 columns and 24 broken
+      diagonals, sum to 870. Alter one cell and exactly four of those lines break: its row, its column and the two broken
+      diagonals through it. The row and column that break name the cell. Shift the whole torus and the sums do not
+      change, which is why the layout can be rotated without renegotiating the checksum.</p>
+    <p>What it is not is security. The edits that keep all 48 sums form a 100-dimensional space, so an adversary has
+      room to change every cell and pass. The button below applies one such edit.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="pmShiftR">Shift rows</label>
+            <input type="range" id="pmShiftR" min="0" max="11" step="1" value="0"><span class="val" id="pmShiftRv">0</span></div>
+          <div class="ctl"><label for="pmShiftC">Shift columns</label>
+            <input type="range" id="pmShiftC" min="0" max="11" step="1" value="0"><span class="val" id="pmShiftCv">0</span></div>
+          <div class="ctl"><label for="pmDelta">Fault size</label>
+            <select id="pmDelta"><option value="1">+1</option><option value="7" selected>+7</option><option value="-3">-3</option><option value="40">+40</option></select></div>
+          <button class="btn danger" id="pmComp" type="button" aria-pressed="false">Apply compensating edit</button>
+          <button class="btn" id="pmClear" type="button">Clear faults</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Syndrome readout</h4>
+          <dl class="kv" id="pmOut"></dl>
+        </div>
+        <div class="panel-sub">
+          <h4>What this licenses</h4>
+          <p class="note" style="margin:0">An exact integer checksum that locates a single accidental fault in constant
+            work, and survives any cyclic shift. For tamper evidence against an adversary, pair it with a keyed MAC: 144
+            shifts is about 7.2 bits and anyone who knows the square can compute them.
+            <span class="tag t-QUALIFIED">QUALIFIED</span></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Click any cell to inject a fault</h3>
+          <p class="note">Clicking adds the fault size to that cell; clicking again removes it. Cells on a broken line
+            are tinted, and the cell the syndrome localises is outlined in cyan.</p>
+          <div class="pmgrid" id="pmGrid"></div>
+          <p class="legend" style="margin-top:12px">
+            <span><i style="background:var(--fail)"></i>altered cell</span>
+            <span><i style="background:var(--amber)"></i>on a broken line</span>
+            <span><i style="background:var(--violet)"></i>changed by the compensating edit</span>
+            <span><i style="background:var(--cyan)"></i>localised by the syndrome</span>
+          </p>
+        </div>
+        <div class="panel">
+          <h3>All 48 line sums, live</h3>
+          <div id="pmSums"></div>
+          <p class="readout" id="pmSumOut" style="margin:10px 0 0"></p>
+        </div>
+      </div>
+    </div>
+    <div id="ck-panmagic"></div>
+  </section>
+
+  <!-- ==================================================== 2. TQF -->
+  <section class="section" id="tqf">
+    <h2>2. The Triple Quad residual is exactly sixteen times the squared area</h2>
+    <p>Quadrance is squared distance, so three integer points give three integer quadrances and the residual
+      (Q<sub>1</sub>+Q<sub>2</sub>+Q<sub>3</sub>)<sup>2</sup> &minus; 2(Q<sub>1</sub><sup>2</sup>+Q<sub>2</sub><sup>2</sup>+Q<sub>3</sub><sup>2</sup>)
+      is an integer too. It equals 16&nbsp;&times;&nbsp;(area)<sup>2</sup> identically, which is why it is zero exactly
+      when the three points are collinear, and why the test needs no floating point. Drag the points: the two numbers on
+      the right stay equal whatever you do.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <button class="btn" id="tqfSnap" type="button">Snap P3 onto the line</button>
+          <div class="ctl"><label for="tqfSlide">Slide P3 along the line</label>
+            <input type="range" id="tqfSlide" min="-6" max="18" step="1" value="3"><span class="val" id="tqfSlidev">3</span></div>
+          <button class="btn" id="tqfReset" type="button">Reset</button>
+        </div>
+        <div class="panel-sub">
+          <h4>The identity, recomputed</h4>
+          <dl class="kv" id="tqfOut"></dl>
+        </div>
+        <div class="panel-sub">
+          <h4>The implied fourth has two roots</h4>
+          <dl class="kv" id="tqfRoots"></dl>
+          <p class="note" style="margin:7px 0 0">Q<sub>3</sub> = Q<sub>1</sub> + Q<sub>2</sub> &plusmn; 2&radic;(Q<sub>1</sub>Q<sub>2</sub>)
+            gives the two collinear values: P3 between P1 and P2, or beyond one of them. The formula does not say which,
+            and a quadrance is one squared distance, not a point: it fixes neither direction nor coordinates, so it
+            regenerates a distance, not a 64-bit state. <span class="tag t-QUALIFIED">QUALIFIED</span></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Drag the vertices</h3>
+          <div class="stage-canvas" id="tqfStage" style="height:420px">
+            <canvas id="tqfCv"></canvas>
+            <span class="hint">Drag P1, P2 or P3 &middot; points snap to the integer lattice</span>
+          </div>
+        </div>
+        <div class="callout warn">
+          <h4>Why sliding along the line matters</h4>
+          <p style="margin:0" id="tqfSlideNote">The check tests collinearity, not integrity. Once P3 is on the line it
+            can be moved to any other lattice point on that line and the residual stays zero, so a tamper that keeps
+            three states collinear is invisible to it. The script found 41 such positions in its own window.</p>
+        </div>
+      </div>
+    </div>
+    <div id="ck-tqf"></div>
+  </section>
+
+  <!-- ==================================================== 3. ERASURE -->
+  <section class="section" id="erasure">
+    <h2>3. Lane loss is Reed-Solomon, and the tolerance costs that share of the frame</h2>
+    <p>A 1,024-bit frame is 16 lanes of 8 bytes. Choose k payload lanes and the other 16&nbsp;&minus;&nbsp;k carry
+      systematic Reed-Solomon parity over GF(256), applied to each byte position across the lanes. Any
+      16&nbsp;&minus;&nbsp;k missing lanes rebuild exactly. Unmarked wrong lanes are harder: at most
+      (16&nbsp;&minus;&nbsp;k)/2 of those can be corrected. Click lanes to drop them.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="rsK">Payload lanes</label>
+            <select id="rsK"><option value="12">12 payload, 4 parity</option><option value="10" selected>10 payload, 6 parity</option><option value="8">8 payload, 8 parity</option></select></div>
+          <button class="btn" id="rsRand" type="button">Drop random lanes</button>
+          <button class="btn" id="rsAll" type="button">Restore all</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Recovery</h4>
+          <dl class="kv" id="rsOut"></dl>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>16 lanes of a frame</h3>
+          <div class="lanes" id="rsLanes"></div>
+          <p class="note" style="margin-top:10px">Dashed lanes carry parity. A dropped lane is rebuilt from any k
+            survivors by solving the k &times; k system over GF(256); with fewer than k survivors the system is rank
+            deficient and nothing recovers it.</p>
+        </div>
+        <p>This is the compact view. The full lane tracer, with wrong-but-unmarked lanes, quarantine and the byte-level
+          solve, is on <a href="frame1024.html">the 1,024-bit frame page</a>.</p>
+      </div>
+    </div>
+    <div id="ck-erasure"></div>
+  </section>
+
+  <!-- ==================================================== 4. DELTA CHAIN -->
+  <section class="section" id="delta">
+    <h2>4. The delta chain reconstructs, telescopes and withdraws exactly. It does not return to the identity on its own</h2>
+    <p>With q(n+1) = &Delta;q &middot; q(n), the deltas rebuild every state, blocks of them telescope into one coarse
+      update, and one update in the middle can be withdrawn in constant time from a stored prefix state. Order is
+      recorded, because quaternions do not commute. What does not follow is closure: 720 arbitrary updates land nowhere
+      near the identity. A cycle returns only when it is built to close, that is when its steps sum to 4&pi;.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="dcN">Steps</label>
+            <input type="range" id="dcN" min="60" max="720" step="60" value="720"><span class="val" id="dcNv">720</span></div>
+          <div class="ctl"><label for="dcStep">Step angle</label>
+            <input type="range" id="dcStep" min="1" max="20" step="1" value="8"><span class="val" id="dcStepv">8&deg;</span></div>
+          <button class="btn" id="dcClose" type="button" aria-pressed="false">Build the cycle to close</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Where the chain ends</h4>
+          <dl class="kv" id="dcOut"></dl>
+        </div>
+        <div class="panel-sub">
+          <h4>Telescoping and withdrawal</h4>
+          <dl class="kv" id="dcTele"></dl>
+          <p class="note" style="margin:7px 0 0">Blocks of ten telescope into one quaternion each, which is the coarse
+            summary a planning cell can share. Withdrawal uses q&prime; = q&nbsp;P<sup>-1</sup>D<sup>-1</sup>P with P the
+            stored prefix state, and is checked here against recomputing the chain without that update.</p>
+        </div>
+        <div class="panel-sub">
+          <h4>Quantise every step, or once at the end</h4>
+          <dl class="kv" id="dcQuant"></dl>
+          <p class="note" style="margin:7px 0 0">These are two different protocols and they diverge. Nodes have to be
+            told which one is normative. Exact rationals are not an option at scale: 719 exact steps reached 1,549-bit
+            denominators, the 5<sup>n</sup> growth of Lemma 13, which is why the implementation uses fixed point.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Angle from the identity, step by step</h3>
+          <div class="stage-canvas" style="height:300px"><canvas id="dcCv"></canvas><span class="hint">cumulative rotation angle of the composed state</span></div>
+          <p class="note" style="margin-top:10px">With random axes the walk wanders and ends wherever it ends. With the
+            cycle built to close, every step is 720&deg;/N about one axis and the curve comes back to zero at the last
+            step. Nothing happens at step 720 that does not happen at the end of any cycle whose steps sum to 4&pi;.</p>
+        </div>
+        <div class="panel">
+          <h3>Recovering the delta from two states</h3>
+          <p class="note">Given two consecutive states, <code>deltaOf(next, prev)</code> is one conjugate and one
+            multiplication. That is why the chain is an ordered log and not a trapdoor: knowing any two of (state, next
+            state, delta) gives the third. <span class="tag t-FAILS">FAILS</span> as a cryptographic claim.</p>
+          <dl class="kv" id="dcRecover"></dl>
+        </div>
+      </div>
+    </div>
+    <div id="ck-delta"></div>
+  </section>
+
+  <!-- ==================================================== 5. TTMPT -->
+  <section class="section" id="ttmpt">
+    <h2>5. Suppressing reverse moves gives a strictly positive forward current</h2>
+    <p>This is the one check that holds exactly as written. On a ring of 12 states where each reverse move is suppressed
+      by e<sup>&minus;&lambda;A</sup> relative to the forward move, the net probability flux round the ring is strictly
+      positive. The slider moves &lambda;A: at zero the kernel satisfies detailed balance and the current is zero, and
+      any positive suppression drives it forward. The condition on the stationary distribution,
+      &pi;<sub>i</sub> &gt; &pi;<sub>j</sub>e<sup>&minus;&lambda;A</sup>, is sufficient and not necessary, and it depends
+      on the whole kernel, so it has to be checked for each kernel used.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="ttLam">Suppression &lambda;A</label>
+            <input type="range" id="ttLam" min="0" max="4" step="0.05" value="1"><span class="val" id="ttLamv">1.00</span></div>
+          <div class="ctl"><label for="ttF">Forward rate f</label>
+            <input type="range" id="ttF" min="0.02" max="0.49" step="0.01" value="0.40"><span class="val" id="ttFv">0.40</span></div>
+        </div>
+        <div class="panel-sub">
+          <h4>Stationary distribution and current</h4>
+          <dl class="kv" id="ttOut"></dl>
+        </div>
+        <div class="panel-sub">
+          <h4>What this licenses</h4>
+          <p class="note" style="margin:0">A checkable design condition for a one-way replanning ratchet: belief moves
+            forward through plan phases and does not drift back to branches already ruled out. The theorem does not say
+            how plan state maps onto the 12 states; that mapping is design work.
+            <span class="tag t-HOLDS">HOLDS</span></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>The 12-state ring, arrow width from the probability flux</h3>
+          <div class="stage-canvas" style="height:340px"><canvas id="ringCv"></canvas><span class="hint">outer arcs forward, inner arcs reverse</span></div>
+        </div>
+        <div class="panel">
+          <h3>Net current against the suppression</h3>
+          <div class="stage-canvas" style="height:220px"><canvas id="ttCurve"></canvas><span class="hint">J(&lambda;A) at the current f &middot; the marker is the slider</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="ck-ttmpt"></div>
+  </section>
+
+  <!-- ==================================================== 6. CAPACITY -->
+  <section class="section" id="capacity">
+    <h2>6. A 1,024-bit frame is wide enough to be a hypervector. 64 bits is not</h2>
+    <p>Two questions sit behind this check. Can one cache line hold a hypervector that still recognises a situation from
+      a noisy report, and is an exact codex lookup a substitute for a similarity search? The measured answer to the first
+      is yes at 1,024 bits and no at 64. The answer to the second is that they answer different questions: exact lookup
+      scored 0.0% on the same noisy reports, because one false fact changes the key.</p>
+    <div class="cols-2">
+      <div class="panel stack">
+        <h3>Live measurement in this page</h3>
+        <div class="controls">
+          <div class="ctl"><label for="capDim">Width</label>
+            <select id="capDim"><option>64</option><option>512</option><option selected>1024</option><option>2048</option><option>8192</option></select></div>
+          <div class="ctl"><label for="capN">Facts per situation</label>
+            <select id="capN"><option>7</option><option>12</option><option selected>16</option></select></div>
+          <button class="btn primary" id="capRun" type="button">Run it again</button>
+        </div>
+        <p class="note">200 situations are built from a pool of symbols, each as a bundle of the facts that hold in it.
+          A report drops half the facts at random and replaces 20% of what is left with false ones, then the nearest
+          stored situation by Hamming distance is taken as the answer, over 300 reports. This is a smaller version of the
+          benchmark, with its own parameters, run here so you can move the width and watch the answer change. The
+          measured sweep beside it is the benchmark itself.</p>
+        <dl class="kv" id="capOut"></dl>
+        <figure>
+          <div class="stage-canvas" style="height:150px"><canvas id="capCv"></canvas></div>
+          <figcaption>Hamming distance from the report to every stored situation, the right one in cyan. Recognition
+            works when the cyan bar sits clearly below the rest, and fails when it does not stand out.</figcaption>
+        </figure>
+      </div>
+      <div class="panel stack">
+        <h3>The measured sweep</h3>
+        <p class="note">From <code>benchmarks/hdc_benchmark.py</code>: recognising the right situation out of 500 with
+          half the facts missing and 20% of the rest false. <span class="tag t-MEASURED">MEASURED</span></p>
+        <div class="bars" id="capBars"></div>
+        <div class="callout">
+          <h4>What to say in the proposal</h4>
+          <p style="margin:0">The same 1,024 bits are either 16 exact SHD-CCP atoms for transport or one hypervector for
+            fuzzy recall, and the text should say which it means in each place. Keep exact lookup for exact keys and
+            Hamming search for noisy evidence. The two are not alternatives to each other.</p>
+        </div>
+        <p style="margin:0">The bundling, binding and withdrawal behind this live on
+          <a href="hypervectors.html">the hypervector page</a>, and the 64-bit seed it all starts from is on
+          <a href="seed64.html">the seed page</a>.</p>
+      </div>
+    </div>
+    <div id="ck-capacity"></div>
+  </section>
+
+  <!-- ==================================================== LEDGER -->
+  <section class="section" id="ledger">
+    <h2>The quaternionic ledger claims, checked separately</h2>
+    <p>Five more claims come from the earlier quaternionic block-chain work rather than from this proposal. They were
+      run the same way. Three of them fail as written, and the corrected wording is given with each. They are listed here
+      because the delta chain and the Triple Quad Formula appear in both places, and the proposal should not inherit the
+      stronger wording. The full investigation is in <a href="research.html">the research section</a>.</p>
+    <div id="linksChecks"></div>
+  </section>
+
+  <section class="section" id="rerun">
+    <h2>Rerunning this</h2>
+    <p><code>python verification/verify_math.py</code> takes about a minute on one core and writes
+      <code>results.md</code> and <code>results.json</code> beside itself. Compare the fingerprint it prints with
+      <span class="mono" id="fpBottom">&mdash;</span>. The JavaScript on this page mirrors those routines so the figures
+      compute the same things in the browser; the fingerprint comes from the Python, which is the source of truth.</p>
+    <p>Next: <a href="papers.html">which paper grounds which check</a> &middot;
+      <a href="frame1024.html">the 1,024-bit frame</a> &middot;
+      <a href="hypervectors.html">hypervectors</a> &middot;
+      <a href="research.html">open research</a>.</p>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="math.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SHD, D = window.HCDATA;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function kv(pairs) {
+    return pairs.map(function (p) {
+      return "<dt>" + p[0] + "</dt><dd" + (p[2] ? ' class="' + p[2] + '"' : "") + ">" + p[1] + "</dd>";
+    }).join("");
+  }
+  function sizeCanvas(c) {
+    var r = c.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.max(1, Math.round(r.width * dpr));
+    c.height = Math.max(1, Math.round(r.height * dpr));
+    return dpr;
+  }
+  function cssVar(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  /* ---------- the six checks, rendered from results.json ---------- */
+  var STATUS_WORD = { HOLDS: "Holds as written", QUALIFIED: "Holds with a condition", FAILS: "Fails as written" };
+  function renderCheck(c) {
+    return '<details class="check" id="check-' + esc(c.key) + '"><summary>' +
+      '<span class="tag t-' + esc(c.status) + '">' + esc(c.status) + "</span> " +
+      esc(STATUS_WORD[c.status] || c.status) + ": " + esc(c.title) +
+      '</summary><div class="checkbody">' +
+      "<h4>Claim as written</h4><blockquote>" + esc(c.claim) + "</blockquote>" +
+      '<p class="note">Source: ' + esc(c.source) + "</p>" +
+      "<h4>What running it shows</h4><ul class=\"clean\">" +
+      c.findings.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
+      "<h4>In the proposal</h4><p>" + esc(c.use) + "</p></div></details>";
+  }
+  (D.checks || []).forEach(function (c) {
+    var slot = $("ck-" + c.key);
+    if (slot) slot.innerHTML = renderCheck(c);
+  });
+  var fp = (D.fingerprints && D.fingerprints.math) || "unknown";
+  $("fpTop").textContent = fp;
+  $("fpBottom").textContent = fp;
+
+  /* ---------- the five ledger claims ---------- */
+  $("linksChecks").innerHTML = (D.linksChecks || []).map(renderCheck).join("");
+
+  /* ================================================ 1. PANMAGIC ===== */
+  var pmEdits = {}, pmComp = false;
+  var pmGrid = $("pmGrid"), pmCells = [];
+  for (var r0 = 0; r0 < 12; r0++) {
+    for (var c0 = 0; c0 < 12; c0++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pmcell";
+      b.dataset.r = r0; b.dataset.c = c0;
+      b.addEventListener("click", function (e) {
+        var k = e.currentTarget.dataset.r + "," + e.currentTarget.dataset.c;
+        if (pmEdits[k]) delete pmEdits[k]; else pmEdits[k] = +$("pmDelta").value;
+        pmRender();
+      });
+      pmGrid.appendChild(b);
+      pmCells.push(b);
+    }
+  }
+  function pmSquare() {
+    var di = +$("pmShiftR").value, dj = +$("pmShiftC").value;
+    var G = S.panmagic(di, dj);
+    if (pmComp) G = S.compensatingEdit(G);
+    Object.keys(pmEdits).forEach(function (k) {
+      var p = k.split(",");
+      G[+p[0]][+p[1]] += pmEdits[k];
+    });
+    return G;
+  }
+  function pmRender() {
+    $("pmShiftRv").textContent = $("pmShiftR").value;
+    $("pmShiftCv").textContent = $("pmShiftC").value;
+    var base = S.panmagic(+$("pmShiftR").value, +$("pmShiftC").value);
+    var G = pmSquare(), s = S.lineSums(G), M = S.MAGIC_SUM;
+    var offRows = [], offCols = [], offDR = [], offDL = [];
+    for (var i = 0; i < 12; i++) {
+      if (s.rows[i] !== M) offRows.push(i);
+      if (s.cols[i] !== M) offCols.push(i);
+      if (s.diagRight[i] !== M) offDR.push(i);
+      if (s.diagLeft[i] !== M) offDL.push(i);
+    }
+    var nOff = offRows.length + offCols.length + offDR.length + offDL.length;
+
+    var loc = (offRows.length === 1 && offCols.length === 1) ? [offRows[0], offCols[0]] : null;
+    pmCells.forEach(function (cell) {
+      var rr = +cell.dataset.r, cc = +cell.dataset.c, v = G[rr][cc];
+      cell.textContent = v;
+      var edited = !!pmEdits[rr + "," + cc];
+      var moved = !edited && v !== base[rr][cc];
+      var hit = !edited && !moved && (offRows.indexOf(rr) >= 0 || offCols.indexOf(cc) >= 0);
+      cell.className = "pmcell" + (edited ? " edited" : moved ? " moved" : hit ? " hit" : "") +
+        (loc && loc[0] === rr && loc[1] === cc ? " loc" : "");
+      cell.setAttribute("aria-label", "row " + rr + " column " + cc + ", value " + v);
+    });
+
+    var names = [["Rows", s.rows, offRows], ["Columns", s.cols, offCols],
+                 ["Diagonals &rarr;", s.diagRight, offDR], ["Diagonals &larr;", s.diagLeft, offDL]];
+    $("pmSums").innerHTML = names.map(function (n) {
+      return '<div class="sumrow"><span>' + n[0] + '</span><div class="sumline">' +
+        n[1].map(function (v, i) {
+          return '<div class="sumchip' + (n[2].indexOf(i) >= 0 ? " off" : "") + '">' + v + "</div>";
+        }).join("") + "</div></div>";
+    }).join("");
+    $("pmSumOut").innerHTML = nOff === 0
+      ? "<b>48 of 48</b> lines sum to <b>870</b>. <span class=\"ok\">The square passes.</span>"
+      : "<b>" + nOff + " of 48</b> lines are off 870. <span class=\"bad\">The square fails.</span>";
+
+    var nEdits = Object.keys(pmEdits).length;
+    var changed = 0;
+    for (var a = 0; a < 12; a++) for (var bq = 0; bq < 12; bq++) if (G[a][bq] !== base[a][bq]) changed++;
+    var rows = [
+      ["cells changed", "<b>" + changed + "</b> of 144"],
+      ["lines off 870", "<b>" + nOff + "</b> of 48", nOff ? "bad" : "ok"]
+    ];
+    if (nEdits === 1 && !pmComp) {
+      var k = Object.keys(pmEdits)[0].split(","), ti = +k[0], tj = +k[1];
+      var syn = S.syndrome(G, ti, tj);
+      rows.push(["broken row", "" + offRows.join(", ")]);
+      rows.push(["broken column", "" + offCols.join(", ")]);
+      rows.push(["broken diagonals", "&rarr; " + offDR.join(", ") + " &nbsp; &larr; " + offDL.join(", ")]);
+      rows.push(["offset on each", "<b>" + (syn.row - S.MAGIC_SUM > 0 ? "+" : "") + (syn.row - S.MAGIC_SUM) + "</b>"]);
+      rows.push(["localised cell", loc ? "(" + loc[0] + ", " + loc[1] + ")" : "not isolated",
+        loc && loc[0] === ti && loc[1] === tj ? "ok" : "bad"]);
+      rows.push(["actually altered", "(" + ti + ", " + tj + ")"]);
+    } else if (pmComp) {
+      rows.push(["compensating edit", "applied: &plusmn;1 on every cell in the pattern (&minus;1)<sup>r</sup> &times; (1,1,&minus;1,&minus;1,&hellip;)<sub>c</sub>"]);
+      rows.push(["the adversarial case", "every cell differs and the checksum still passes", nOff ? "" : "bad"]);
+      rows.push(["space of such edits", "dimension <b>100</b> of 144"]);
+    } else if (nEdits === 0) {
+      rows.push(["shift", "rows +" + $("pmShiftR").value + ", columns +" + $("pmShiftC").value + " of 144 shifts, all panmagic", "ok"]);
+      rows.push(["next", "click a cell to inject a fault"]);
+    } else {
+      rows.push(["faults injected", "<b>" + nEdits + "</b>"]);
+      rows.push(["localisation", "a single cell is localised; with " + nEdits + " faults the broken rows and columns no longer name one cell", "warn"]);
+    }
+    $("pmOut").innerHTML = kv(rows);
+  }
+  ["pmShiftR", "pmShiftC"].forEach(function (id) { $(id).addEventListener("input", pmRender); });
+  $("pmComp").addEventListener("click", function (e) {
+    pmComp = !pmComp;
+    e.currentTarget.setAttribute("aria-pressed", pmComp ? "true" : "false");
+    e.currentTarget.textContent = pmComp ? "Remove compensating edit" : "Apply compensating edit";
+    pmRender();
+  });
+  $("pmClear").addEventListener("click", function () {
+    pmEdits = {}; pmComp = false;
+    $("pmComp").setAttribute("aria-pressed", "false");
+    $("pmComp").textContent = "Apply compensating edit";
+    pmRender();
+  });
+  pmRender();
+
+  /* ================================================ 2. TQF ========== */
+  var P0 = [[-4, -3], [6, -3], [1, 5]];
+  var P = P0.map(function (p) { return p.slice(); });
+  var tqfCv = $("tqfCv"), tctx = tqfCv.getContext("2d"), tdrag = -1, tqfOnLine = false;
+
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function tqfMap(w, h) {
+    var span = 11, sc = Math.min(w, h) / (2 * span + 2);
+    return {
+      sc: sc,
+      x: function (gx) { return w / 2 + gx * sc; },
+      y: function (gy) { return h / 2 - gy * sc; },
+      inv: function (px, py) { return [Math.round((px - w / 2) / sc), Math.round((h / 2 - py) / sc)]; },
+      span: span
+    };
+  }
+  function tqfDraw() {
+    var dpr = sizeCanvas(tqfCv), w = tqfCv.width, h = tqfCv.height, m = tqfMap(w, h);
+    tctx.clearRect(0, 0, w, h);
+    tctx.lineWidth = dpr;
+    tctx.strokeStyle = cssVar("--grid", "rgba(34,211,238,0.1)");
+    for (var g = -m.span; g <= m.span; g++) {
+      tctx.beginPath(); tctx.moveTo(m.x(g), m.y(-m.span)); tctx.lineTo(m.x(g), m.y(m.span)); tctx.stroke();
+      tctx.beginPath(); tctx.moveTo(m.x(-m.span), m.y(g)); tctx.lineTo(m.x(m.span), m.y(g)); tctx.stroke();
+    }
+    tctx.strokeStyle = cssVar("--line-2", "#334");
+    tctx.beginPath(); tctx.moveTo(m.x(-m.span), m.y(0)); tctx.lineTo(m.x(m.span), m.y(0)); tctx.stroke();
+    tctx.beginPath(); tctx.moveTo(m.x(0), m.y(-m.span)); tctx.lineTo(m.x(0), m.y(m.span)); tctx.stroke();
+
+    var area2 = S.triangleArea2(P[0], P[1], P[2]);
+    var cyan = cssVar("--cyan", "#22d3ee"), violet = cssVar("--violet", "#a855f7"),
+        emerald = cssVar("--emerald", "#10b981"), pass = cssVar("--pass", "#34d399");
+
+    // the line through P1 and P2, extended
+    var dx = P[1][0] - P[0][0], dy = P[1][1] - P[0][1];
+    if (dx || dy) {
+      tctx.setLineDash([5 * dpr, 5 * dpr]);
+      tctx.strokeStyle = area2 === 0 ? pass : cssVar("--line-2", "#334");
+      tctx.lineWidth = 1.5 * dpr;
+      tctx.beginPath();
+      tctx.moveTo(m.x(P[0][0] - dx * 4), m.y(P[0][1] - dy * 4));
+      tctx.lineTo(m.x(P[0][0] + dx * 4), m.y(P[0][1] + dy * 4));
+      tctx.stroke();
+      tctx.setLineDash([]);
+    }
+
+    // triangle body
+    tctx.beginPath();
+    tctx.moveTo(m.x(P[0][0]), m.y(P[0][1]));
+    tctx.lineTo(m.x(P[1][0]), m.y(P[1][1]));
+    tctx.lineTo(m.x(P[2][0]), m.y(P[2][1]));
+    tctx.closePath();
+    tctx.fillStyle = "rgba(34,211,238,0.12)";
+    tctx.fill();
+    tctx.strokeStyle = cyan; tctx.lineWidth = 2 * dpr; tctx.stroke();
+
+    // edge labels with quadrances
+    var edges = [[1, 2, "Q1", violet], [0, 2, "Q2", emerald], [0, 1, "Q3", cyan]];
+    tctx.font = "600 " + (12 * dpr) + "px " + cssVar("--mono", "monospace");
+    tctx.textAlign = "center";
+    edges.forEach(function (e) {
+      var a = P[e[0]], b2 = P[e[1]];
+      var mx = m.x((a[0] + b2[0]) / 2), my = m.y((a[1] + b2[1]) / 2);
+      tctx.fillStyle = e[3];
+      tctx.fillText(e[2] + " = " + S.quadrance(a, b2), mx, my - 6 * dpr);
+    });
+
+    // vertices
+    P.forEach(function (p, i) {
+      var px = m.x(p[0]), py = m.y(p[1]);
+      tctx.beginPath(); tctx.arc(px, py, 8 * dpr, 0, 6.2832);
+      tctx.fillStyle = i === 2 ? violet : cyan;
+      tctx.globalAlpha = 0.9; tctx.fill(); tctx.globalAlpha = 1;
+      tctx.fillStyle = cssVar("--void", "#050811");
+      tctx.font = "700 " + (10 * dpr) + "px " + cssVar("--mono", "monospace");
+      tctx.fillText(String(i + 1), px, py + 3.6 * dpr);
+      tctx.fillStyle = cssVar("--muted", "#94a3b8");
+      tctx.font = "500 " + (11 * dpr) + "px " + cssVar("--mono", "monospace");
+      tctx.fillText("(" + p[0] + ", " + p[1] + ")", px, py - 14 * dpr);
+    });
+  }
+  function tqfRender() {
+    var Q1 = S.quadrance(P[1], P[2]), Q2 = S.quadrance(P[0], P[2]), Q3 = S.quadrance(P[0], P[1]);
+    var res = S.tqfResidual(Q1, Q2, Q3);
+    var area2 = S.triangleArea2(P[0], P[1], P[2]);
+    var sixteenArea = 16 * Math.pow(area2 / 2, 2);
+    var roots = S.tqfRoots(Q1, Q2);
+    $("tqfOut").innerHTML = kv([
+      ["Q1 = P2P3", "<b>" + Q1 + "</b>"],
+      ["Q2 = P1P3", "<b>" + Q2 + "</b>"],
+      ["Q3 = P1P2", "<b>" + Q3 + "</b>"],
+      ["residual", "<b>" + res.toLocaleString() + "</b>"],
+      ["16 &times; (area)<sup>2</sup>", "<b>" + sixteenArea.toLocaleString() + "</b>"],
+      ["difference", res - sixteenArea === 0 ? "exactly 0" : String(res - sixteenArea),
+        res - sixteenArea === 0 ? "ok" : "bad"],
+      ["collinear", res === 0 ? "yes, the residual is zero" : "no, area is " + Math.abs(area2 / 2),
+        res === 0 ? "ok" : "warn"]
+    ]);
+    $("tqfRoots").innerHTML = kv([
+      ["lower root", "Q1 + Q2 &minus; 2&radic;(Q1Q2) = <b>" + roots[0].toFixed(3) + "</b>"],
+      ["upper root", "Q1 + Q2 + 2&radic;(Q1Q2) = <b>" + roots[1].toFixed(3) + "</b>"],
+      ["this Q3", "<b>" + Q3 + "</b>" + (res === 0
+        ? " matches the " + (Math.abs(Q3 - roots[0]) < 1e-6 ? "lower" : "upper") + " root"
+        : ", between the roots, so the points are not collinear")],
+      ["what is missing", "which root, and the direction and coordinates the quadrance does not carry", "warn"]
+    ]);
+    var onLine = S.triangleArea2(P[0], P[1], P[2]) === 0;
+    $("tqfSlide").disabled = false;
+    $("tqfSlideNote").innerHTML = onLine
+      ? "P3 is on the line. Slide it: every lattice point on this line gives residual <b>0</b>, so a tamper that keeps " +
+        "three states collinear is invisible to this check. The script found 41 such positions in its own window."
+      : "The check tests collinearity, not integrity. Snap P3 onto the line, then slide it: the residual stays zero " +
+        "wherever it lands, so a tamper that keeps three states collinear is invisible to it.";
+    tqfDraw();
+  }
+  function tqfSetFromSlider() {
+    var dx = P[1][0] - P[0][0], dy = P[1][1] - P[0][1], g = gcd(dx, dy);
+    var ux = dx / g, uy = dy / g, t = +$("tqfSlide").value;
+    $("tqfSlidev").textContent = t;
+    P[2] = [P[0][0] + ux * t, P[0][1] + uy * t];
+    tqfRender();
+  }
+  $("tqfSnap").addEventListener("click", function () { tqfOnLine = true; tqfSetFromSlider(); });
+  $("tqfSlide").addEventListener("input", function () {
+    $("tqfSlidev").textContent = $("tqfSlide").value;
+    tqfSetFromSlider();
+  });
+  $("tqfReset").addEventListener("click", function () {
+    P = P0.map(function (p) { return p.slice(); });
+    tqfOnLine = false;
+    tqfRender();
+  });
+  tqfCv.addEventListener("pointerdown", function (e) {
+    var rect = tqfCv.getBoundingClientRect(), dpr = tqfCv.width / rect.width;
+    var m = tqfMap(tqfCv.width, tqfCv.height);
+    var px = (e.clientX - rect.left) * dpr, py = (e.clientY - rect.top) * dpr;
+    var best = -1, bd = 1e9;
+    P.forEach(function (p, i) {
+      var d = Math.hypot(m.x(p[0]) - px, m.y(p[1]) - py);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (bd < 26 * dpr) { tdrag = best; tqfCv.setPointerCapture(e.pointerId); }
+  });
+  tqfCv.addEventListener("pointermove", function (e) {
+    if (tdrag < 0) return;
+    var rect = tqfCv.getBoundingClientRect(), dpr = tqfCv.width / rect.width;
+    var m = tqfMap(tqfCv.width, tqfCv.height);
+    var g = m.inv((e.clientX - rect.left) * dpr, (e.clientY - rect.top) * dpr);
+    g[0] = Math.max(-m.span, Math.min(m.span, g[0]));
+    g[1] = Math.max(-m.span, Math.min(m.span, g[1]));
+    if (g[0] === P[tdrag][0] && g[1] === P[tdrag][1]) return;
+    P[tdrag] = g;
+    tqfRender();
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (k) {
+    tqfCv.addEventListener(k, function () { tdrag = -1; });
+  });
+  tqfRender();
+
+  /* ================================================ 3. ERASURE ====== */
+  var rsLost = {}, rsLaneEls = [];
+  var rsBytes = (function () {
+    var r = S.rng(99), out = [];
+    for (var i = 0; i < 12; i++) {
+      var lane = [];
+      for (var b2 = 0; b2 < 8; b2++) lane.push(Math.floor(r() * 256));
+      out.push(lane);
+    }
+    return out;
+  })();
+  function rsRender() {
+    var k = +$("rsK").value, m = 16 - k;
+    var G = S.generator(k, m);
+    var data = rsBytes.slice(0, k);
+    var lanes = S.rsEncode(G, data);
+    var keep = [], lost = [];
+    for (var i = 0; i < 16; i++) (rsLost[i] ? lost : keep).push(i);
+
+    var box = $("rsLanes");
+    if (rsLaneEls.length !== 16) {
+      box.innerHTML = "";
+      rsLaneEls = [];
+      for (var j = 0; j < 16; j++) {
+        var el = document.createElement("button");
+        el.type = "button";
+        el.className = "lane";
+        el.dataset.i = j;
+        el.addEventListener("click", function (e) {
+          var n = +e.currentTarget.dataset.i;
+          if (rsLost[n]) delete rsLost[n]; else rsLost[n] = 1;
+          rsRender();
+        });
+        box.appendChild(el);
+        rsLaneEls.push(el);
+      }
+    }
+    rsLaneEls.forEach(function (el, i2) {
+      el.dataset.role = i2 < k ? "payload" : "parity";
+      el.dataset.state = rsLost[i2] ? "lost" : "";
+      el.innerHTML = "<b>lane " + i2 + "</b>" + (i2 < k ? "payload" : "parity") +
+        '<span class="px">' + lanes[i2].map(function (v) {
+          return '<i style="background:rgba(' + (i2 < k ? "34,211,238," : "168,85,247,") +
+            (0.18 + 0.7 * v / 255) + ')"></i>';
+        }).join("") + "</span>";
+      el.setAttribute("aria-pressed", rsLost[i2] ? "true" : "false");
+    });
+
+    var rec = keep.length >= k ? S.rsRecover(G, lanes, keep) : null;
+    var exact = false;
+    if (rec) {
+      exact = true;
+      for (var a = 0; a < k && exact; a++) for (var b3 = 0; b3 < 8; b3++) if (rec[a][b3] !== data[a][b3]) { exact = false; break; }
+    }
+    var rank = keep.length >= 1 ? S.gfRank(keep.map(function (i3) { return G[i3]; })) : 0;
+    $("rsOut").innerHTML = kv([
+      ["frame", "16 lanes &times; 8 bytes = <b>1,024</b> bits"],
+      ["payload", "<b>" + (k * 64) + "</b> bits of 1,024 (" + (100 * k / 16).toFixed(1) + "%)"],
+      ["tolerance", "any <b>" + m + "</b> missing lanes, or <b>" + Math.floor(m / 2) + "</b> wrong but unmarked"],
+      ["lanes dropped", "<b>" + lost.length + "</b>" + (lost.length ? " (" + lost.join(", ") + ")" : "")],
+      ["rank of the system", "<b>" + rank + "</b> for " + k + " unknown lanes", rank >= k ? "ok" : "bad"],
+      ["rebuild", rec ? (exact ? "every payload lane recovered byte for byte" : "solved but not exact")
+        : "impossible: fewer than " + k + " lanes survive", rec && exact ? "ok" : "bad"]
+    ]);
+  }
+  $("rsK").addEventListener("change", function () { rsLost = {}; rsRender(); });
+  $("rsAll").addEventListener("click", function () { rsLost = {}; rsRender(); });
+  $("rsRand").addEventListener("click", function () {
+    var k = +$("rsK").value, m = 16 - k, pool = [], i;
+    for (i = 0; i < 16; i++) pool.push(i);
+    rsLost = {};
+    for (i = 0; i < m; i++) rsLost[pool.splice(Math.floor(Math.random() * pool.length), 1)[0]] = 1;
+    rsRender();
+  });
+  rsRender();
+
+  /* ================================================ 4. DELTA CHAIN == */
+  var dcClose = false;
+  function dcBuild() {
+    var n = +$("dcN").value, step = +$("dcStep").value;
+    var r = S.rng(20240101), ds = [], i;
+    for (i = 0; i < n; i++) {
+      if (dcClose) ds.push(S.qaxisAngle([0, 0, 1], 720 / n));
+      else ds.push(S.qaxisAngle([r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], step));
+    }
+    var q = [1, 0, 0, 0], qs = [q];
+    for (i = 0; i < n; i++) { q = S.qmul(ds[i], q); qs.push(q); }
+    return { ds: ds, qs: qs, n: n };
+  }
+  function maxErr(a, b2) {
+    var e = 0;
+    for (var i = 0; i < 4; i++) e = Math.max(e, Math.abs(a[i] - b2[i]));
+    return e;
+  }
+  function dcRender() {
+    $("dcNv").textContent = $("dcN").value;
+    $("dcStepv").innerHTML = (dcClose ? (720 / +$("dcN").value).toFixed(2) : $("dcStep").value) + "&deg;";
+    $("dcStep").disabled = dcClose;
+    var ch = dcBuild(), ds = ch.ds, qs = ch.qs, n = ch.n, i;
+
+    var end = qs[n], endAngle = S.qangle(end);
+    $("dcOut").innerHTML = kv([
+      ["steps composed", "<b>" + n + "</b>"],
+      ["step angle", "<b>" + (dcClose ? (720 / n).toFixed(2) : $("dcStep").value) + "&deg;</b>" +
+        (dcClose ? " about one axis, summing to 4&pi;" : " about a random axis each time")],
+      ["angle from identity", "<b>" + endAngle.toFixed(1) + "&deg;</b>",
+        endAngle < 0.5 ? "ok" : "bad"],
+      ["w component", "<b>" + end[0].toFixed(6) + "</b>" +
+        (dcClose ? (end[0] > 0 ? " (+1: the quaternion itself returned)" : " (&minus;1: same rotation, opposite sign)") : "")],
+      ["closure", dcClose ? "the cycle was built to close, and it closes"
+        : "arbitrary deltas do not close: 720 random updates end far from the identity",
+        dcClose ? "ok" : "bad"]
+    ]);
+
+    // telescoping over blocks of 10, and withdrawal of one middle update
+    var blocks = Math.floor(n / 10), teleErr = 0;
+    for (var b2 = 0; b2 < blocks; b2++) {
+      var Pb = [1, 0, 0, 0];
+      for (i = b2 * 10; i < b2 * 10 + 10; i++) Pb = S.qmul(ds[i], Pb);
+      teleErr = Math.max(teleErr, maxErr(S.qmul(Pb, qs[b2 * 10]), qs[b2 * 10 + 10]));
+    }
+    var j = Math.floor(n / 2);
+    var direct = qs[j];
+    for (i = j + 1; i < n; i++) direct = S.qmul(ds[i], direct);     // chain with update j omitted
+    var w = S.qmul(S.qmul(S.qmul(qs[n], S.qconj(qs[j])), S.qconj(ds[j])), qs[j]);
+    var wErr = maxErr(w, direct);
+    var swapped = 0, pairs = 200, rr = S.rng(7);
+    for (i = 0; i < pairs; i++) {
+      var a1 = Math.floor(rr() * n), a2 = Math.floor(rr() * n);
+      if (a1 === a2) continue;
+      if (maxErr(S.qmul(ds[a1], ds[a2]), S.qmul(ds[a2], ds[a1])) > 1e-12) swapped++;
+    }
+    $("dcTele").innerHTML = kv([
+      ["blocks of ten", "<b>" + blocks + "</b> telescoped"],
+      ["largest telescoping error", "<b>" + teleErr.toExponential(2) + "</b>", teleErr < 1e-12 ? "ok" : "bad"],
+      ["withdrew update", "<b>" + j + "</b> from the stored prefix state"],
+      ["withdrawal error", "<b>" + wErr.toExponential(2) + "</b> against recomputing the chain without it",
+        wErr < 1e-12 ? "ok" : "bad"],
+      ["order is recorded", "<b>" + swapped + "</b> of " + pairs + " random pairs differ when swapped"]
+    ]);
+
+    // delta recovery: the chain is not a trapdoor
+    var idx = Math.min(n - 1, 40);
+    var rec = S.deltaOf(qs[idx + 1], qs[idx]);
+    var recErr = maxErr(rec, ds[idx]);
+    var t0 = performance.now(), reps = 20000;
+    for (i = 0; i < reps; i++) S.deltaOf(qs[idx + 1], qs[idx]);
+    var per = (performance.now() - t0) * 1000 / reps;
+    $("dcRecover").innerHTML = kv([
+      ["recovered delta", "(" + rec.map(function (v) { return v.toFixed(4); }).join(", ") + ")"],
+      ["the actual delta", "(" + ds[idx].map(function (v) { return v.toFixed(4); }).join(", ") + ")"],
+      ["error", "<b>" + recErr.toExponential(2) + "</b>", recErr < 1e-9 ? "ok" : "bad"],
+      ["cost", "about <b>" + per.toFixed(2) + " &micro;s</b> each in this browser, over " + reps.toLocaleString() + " inversions"],
+      ["so", "the delta is public given any two states; tamper evidence has to come from a hash or MAC beside the chain", "warn"]
+    ]);
+
+    // quantise at every step, or once at the end
+    var a = [1, 0, 0, 0], bq = [1, 0, 0, 0];
+    for (i = 0; i < n; i++) {
+      a = S.dequantise32(S.quantise32(S.qmul(ds[i], a)));
+      bq = S.qmul(ds[i], bq);
+    }
+    var bEnd = S.dequantise32(S.quantise32(bq));
+    var diverge = S.qangle(S.deltaOf(a, bEnd));
+    var node2 = [1, 0, 0, 0];
+    for (i = 0; i < n; i++) node2 = S.dequantise32(S.quantise32(S.qmul(ds[i], node2)));
+    var identical = S.quantise32(node2) === S.quantise32(a);
+    $("dcQuant").innerHTML = kv([
+      ["quantise every step", "angle from identity <b>" + S.qangle(a).toFixed(2) + "&deg;</b>"],
+      ["quantise once at the end", "angle from identity <b>" + S.qangle(bEnd).toFixed(2) + "&deg;</b>"],
+      ["divergence after " + n + " steps", "<b>" + diverge.toFixed(2) + "&deg;</b>", diverge > 0.01 ? "warn" : "ok"],
+      ["two nodes, both quantising every step", identical ? "bit-identical 32-bit state" : "differ",
+        identical ? "ok" : "bad"]
+    ]);
+
+    dcDraw(qs);
+  }
+  var dcCv = $("dcCv"), dctx = dcCv.getContext("2d");
+  function dcDraw(qs) {
+    var dpr = sizeCanvas(dcCv), w = dcCv.width, h = dcCv.height;
+    dctx.clearRect(0, 0, w, h);
+    var padL = 46 * dpr, padB = 26 * dpr, padT = 14 * dpr, padR = 12 * dpr;
+    var n = qs.length - 1, maxA = 180;
+    var x = function (i) { return padL + (w - padL - padR) * i / n; };
+    var y = function (v) { return h - padB - (h - padB - padT) * v / maxA; };
+    dctx.strokeStyle = cssVar("--line", "#223");
+    dctx.lineWidth = dpr;
+    dctx.font = "500 " + (10 * dpr) + "px " + cssVar("--mono", "monospace");
+    dctx.fillStyle = cssVar("--faint", "#64748b");
+    dctx.textAlign = "right";
+    [0, 45, 90, 135, 180].forEach(function (v) {
+      dctx.beginPath(); dctx.moveTo(padL, y(v)); dctx.lineTo(w - padR, y(v)); dctx.stroke();
+      dctx.fillText(v + "\u00b0", padL - 6 * dpr, y(v) + 3.5 * dpr);
+    });
+    dctx.textAlign = "center";
+    dctx.fillText("0", padL, h - padB + 14 * dpr);
+    dctx.fillText(String(n), w - padR, h - padB + 14 * dpr);
+    var grad = dctx.createLinearGradient(padL, 0, w - padR, 0);
+    grad.addColorStop(0, cssVar("--cyan", "#22d3ee"));
+    grad.addColorStop(1, cssVar("--violet", "#a855f7"));
+    dctx.strokeStyle = grad;
+    dctx.lineWidth = 2 * dpr;
+    dctx.beginPath();
+    for (var i = 0; i <= n; i++) {
+      var v = S.qangle(qs[i]);
+      if (i === 0) dctx.moveTo(x(i), y(v)); else dctx.lineTo(x(i), y(v));
+    }
+    dctx.stroke();
+    var endV = S.qangle(qs[n]);
+    dctx.beginPath(); dctx.arc(x(n), y(endV), 4.5 * dpr, 0, 6.2832);
+    dctx.fillStyle = endV < 0.5 ? cssVar("--pass", "#34d399") : cssVar("--fail", "#f87171");
+    dctx.fill();
+  }
+  ["dcN", "dcStep"].forEach(function (id) { $(id).addEventListener("input", dcRender); });
+  $("dcClose").addEventListener("click", function (e) {
+    dcClose = !dcClose;
+    e.currentTarget.setAttribute("aria-pressed", dcClose ? "true" : "false");
+    e.currentTarget.textContent = dcClose ? "Use arbitrary deltas" : "Build the cycle to close";
+    dcRender();
+  });
+  dcRender();
+
+  /* ================================================ 5. TTMPT ======== */
+  var ringCv = $("ringCv"), rctx = ringCv.getContext("2d");
+  var ttCv = $("ttCurve"), cctx = ttCv.getContext("2d");
+  function ttState() {
+    var lam = +$("ttLam").value, f = +$("ttF").value;
+    var K = S.ringKernel(12, f, lam, 1);
+    var pi = S.stationary(K, 3000);
+    return { lam: lam, f: f, K: K, pi: pi, J: S.forwardCurrent(K, pi) };
+  }
+  function ttRender() {
+    var st = ttState();
+    $("ttLamv").textContent = st.lam.toFixed(2);
+    $("ttFv").textContent = st.f.toFixed(2);
+    var sup = Math.exp(-st.lam);
+    var condHolds = true, worst = Infinity;
+    for (var i = 0; i < 12; i++) {
+      var j = (i + 1) % 12;
+      var margin = st.pi[i] - st.pi[j] * sup;
+      if (margin < worst) worst = margin;
+      if (!(margin > 0)) condHolds = false;
+    }
+    var spread = Math.max.apply(null, st.pi) - Math.min.apply(null, st.pi);
+    $("ttOut").innerHTML = kv([
+      ["reverse suppression", "e<sup>&minus;&lambda;A</sup> = <b>" + sup.toFixed(4) + "</b>"],
+      ["stationary spread", "<b>" + spread.toExponential(2) + "</b> across the 12 states (uniform on the plain ring)"],
+      ["net forward current J", "<b>" + st.J.toFixed(4) + "</b>",
+        st.J > 1e-9 ? "ok" : st.J > -1e-9 ? "warn" : "bad"],
+      ["strictly positive", st.J > 1e-9 ? "yes" : "no, &lambda;A = 0 is detailed balance and J = 0",
+        st.J > 1e-9 ? "ok" : "warn"],
+      ["condition &pi;<sub>i</sub> &gt; &pi;<sub>j</sub>e<sup>&minus;&lambda;A</sup>",
+        condHolds ? "holds on all 12 edges, margin " + worst.toExponential(2) : "does not hold on every edge",
+        condHolds ? "ok" : "warn"],
+      ["sufficient, not necessary", "in 2,000 random kernels the condition held in 118 and the current was positive in 1,998"]
+    ]);
+    ringDraw(st);
+    curveDraw(st);
+  }
+  function ringDraw(st) {
+    var dpr = sizeCanvas(ringCv), w = ringCv.width, h = ringCv.height;
+    rctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.34;
+    var n = 12, fwdMax = 0, revMax = 0, i;
+    var fwd = [], rev = [];
+    for (i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      fwd.push(st.pi[i] * st.K[i][j]);
+      rev.push(st.pi[j] * st.K[j][i]);
+    }
+    fwdMax = Math.max.apply(null, fwd); revMax = Math.max.apply(null, rev);
+    var scale = Math.max(fwdMax, 1e-9);
+    function pt(i2, rad) {
+      var a = -Math.PI / 2 + 2 * Math.PI * i2 / n;
+      return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    }
+    function arc(i2, rad, width, color, dir) {
+      var gap = 0.17;
+      var a0 = -Math.PI / 2 + 2 * Math.PI * i2 / n + gap;
+      var a1 = a0 + 2 * Math.PI / n - 2 * gap;
+      rctx.beginPath();
+      rctx.arc(cx, cy, rad, dir > 0 ? a0 : a1, dir > 0 ? a1 : a0, dir < 0);
+      rctx.strokeStyle = color;
+      rctx.lineWidth = Math.max(0.6 * dpr, width);
+      rctx.lineCap = "round";
+      rctx.stroke();
+      // arrow head at the end
+      var ae = dir > 0 ? a1 : a0;
+      var hx = cx + rad * Math.cos(ae), hy = cy + rad * Math.sin(ae);
+      var tang = ae + (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      var s = Math.max(3.5 * dpr, width * 0.95);
+      rctx.beginPath();
+      rctx.moveTo(hx + s * Math.cos(tang), hy + s * Math.sin(tang));
+      rctx.lineTo(hx + s * Math.cos(tang + 2.5), hy + s * Math.sin(tang + 2.5));
+      rctx.lineTo(hx + s * Math.cos(tang - 2.5), hy + s * Math.sin(tang - 2.5));
+      rctx.closePath();
+      rctx.fillStyle = color;
+      rctx.fill();
+    }
+    for (i = 0; i < n; i++) {
+      arc(i, R * 1.18, 9 * dpr * fwd[i] / scale, cssVar("--cyan", "#22d3ee"), 1);
+      arc(i, R * 0.70, 9 * dpr * rev[i] / scale, cssVar("--rose", "#fb7185"), -1);
+    }
+    rctx.font = "600 " + (11 * dpr) + "px " + cssVar("--mono", "monospace");
+    rctx.textAlign = "center";
+    for (i = 0; i < n; i++) {
+      var p = pt(i, R);
+      rctx.beginPath(); rctx.arc(p[0], p[1], 13 * dpr, 0, 6.2832);
+      rctx.fillStyle = cssVar("--panel-2", "#0b1120");
+      rctx.fill();
+      rctx.strokeStyle = cssVar("--line-2", "#334");
+      rctx.lineWidth = dpr;
+      rctx.stroke();
+      rctx.fillStyle = cssVar("--text", "#e2e8f0");
+      rctx.fillText(String(i), p[0], p[1] + 4 * dpr);
+    }
+    rctx.font = "600 " + (13 * dpr) + "px " + cssVar("--mono", "monospace");
+    rctx.fillStyle = st.J > 1e-9 ? cssVar("--pass", "#34d399") : cssVar("--muted", "#94a3b8");
+    rctx.fillText("J = " + st.J.toFixed(4), cx, cy + 2 * dpr);
+    rctx.fillStyle = cssVar("--faint", "#64748b");
+    rctx.font = "500 " + (10.5 * dpr) + "px " + cssVar("--mono", "monospace");
+    rctx.textAlign = "left";
+    rctx.fillText("forward flux " + fwdMax.toFixed(4), 12 * dpr, 16 * dpr);
+    rctx.fillText("reverse flux " + revMax.toFixed(4), 12 * dpr, 30 * dpr);
+  }
+  function curveDraw(st) {
+    var dpr = sizeCanvas(ttCv), w = ttCv.width, h = ttCv.height;
+    cctx.clearRect(0, 0, w, h);
+    var padL = 50 * dpr, padB = 24 * dpr, padT = 12 * dpr, padR = 12 * dpr;
+    var pts = [], maxJ = 0, lam;
+    for (lam = 0; lam <= 4.0001; lam += 0.1) {
+      var K = S.ringKernel(12, st.f, lam, 1);
+      var J = S.forwardCurrent(K, S.stationary(K, 600));
+      pts.push([lam, J]);
+      if (J > maxJ) maxJ = J;
+    }
+    maxJ = Math.max(maxJ, 1e-6);
+    var x = function (l) { return padL + (w - padL - padR) * l / 4; };
+    var y = function (v) { return h - padB - (h - padB - padT) * v / (maxJ * 1.1); };
+    cctx.strokeStyle = cssVar("--line", "#223");
+    cctx.lineWidth = dpr;
+    cctx.font = "500 " + (10 * dpr) + "px " + cssVar("--mono", "monospace");
+    cctx.fillStyle = cssVar("--faint", "#64748b");
+    cctx.textAlign = "right";
+    [0, maxJ / 2, maxJ].forEach(function (v) {
+      cctx.beginPath(); cctx.moveTo(padL, y(v)); cctx.lineTo(w - padR, y(v)); cctx.stroke();
+      cctx.fillText(v.toFixed(3), padL - 6 * dpr, y(v) + 3.5 * dpr);
+    });
+    cctx.textAlign = "center";
+    [0, 1, 2, 3, 4].forEach(function (l) { cctx.fillText(String(l), x(l), h - padB + 13 * dpr); });
+    cctx.fillText("\u03bbA", (padL + w - padR) / 2, h - 3 * dpr);
+    cctx.strokeStyle = cssVar("--emerald", "#10b981");
+    cctx.lineWidth = 2 * dpr;
+    cctx.beginPath();
+    pts.forEach(function (p, i) { if (i === 0) cctx.moveTo(x(p[0]), y(p[1])); else cctx.lineTo(x(p[0]), y(p[1])); });
+    cctx.stroke();
+    cctx.beginPath(); cctx.arc(x(st.lam), y(st.J), 4.5 * dpr, 0, 6.2832);
+    cctx.fillStyle = cssVar("--cyan", "#22d3ee");
+    cctx.fill();
+  }
+  ["ttLam", "ttF"].forEach(function (id) { $(id).addEventListener("input", ttRender); });
+  ttRender();
+
+  /* ================================================ 6. CAPACITY ===== */
+  var capCv = $("capCv"), pctx = capCv.getContext("2d");
+  var capLast = null;
+  function capRun() {
+    var dim = +$("capDim").value, N = +$("capN").value;
+    var M = 200, trials = 300, SYMS = 200;
+    var r = S.rng(31337), syms = [], i, m;
+    for (i = 0; i < SYMS; i++) {
+      var tile = (BigInt(Math.floor(r() * 4294967296)) << 32n) | BigInt(Math.floor(r() * 4294967296));
+      syms.push(S.hvFromTile(tile, dim));
+    }
+    var sits = [];
+    for (m = 0; m < M; m++) {
+      var facts = [];
+      for (i = 0; i < N; i++) facts.push(Math.floor(r() * SYMS));
+      var B = new S.Bundle(dim);
+      facts.forEach(function (k) { B.add(syms[k]); });
+      sits.push({ facts: facts, v: B.pack() });
+    }
+    var ok = 0, done = 0, sample = null;
+    for (var t = 0; t < trials; t++) {
+      var target = Math.floor(r() * M);
+      var kept = sits[target].facts.filter(function () { return r() >= 0.5; });
+      if (!kept.length) continue;
+      var report = kept.map(function (k) { return r() < 0.2 ? Math.floor(r() * SYMS) : k; });
+      var QB = new S.Bundle(dim);
+      report.forEach(function (k) { QB.add(syms[k]); });
+      var q = QB.pack();
+      var best = -1, bd = 1e9, dists = [];
+      for (i = 0; i < M; i++) {
+        var d = S.hamming(q, sits[i].v);
+        dists.push(d);
+        if (d < bd) { bd = d; best = i; }
+      }
+      done++;
+      if (best === target) ok++;
+      if (!sample) sample = { dists: dists, target: target, kept: kept.length, N: N };
+    }
+    // how many of the bundled facts are still recoverable from the bundle itself
+    var B2 = new S.Bundle(dim), chosen = [];
+    for (i = 0; i < N; i++) chosen.push(i);
+    chosen.forEach(function (k) { B2.add(syms[k]); });
+    var bv = B2.pack(), cand = [];
+    for (i = 0; i < SYMS; i++) cand.push({ i: i, d: S.hamming(bv, syms[i]) });
+    cand.sort(function (a, b2) { return a.d - b2.d; });
+    var hit = cand.slice(0, N).filter(function (c) { return chosen.indexOf(c.i) >= 0; }).length;
+
+    var acc = 100 * ok / Math.max(1, done);
+    var measured = D.dimension[String(dim)];
+    $("capOut").innerHTML = kv([
+      ["width", "<b>" + dim.toLocaleString() + "</b> bits (" + (dim / 8) + " bytes)"],
+      ["situations / reports", "<b>" + M + "</b> stored, <b>" + done + "</b> noisy reports, " + N + " facts each"],
+      ["recognised the right one", "<b>" + acc.toFixed(1) + "%</b>",
+        acc > 90 ? "ok" : acc > 60 ? "warn" : "bad"],
+      ["facts recoverable from one bundle", "<b>" + hit + "</b> of " + N + " (" + (100 * hit / N).toFixed(0) + "%)",
+        hit === N ? "ok" : "warn"],
+      ["measured benchmark at this width", measured ? "<b>" + measured.recognise.toFixed(1) + "%</b> recognition, " +
+        measured.fill_missing.toFixed(1) + "% missing-fact fill" : "not in the sweep"],
+      ["exact codex lookup on the same reports", "<b>0.0%</b>: one false fact changes the key", "bad"]
+    ]);
+    capLast = sample;
+    capDraw();
+  }
+  function capDraw() {
+    var dpr = sizeCanvas(capCv), w = capCv.width, h = capCv.height;
+    pctx.clearRect(0, 0, w, h);
+    if (!capLast) return;
+    var ds = capLast.dists, n = ds.length;
+    var lo = Math.min.apply(null, ds), hi = Math.max.apply(null, ds);
+    var pad = 10 * dpr, top = 26 * dpr, bw = (w - 2 * pad) / n;
+    ds.forEach(function (d, i) {
+      var frac = hi === lo ? 0.5 : (d - lo) / (hi - lo);
+      var hgt = (h - pad - top) * (0.12 + 0.88 * frac);
+      pctx.fillStyle = i === capLast.target
+        ? cssVar("--cyan", "#22d3ee")
+        : "rgba(148,163,184,0.30)";
+      pctx.fillRect(pad + i * bw, h - pad - hgt, Math.max(1, bw - 0.6 * dpr), hgt);
+    });
+    pctx.fillStyle = cssVar("--faint", "#64748b");
+    pctx.font = "500 " + (10 * dpr) + "px " + cssVar("--mono", "monospace");
+    pctx.textAlign = "left";
+    pctx.fillText("nearest " + lo + " \u00b7 farthest " + hi + " bits \u00b7 kept " +
+      capLast.kept + " of " + capLast.N + " facts", pad, 14 * dpr);
+  }
+  ["capDim", "capN"].forEach(function (id) { $(id).addEventListener("change", capRun); });
+  $("capRun").addEventListener("click", capRun);
+  capRun();
+
+  var dims = Object.keys(D.dimension).sort(function (a, b2) { return (+a) - (+b2); });
+  $("capBars").innerHTML = dims.map(function (d) {
+    var v = D.dimension[d].recognise;
+    return '<div class="bar' + (d === "1024" ? " hl" : "") + '"><span>' + (+d).toLocaleString() +
+      " bits \u00b7 " + (d / 8) + ' B</span><div class="track"><div class="fill" style="width:' + v +
+      '%"></div></div><em>' + v.toFixed(1) + "%</em></div>";
+  }).join("");
+
+  /* ---------- redraw every canvas on resize and on a theme change ---------- */
+  function redrawAll() { tqfDraw(); dcRender(); ttRender(); capDraw(); }
+  var rt = null;
+  addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(redrawAll, 120);
+  });
+  new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+</body>
+</html>

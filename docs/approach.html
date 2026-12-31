@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approach · HYPER-CAP</title>
+<meta name="description" content="How evidence reports become ranked courses of action: the symbol layer of 64-bit tiles, the hypervector layer, the shortlist, the exact plan graph, replanning after deception and exchange between planning cells.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .trace-grid { display: grid; gap: 16px; grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.6fr); }
+  @media (max-width: 900px) { .trace-grid { grid-template-columns: minmax(0, 1fr); } }
+  .fact { display: inline-flex; gap: 6px; align-items: center; font: 500 12px var(--mono); padding: 3px 8px;
+          border-radius: 999px; border: 1px solid var(--line-2); margin: 0 5px 5px 0; background: var(--panel-2); color: var(--muted); }
+  .fact.kept { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 40%, transparent); }
+  .fact.missing { opacity: .45; text-decoration: line-through; }
+  .fact.false { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 45%, transparent); }
+  .fact.spoof { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Approach · from evidence to ranked courses of action</p>
+    <h1>The plan graph stays authoritative; <span style="color:var(--cyan)">vectors make it fast to search, update and share</span></h1>
+    <p class="lede">The topic asks for planners that generate, compare, explain and rapidly replan cyber courses of action
+      when observations are incomplete, delayed, deceptive or contradictory, and that share compact state over degraded
+      links. This work supplies the representation layer underneath the prime team's planner. The design is a hybrid,
+      which the topic FAQ accepts: hypervectors need not be the only reasoning method.</p>
+    <div class="stats" style="margin-top:18px" id="heroStats"></div>
+  </section>
+
+  <section class="section" id="tracer">
+    <h2>Trace one report through the pipeline</h2>
+    <p>The stages below are computed live. A report arrives with facts missing and some of them false, the symbol layer
+      names every term with a 64-bit tile, the hypervector layer bundles what survived, the shortlist is taken by Hamming
+      distance, and the exact plan graph makes the final pick. Pick a stage to see what it does to this report.</p>
+    <div class="controls" style="margin-bottom:14px">
+      <div class="ctl"><label for="missing">Facts missing</label><input id="missing" type="range" min="0" max="75" step="25" value="50"><span class="val" id="missingV">50%</span></div>
+      <div class="ctl"><label for="falseR">Of the rest, false</label><input id="falseR" type="range" min="0" max="40" step="10" value="20"><span class="val" id="falseV">20%</span></div>
+      <button class="btn" id="newReport" type="button">New report</button>
+      <button class="btn danger" id="spoof" type="button" aria-pressed="false">Mark the second source spoofed</button>
+    </div>
+    <div class="trace-grid">
+      <div class="pipe" id="stages" role="tablist" aria-label="Pipeline stages"></div>
+      <div class="panel stack" id="stagePanel"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>What the topic asks for, and what answers it today</h2>
+    <div class="scroll-x">
+      <table class="stack">
+        <thead><tr><th>Topic need</th><th>Component</th><th>Evidence today</th></tr></thead>
+        <tbody id="needs"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Replanning after deceptive evidence</h2>
+    <div class="cols-2">
+      <div class="panel">
+        <h3>Withdrawal is exact, not approximate</h3>
+        <p>Each stored item keeps an integer accumulator beside its packed bits. When a source is flagged as spoofed, its
+          contributions are subtracted from every accumulator it touched, so the state is bit-identical to one that never
+          saw it. The benchmark asserts that in every episode, and the
+          <a href="hypervectors.html">hypervector page</a> lets you check it yourself.</p>
+        <div class="bars" id="replanBars"></div>
+        <p class="note" id="replanNote"></p>
+      </div>
+      <div class="panel">
+        <h3>The one-way ratchet has a checkable condition</h3>
+        <p>The Torsional Trefoil Markov Pump Theorem gives a design condition for belief moving forward through plan
+          phases without drifting back to branches already ruled out: if moves back to a rejected branch are suppressed
+          by a factor e<sup>&minus;&lambda;A</sup> and the stationary distribution satisfies
+          &pi;<sub>i</sub> &gt; &pi;<sub>j</sub>e<sup>&minus;&lambda;A</sup>, the net forward current is strictly
+          positive. <span class="tag t-HOLDS">HOLDS</span></p>
+        <p class="note">The condition is sufficient, not necessary, and it is an assumption about the stationary
+          distribution, which depends on the whole kernel, so it must be checked for each kernel actually used.
+          <a href="math.html#ttmpt">Move the suppression slider</a> and watch the current.</p>
+        <p>Competing hypotheses about what is true are kept as separate bundles, so branches stay alive until evidence
+          separates them. <span class="tag t-PROPOSED">PROPOSED</span> for Phase II month 6.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Exchange between planning cells</h2>
+    <div class="cards">
+      <div class="panel-sub"><h3>Exact plan elements</h3><p class="note">1,024-bit frames of 16 SHD-CCP atoms with
+        Reed&ndash;Solomon parity lanes: k payload lanes plus 16 &minus; k parity rebuild 16 &minus; k missing lanes, or
+        correct (16 &minus; k) / 2 wrong ones. <span class="tag t-QUALIFIED">QUALIFIED</span>
+        <a href="frame1024.html">Break a frame</a>.</p></div>
+      <div class="panel-sub"><h3>Fuzzy state</h3><p class="note" id="shareNote"></p></div>
+      <div class="panel-sub"><h3>Coarse summaries</h3><p class="note">The quaternionic delta chain telescopes exactly
+        over 720 &rarr; 72 &rarr; 10 blocks, so a cell shares a coarse summary and sends detail on request, and one middle
+        update can be withdrawn exactly from a stored prefix. <span class="tag t-HOLDS">HOLDS</span></p></div>
+      <div class="panel-sub"><h3>Tamper evidence</h3><p class="note">A SHA-256 hash chain over the update log, with keyed
+        MACs on frames. The delta chain records order but is not a security mechanism, and the panmagic and Triple Quad
+        checks catch accidental faults only. <span class="tag t-QUALIFIED">QUALIFIED</span></p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Risks, stated before a reviewer finds them</h2>
+    <div class="scroll-x">
+      <table class="stack">
+        <thead><tr><th>Risk</th><th>What the benchmarks show</th><th>Mitigation</th></tr></thead>
+        <tbody id="risks"></tbody>
+      </table>
+    </div>
+    <p style="margin-top:18px">The Phase II schedule, the hours and the handling notes are on the
+      <a href="scope.html">scope page</a>. The full written approach, unchanged, is in
+      <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/approach.md">docs/approach.md</a>, and the
+      claim-by-claim review of the earlier material is in
+      <a href="https://github.com/BioChainAI/hyper-cap/blob/main/docs/source-review.md">docs/source-review.md</a>.</p>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="approach.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SHD, D = window.HCDATA;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); };
+  var DIM = 2048;
+
+  /* ---- a small synthetic world: 6 stored situations, each with a COA ---- */
+  var ROLES = ["host.role", "service", "access", "intent", "stage", "asset", "indicator", "source"];
+  var VALUES = {
+    "host.role": ["web-server", "domain-controller", "jump-host", "sensor-gateway"],
+    "service": ["ssh", "rdp", "dns", "smb"],
+    "access": ["credentialed", "unauthenticated", "elevated"],
+    "intent": ["exfiltration", "disruption", "persistence", "reconnaissance"],
+    "stage": ["initial-access", "lateral-movement", "collection", "impact"],
+    "asset": ["mission-database", "comms-relay", "logistics-feed", "sensor-array"],
+    "indicator": ["beaconing", "new-service", "credential-reuse", "data-staging"],
+    "source": ["host-telemetry", "partner-feed", "sensor-cue", "open-source"]
+  };
+  var COAS = ["Isolate the host and preserve evidence", "Throttle the link and watch the beacon",
+    "Rotate credentials and re-image", "Hold and collect for attribution",
+    "Fail over the asset and cut the relay", "Deceive the collector with a decoy feed"];
+
+  function tileFor(role, value) {
+    var h = 0x811c9dc5, s = role + "=" + value;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return S.pack({ quat: h, scaler: (h >>> 7) & 0xffff, spin: (h >>> 3) & 0xff, form: 0x0f });
+  }
+  var VEC = {};
+  function vecFor(role, value) {
+    var k = role + "=" + value;
+    if (!VEC[k]) VEC[k] = S.hvFromTile(tileFor(role, value), DIM);
+    return VEC[k];
+  }
+
+  var rnd = S.rng(20261231);
+  var SITUATIONS = [];
+  (function build() {
+    for (var i = 0; i < 6; i++) {
+      var facts = ROLES.map(function (r) {
+        var opts = VALUES[r];
+        return { role: r, value: opts[Math.floor(rnd() * opts.length)] };
+      });
+      var b = new S.Bundle(DIM);
+      facts.forEach(function (f) { b.add(vecFor(f.role, f.value)); });
+      SITUATIONS.push({ name: "Situation " + (i + 1), facts: facts, bundle: b, vec: b.pack(), coa: COAS[i] });
+    }
+  })();
+
+  /* ---- build a noisy report from one truth situation ---- */
+  var state = {};
+  function makeReport() {
+    var miss = +document.getElementById("missing").value / 100;
+    var fal = +document.getElementById("falseR").value / 100;
+    var truth = SITUATIONS[Math.floor(Math.random() * SITUATIONS.length)];
+    var report = truth.facts.map(function (f, i) {
+      var r = { role: f.role, truth: f.value, value: f.value, state: "kept",
+                source: i % 2 === 0 ? "host-telemetry" : "partner-feed" };
+      if (Math.random() < miss) { r.state = "missing"; return r; }
+      if (Math.random() < fal) {
+        var opts = VALUES[f.role].filter(function (v) { return v !== f.value; });
+        r.value = opts[Math.floor(Math.random() * opts.length)];
+        r.state = "false";
+      }
+      return r;
+    });
+    state = { truth: truth, report: report, spoofed: false };
+    run();
+  }
+
+  function activeFacts(skipSpoofed) {
+    return state.report.filter(function (r) {
+      return r.state !== "missing" && !(skipSpoofed && r.source === "partner-feed");
+    });
+  }
+  function query(skipSpoofed) {
+    var b = new S.Bundle(DIM);
+    activeFacts(skipSpoofed).forEach(function (r) { b.add(vecFor(r.role, r.value)); });
+    return { bundle: b, vec: b.pack() };
+  }
+  function ranked(vec) {
+    return SITUATIONS.map(function (s) { return { s: s, d: S.hamming(vec, s.vec) }; })
+      .sort(function (a, b) { return a.d - b.d; });
+  }
+  /* The exact check: count facts that agree with the stored situation, which is
+     what graph alignment does on the real mission graph. */
+  function exactScore(skipSpoofed) {
+    var facts = activeFacts(skipSpoofed);
+    return SITUATIONS.map(function (s) {
+      var hit = 0;
+      facts.forEach(function (r) {
+        s.facts.forEach(function (f) { if (f.role === r.role && f.value === r.value) hit++; });
+      });
+      return { s: s, hit: hit };
+    }).sort(function (a, b) { return b.hit - a.hit; });
+  }
+
+  /* ---- stages ---- */
+  var STAGES = [
+    { n: "01", t: "Evidence reports", tag: "any cell",
+      d: "Partial, delayed, possibly spoofed facts about hosts, services, access and intent." },
+    { n: "02", t: "Symbol layer: 64-bit SHD-CCP tiles", tag: "built",
+      d: "Each role and value has an 8-byte name that seeds its hypervector, so the codebook is never sent." },
+    { n: "03", t: "Hypervector layer", tag: "measured",
+      d: "Bind, bundle, add or withdraw evidence exactly, with an integer accumulator per bit position." },
+    { n: "04", t: "Shortlist by Hamming distance", tag: "measured",
+      d: "The nearest stored situations or plans, about fifteen in the full design, go to the exact check." },
+    { n: "05", t: "Exact plan graph", tag: "measured",
+      d: "Alignment re-scores the shortlist, maps assets, and keeps branch bookkeeping. The graph stays authoritative." },
+    { n: "06", t: "Ranked COAs and rationale", tag: "Phase II",
+      d: "Explicit criteria, the graph elements behind each candidate, and the observation that would most change it." }
+  ];
+  var sel = 0;
+  document.getElementById("stages").innerHTML = STAGES.map(function (s, i) {
+    return '<button class="stage" role="tab" aria-selected="' + (i === 0) + '" data-i="' + i + '" type="button">' +
+      '<span class="step-no">' + s.n + "</span> <span class=\"note\" style=\"float:right\">" + esc(s.tag) + "</span>" +
+      "<h3>" + esc(s.t) + "</h3><p>" + esc(s.d) + "</p></button>" +
+      (i < STAGES.length - 1 ? '<div class="flow-arrow"></div>' : "");
+  }).join("");
+  document.getElementById("stages").addEventListener("click", function (e) {
+    var b = e.target.closest(".stage");
+    if (!b) return;
+    sel = +b.dataset.i;
+    document.querySelectorAll(".stage").forEach(function (s, i) { s.setAttribute("aria-selected", i === sel); });
+    run();
+  });
+
+  function factChips(skipSpoofed) {
+    return state.report.map(function (r) {
+      var cls = r.state === "missing" ? "missing" : r.state === "false" ? "false"
+        : (skipSpoofed && r.source === "partner-feed") ? "spoof" : "kept";
+      var txt = r.role + "=" + (r.state === "missing" ? "\u2014" : r.value);
+      return '<span class="fact ' + cls + '">' + esc(txt) + "</span>";
+    }).join("");
+  }
+
+  function run() {
+    var skip = state.spoofed;
+    var q = query(skip), rk = ranked(q.vec), ex = exactScore(skip);
+    var panel = document.getElementById("stagePanel"), html = "";
+    var right = rk[0].s === state.truth, rightExact = ex[0].s === state.truth;
+
+    if (sel === 0) {
+      html = "<h3>The report as it arrived</h3><p class=\"note\">Truth: <b>" + esc(state.truth.name) +
+        "</b>. Cyan is a fact that survived, struck through is missing, red is false, amber is withdrawn as spoofed.</p><p>" +
+        factChips(skip) + "</p><p class=\"readout\">" + activeFacts(skip).length + " of " + state.report.length +
+        " facts usable \u00b7 " + state.report.filter(function (r) { return r.state === "false"; }).length +
+        " of them false \u00b7 sources: host-telemetry and partner-feed, alternating.</p>";
+    } else if (sel === 1) {
+      html = "<h3>Every surviving term gets its 8-byte name</h3><div class=\"scroll-x\"><table><thead><tr><th>Fact</th><th>Tile</th><th>Form</th></tr></thead><tbody>" +
+        activeFacts(skip).slice(0, 8).map(function (r) {
+          var t = tileFor(r.role, r.value), f = S.unpack(t);
+          return "<tr><td class=\"mono\">" + esc(r.role + "=" + r.value) + "</td><td class=\"mono\">" + S.hex64(t) +
+            "</td><td class=\"mono\">0x" + f.form.toString(16).toUpperCase().padStart(2, "0") + "</td></tr>";
+        }).join("") + "</tbody></table></div><p class=\"note\">Form 0x0F is the external-codex escape used for symbols with no codex entry. " +
+        "The tile seeds SplitMix64, so two cells that know the name build bit-identical vectors. " +
+        "<a href=\"seed64.html\">Inspect a tile</a>.</p>";
+    } else if (sel === 2) {
+      var depth = 0;
+      for (var i = 0; i < DIM; i++) depth = Math.max(depth, Math.abs(q.bundle.acc[i]));
+      html = "<h3>One bundle, " + DIM.toLocaleString() + " bits</h3>" +
+        "<div class=\"stage-canvas\" style=\"height:96px\"><canvas id=\"strip\"></canvas></div>" +
+        "<p class=\"readout\">Facts bundled: <b>" + activeFacts(skip).length + "</b> \u00b7 deepest accumulator <b>" +
+        depth + "</b> \u00b7 set bits <b>" + (100 * S.hamming(q.vec, new Uint32Array(DIM / 32)) / DIM).toFixed(1) +
+        "%</b>. Adding or withdrawing a fact is one addition or subtraction per bit position, so withdrawal is exact.</p>";
+    } else if (sel === 3) {
+      html = "<h3>Shortlist by Hamming distance</h3><div class=\"bars\">" + rk.map(function (r) {
+        var pct = 100 * (1 - r.d / DIM);
+        return '<div class="bar' + (r.s === state.truth ? " hl" : "") + '"><span>' + esc(r.s.name) +
+          (r.s === state.truth ? " (truth)" : "") + '</span><div class="track"><div class="fill" style="width:' +
+          (pct * 2 - 70).toFixed(1) + '%"></div></div><em>' + r.d.toLocaleString() + "</em></div>";
+      }).join("") + "</div><p class=\"readout\">Nearest: <b>" + esc(rk[0].s.name) + "</b> at " +
+        rk[0].d.toLocaleString() + " bits, next at " + rk[1].d.toLocaleString() + ". " +
+        (right ? '<span class="ok">The right situation came first.</span>' :
+          '<span class="bad">The wrong situation came first, which is why an exact check follows.</span>') +
+        "</p><p class=\"note\">Bars show agreement, not distance: an unrelated vector sits near 50% of the bits.</p>";
+    } else if (sel === 4) {
+      html = "<h3>The exact check re-scores the shortlist</h3><div class=\"scroll-x\"><table><thead><tr><th>Candidate</th><th class=\"num\">Facts agreeing</th><th class=\"num\">Hamming</th></tr></thead><tbody>" +
+        ex.map(function (r) {
+          var h = rk.filter(function (x) { return x.s === r.s; })[0].d;
+          return "<tr><td>" + esc(r.s.name) + (r.s === state.truth ? " <span class=\"tag t-MEASURED\">truth</span>" : "") +
+            "</td><td class=\"num\">" + r.hit + "</td><td class=\"num\">" + h.toLocaleString() + "</td></tr>";
+        }).join("") + "</tbody></table></div><p class=\"readout\">" +
+        (rightExact ? '<span class="ok">The exact check picks the right situation.</span>'
+          : '<span class="warn">Even the exact check is wrong here: too little survived the noise.</span>') +
+        " On multi-step plans this stage is graph alignment, which lifted the hypervector shortlist from " +
+        D.plan.noise["30/0.5/0.1"].hdc.top1.toFixed(1) + "% to " + D.plan.noise["30/0.5/0.1"].hdc_align.top1.toFixed(1) + "%.</p>";
+    } else {
+      html = "<h3>The candidate this report supports</h3><blockquote><b>" + esc(ex[0].s.coa) + "</b><br><span class=\"note\">from " +
+        esc(ex[0].s.name) + ", " + ex[0].hit + " facts agreeing" + (rightExact ? "" : ", and this is the wrong situation") +
+        "</span></blockquote><p>Ranking in the full design uses the topic's explicit criteria, mission value, exposure, time to effect, " +
+        "reversibility, resource burden and uncertainty, as a Pareto front with operator-set weights. The rationale lists the graph " +
+        "elements, evidence and assumptions behind each candidate, and which missing observation would most change the ranking. " +
+        "<span class=\"tag t-PROPOSED\">PROPOSED</span> for Phase II months 6 to 9.</p>" +
+        "<p class=\"note\">Nothing on this page generates a new course of action: the benchmarks select from stored ones. " +
+        "That limit is stated in the write-ups and on the <a href=\"benchmarks.html\">benchmarks page</a>.</p>";
+    }
+    panel.innerHTML = html;
+    if (sel === 2) drawStrip(q);
+  }
+
+  function drawStrip(q) {
+    var c = document.getElementById("strip"), ctx = c.getContext("2d");
+    var r = c.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.max(1, r.width * dpr); c.height = Math.max(1, r.height * dpr);
+    var cols = 256, cw = c.width / cols, half = c.height / 2 - 4 * dpr, per = DIM / cols;
+    for (var i = 0; i < cols; i++) {
+      var on = 0, depth = 0;
+      for (var k = 0; k < per; k++) {
+        on += S.bit(q.vec, i * per + k);
+        depth = Math.max(depth, Math.abs(q.bundle.acc[i * per + k]));
+      }
+      ctx.fillStyle = "rgba(34,211,238," + (0.12 + 0.85 * on / per) + ")";
+      ctx.fillRect(i * cw, 0, Math.max(1, cw - dpr), half);
+      ctx.fillStyle = "rgba(168,85,247," + (0.12 + 0.85 * Math.min(1, depth / 8)) + ")";
+      ctx.fillRect(i * cw, half + 8 * dpr, Math.max(1, cw - dpr), half);
+    }
+  }
+
+  ["missing", "falseR"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function (e) {
+      document.getElementById(id === "missing" ? "missingV" : "falseV").textContent = e.target.value + "%";
+      makeReport();
+    });
+  });
+  document.getElementById("newReport").addEventListener("click", makeReport);
+  document.getElementById("spoof").addEventListener("click", function (e) {
+    state.spoofed = !state.spoofed;
+    e.target.setAttribute("aria-pressed", String(state.spoofed));
+    e.target.textContent = state.spoofed ? "Restore the second source" : "Mark the second source spoofed";
+    run();
+  });
+  addEventListener("resize", function () { if (sel === 2) run(); });
+
+  /* ---- static panels from the measured data ---- */
+  var f = D.flat["0.5/0.2"];
+  document.getElementById("heroStats").innerHTML = [
+    ["", "6 stages", "evidence, tiles, vectors, shortlist, graph, ranked COAs"],
+    ["v", f.hdc.toFixed(1) + "%", "right situation at this noise, matched by an overlap table"],
+    ["e", D.plan.noise["30/0.5/0.1"].hdc_align.top1.toFixed(1) + "%", "right multi-step plan, hypervector shortlist plus exact alignment"],
+    ["a", "1,024 bits", "per frame between planning cells, with parity lanes"]
+  ].map(function (s) { return '<div class="stat ' + s[0] + '"><div class="v-num">' + s[1] + '</div><div class="d">' + s[2] + "</div></div>"; }).join("");
+
+  document.getElementById("needs").innerHTML = [
+    ["Machine-reasonable structure of objectives, prerequisites and dependencies",
+      "Explicit mission graph, with 64-bit atoms and typed links as its exchange form",
+      "Link encoding exists in SHD-CCP: REQUIRES, ENABLES, OPPOSES, each with an amount <span class=\"tag t-BUILT\">BUILT</span>"],
+    ["Retrieval of analogous situations and plan fragments under partial mismatch",
+      "Hypervector encoding searched by Hamming distance",
+      "Both benchmarks <span class=\"tag t-MEASURED\">MEASURED</span>"],
+    ["Compositional updates without retraining",
+      "Integer accumulators: add or subtract one piece of evidence exactly",
+      D.timing.add_ten_ms.hdc + " ms to add ten situations <span class=\"tag t-MEASURED\">MEASURED</span>"],
+    ["Replanning after deceptive evidence",
+      "Exact withdrawal of a flagged source, then re-ranking",
+      D.replan.hdc.before.toFixed(1) + "% to " + D.replan.hdc.after.toFixed(1) + "% in " + D.timing.replan_ms.hdc +
+      " ms <span class=\"tag t-MEASURED\">MEASURED</span>"],
+    ["Competing branches under ambiguity", "One bundle per branch hypothesis, ranked side by side",
+      "<span class=\"tag t-PROPOSED\">PROPOSED</span> Phase II month 6"],
+    ["Lightweight exchange between cells", "1,024-bit frames with erasure parity, or one hypervector slice",
+      D.sharing.far["32"].hdc.toFixed(1) + "% from 32 bytes a cell at 30% packet loss <span class=\"tag t-MEASURED\">MEASURED</span>"],
+    ["Auditable, inspectable state", "Ordered quaternionic delta log plus a SHA-256 hash chain",
+      "Delta chain checked <span class=\"tag t-HOLDS\">HOLDS</span>; the hash chain is standard"],
+    ["Comparison and ranking with explicit criteria", "Done on the exact graph, not inside the vectors",
+      "<span class=\"tag t-PROPOSED\">PROPOSED</span> Phase II months 6 to 9"]
+  ].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("");
+
+  document.getElementById("replanBars").innerHTML = ["hdc", "overlap", "mlp"].map(function (m) {
+    var label = m === "hdc" ? "Hypervector" : m === "overlap" ? "Overlap table" : "Neural net";
+    return '<div class="bar' + (m === "hdc" ? " hl" : "") + '"><span>' + label + ' after withdrawal</span><div class="track"><div class="fill" style="width:' +
+      D.replan[m].after + '%"></div></div><em>' + D.replan[m].after.toFixed(1) + "%</em></div>";
+  }).join("");
+  document.getElementById("replanNote").textContent =
+    "Before the spoofed source was withdrawn the hypervector picked the right COA " + D.replan.hdc.before.toFixed(1) +
+    "% of the time; after, " + D.replan.hdc.after.toFixed(1) + "%, in " + D.timing.replan_ms.hdc +
+    " ms. Detection is the prime team's job: this is timed from the moment a source is flagged.";
+
+  var far = D.sharing.far, near = D.sharing.near;
+  document.getElementById("shareNote").innerHTML =
+    "Slices of a hypervector. Four cells sending 32 bytes each over a link losing 30% of packets identified the right " +
+    "situation " + far["32"].hdc.toFixed(1) + "% of the time when situations differ widely. When they differ in only 8 of " +
+    "256 facts it falls to " + near["32"].hdc.toFixed(1) + "% and 2-byte fact codes reach " + near["32"].facts2.toFixed(1) +
+    "%. <span class=\"tag t-MEASURED\">MEASURED</span>";
+
+  document.getElementById("risks").innerHTML = [
+    ["Tables match or beat hypervectors on accuracy", "True on every synthetic test so far",
+      "Use hypervectors as the compact shortlist and exchange layer, with an exact graph check"],
+    ["Near-identical large situations", "At 512 facts differing in 8, 8,192 bits scored " +
+      D.scaling.scaling_near["512"].hdc8192.acc.toFixed(1) + "% against " + D.scaling.scaling_near["512"].index.acc.toFixed(1) +
+      "% for an exact index", "Encode per subgraph, not per whole network"],
+    ["Deception detection", "Withdrawal is timed from the moment a source is flagged",
+      "Detection belongs to the prime team's analytics; this layer supplies fast consistency scores"],
+    ["Synthetic data only", "No real network or threat data used",
+      "The prime team supplies representative scenarios inside its controlled environment"],
+    ["Exact rational arithmetic grows without bound", "719 exact quaternion steps reached 1,549-bit denominators",
+      "Fixed point with periodic renormalisation, as Lemma 13 implies"]
+  ].map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + r[1] + "</td><td>" + esc(r[2]) + "</td></tr>"; }).join("");
+
+  makeReport();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hypervector layer · HYPER-CAP</title>
+<meta name="description" content="An interactive explainer for the hypervector layer: encoding a cyber fact as role XOR value, bundling facts into one situation vector, searching by Hamming distance, withdrawing a spoofed source exactly, and the places where the representation stops working.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .fact-toggles { display: grid; gap: 7px; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    max-height: 430px; overflow-y: auto; padding-right: 4px; }
+  .fact-toggles .btn { text-align: left; font: 500 12.5px var(--mono); padding: 7px 10px; min-height: 34px; }
+  .fact-toggles .btn b { display: block; font-size: 11px; color: var(--faint); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .fact-toggles .btn.on b { color: color-mix(in srgb, var(--cyan) 70%, var(--muted)); }
+  .srcbadge { font: 600 10.5px var(--mono); color: var(--amber); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Visualizer 03 · the hypervector layer</p>
+    <h1>A situation is <span style="color:var(--cyan)">one fixed-size vector</span>, and that is both the point and the limit</h1>
+    <p class="lede">Every fact is a role vector XOR a value vector. A situation is the bitwise majority of its facts, held
+      in integer accumulators so a fact can be withdrawn exactly. Recognition is the nearest stored vector by Hamming
+      distance. On the feasibility benchmark that recognised the right situation out of 500 <b>99.7%</b> of the time with
+      half the facts missing and 20% of the rest false. A plain overlap table scored the same 99.7% on the same queries,
+      and is smaller and faster. So the honest claim is narrow: the hypervector is the compact shortlist and exchange
+      format, not the final judge.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><div class="k">Recognition</div><div class="v-num" id="heroHdc"></div><div class="d">500 situations, half the facts missing, 20% of the rest false <span class="tag t-MEASURED">MEASURED</span></div></div>
+      <div class="stat v"><div class="k">Overlap table, same queries</div><div class="v-num" id="heroOverlap"></div><div class="d">a counting rule matched it exactly, in <span id="heroSizes"></span></div></div>
+      <div class="stat a"><div class="k">Multi-step plans</div><div class="v-num" id="heroPlan"></div><div class="d">hypervector alone against the structured table's <span id="heroPlanFacts"></span></div></div>
+      <div class="stat e"><div class="k">Withdrawal</div><div class="v-num" id="heroReplan"></div><div class="d">correct COA picks after a spoofed source was withdrawn, in <span id="heroReplanMs"></span></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="encode">
+    <h2>Encode a fact, then bundle it</h2>
+    <p>Each role and each value is a symbol named by one 64-bit SHD-CCP tile, in the external-codex escape form, exactly
+      as <code>benchmarks/hdc_benchmark.py</code> names symbols. The tile seeds SplitMix64, which generates that symbol's
+      hypervector. A fact is <code>role XOR value</code>; binding by XOR is its own inverse, so the role can be unbound
+      again. A situation is the majority vote of its facts, accumulated as one signed integer per bit position.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="dim">Width</label>
+            <select id="dim"><option>512</option><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select>
+            <span class="val" id="dimBytes"></span></div>
+          <button class="btn" id="factsAll" type="button">All facts</button>
+          <button class="btn" id="factsNone" type="button">Clear</button>
+          <button class="btn" id="factsSit" type="button">Reset to situation A1</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Facts reported</h4>
+          <p class="note" style="margin:0 0 9px">Click to toggle. The bundle rebuilds on every click.</p>
+          <div class="fact-toggles" id="factToggles"></div>
+        </div>
+        <div class="panel-sub">
+          <h4>The fact you clicked last</h4>
+          <p class="readout" id="factOut">No fact clicked yet.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>The bundle, live</h3>
+          <figure>
+            <div class="stage-canvas" style="height:168px"><canvas id="bundleStrip"></canvas>
+              <span class="hint">top: packed bundle bits · bottom: accumulator depth</span></div>
+            <figcaption>The top strip is the packed situation vector: one column per block of bits, brighter where more
+              of them are set. The bottom strip is the magnitude of the integer accumulator under each block. Pale
+              columns are bit positions where the vote is nearly tied, which is where a bundle starts to forget.</figcaption>
+          </figure>
+          <p class="readout" id="bundleOut"></p>
+        </div>
+        <div class="panel">
+          <h3>Membership check, computed here</h3>
+          <p class="note">The eight facts nearest the bundle and the two farthest, by Hamming distance. Facts that were
+            bundled sit well below half the width; facts that were not sit near it. This is the whole retrieval
+            mechanism, and nothing else is needed to read a bundle.</p>
+          <div class="bars" id="memberBars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="search">
+    <h2>Recognise a situation from a noisy report</h2>
+    <p>The library below holds eight situations of 12 facts each, in four families of two. The twins in a family differ in
+      three facts, so a report has to be matched on the facts that are present rather than on an exact key. The noise sliders drop a
+      fraction of the true situation's facts and replace a fraction of what is left with false ones, the same two knobs
+      the benchmark sweeps. Everything here is computed in the browser on the same vectors as above.</p>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="truth">True situation</label><select id="truth"></select></div>
+        </div>
+        <div class="controls">
+          <div class="ctl"><label for="miss">Facts missing</label><input type="range" id="miss" min="0" max="0.75" step="0.25" value="0.5"><span class="val" id="missV"></span></div>
+          <div class="ctl"><label for="fals">Facts false</label><input type="range" id="fals" min="0" max="0.4" step="0.1" value="0.2"><span class="val" id="falsV"></span></div>
+          <button class="btn primary" id="resample" type="button">New noisy report</button>
+        </div>
+        <div class="panel-sub">
+          <h4>The report as received</h4>
+          <p class="readout" id="reportOut"></p>
+        </div>
+        <div class="panel-sub">
+          <h4>Verdict</h4>
+          <p class="readout" id="verdictOut"></p>
+        </div>
+        <div class="controls">
+          <button class="btn violet" id="run200" type="button">Run 200 trials</button>
+          <span class="note" id="runNote">Fresh noise and a fresh true situation on every trial.</span>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>Hypervector ranking, by Hamming distance</h3>
+          <div class="bars" id="rankBars"></div>
+          <p class="note" style="margin-top:10px">Bar length is similarity, <span class="mono">1 &minus; d / width</span>.
+            Two unrelated vectors sit at about 50%, so the gap above 50% is the signal.</p>
+        </div>
+        <div class="panel">
+          <h3>Overlap table ranking, same report</h3>
+          <div class="bars" id="overlapBars"></div>
+          <p class="note" style="margin-top:10px">The table counts how many reported facts each stored situation
+            contains, divided by the number of facts it holds. It is the best possible rule for this kind of noise, which
+            is why it is the baseline worth beating. It keeps the facts themselves, so it does not compress.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>Live accuracy against the published measurement</h3>
+      <p class="note">This is not a reproduction of the measurement, and it should not be read as one. The live run uses
+        eight situations of 12 facts each, in twin pairs differing in 3 facts, because that is small enough to watch.
+        The published figures come from 500 situations of 32 facts each at 8,192 bits, averaged over five seeds, in
+        <code>benchmarks/results/hdc/results.md</code>. Fewer facts per situation means fewer of them survive the noise,
+        so the live numbers run <em>below</em> the published ones at the same slider settings, and the gap widens as the
+        sliders go right. What should carry over is the shape: the hypervector and the overlap table stay level with each
+        other at every setting, and the exact-match rule collapses to zero the moment one reported fact is false.</p>
+      <div class="bars" id="liveBars"></div>
+      <div class="log" id="trialLog" style="margin-top:12px"><div>No trials run yet. Press "Run 200 trials".</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="withdraw">
+    <h2>Withdraw a spoofed source, exactly</h2>
+    <p>A few of the facts in the report below come from a second source, and they belong to a different stored
+      situation. Mark the source spoofed and the page subtracts those fact
+      vectors from the integer accumulators and repacks. The result is compared, bit by bit, with a bundle built from
+      scratch without ever having seen them. The two are identical, because subtracting from an integer accumulator is
+      the exact inverse of adding to it. A bundle stored only as packed bits cannot do this; that is what the editable
+      form costs <span class="mono">16&times;</span> the space for.</p>
+    <div class="cols-2">
+      <div class="panel stack">
+        <div class="controls">
+          <button class="btn danger" id="spoof" type="button">Mark partner-feed spoofed</button>
+          <button class="btn" id="unspoof" type="button">Restore the source</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Facts by source</h4>
+          <p class="readout" id="srcOut"></p>
+        </div>
+        <div class="panel-sub">
+          <h4>Exactness assertion, run in your browser</h4>
+          <p class="readout" id="assertOut"></p>
+        </div>
+      </div>
+      <div class="panel stack">
+        <h3>Ranking before and after the withdrawal</h3>
+        <div class="bars" id="withdrawBars"></div>
+        <p class="readout" id="withdrawOut"></p>
+        <div class="callout">
+          <h4>What was measured, on the real benchmark</h4>
+          <p style="margin:0" id="replanCallout"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="width">
+    <h2>Width, capacity and what the sweep actually says</h2>
+    <p>Width is the one dial on the representation. Wider vectors hold more facts before the majority vote blurs, and
+      cost proportionally more memory. The left panel is a capacity probe computed here: bundle a given number of facts,
+      then ask whether each one is still closer to the bundle than fifty symbols that were never in it. The right panel
+      is the measured recognition sweep from the benchmark. They are different experiments and are not two views of one
+      number.</p>
+    <div class="cols-2">
+      <div class="panel stack">
+        <h3>Live capacity probe</h3>
+        <div class="controls">
+          <div class="ctl"><label for="load">Facts in the bundle</label><input type="range" id="load" min="4" max="64" step="4" value="48"><span class="val" id="loadV"></span></div>
+          <button class="btn primary" id="sweep" type="button">Sweep 512 to 8,192 bits</button>
+        </div>
+        <div class="bars" id="capBars"></div>
+        <p class="note" style="margin:0">Recovery rate: the share of bundled facts still nearer the bundle than every one of
+          fifty distractors, over 40 bundles per width. The trade is the whole story of the layer: widen the vector, or
+          bundle fewer facts into it.</p>
+      </div>
+      <div class="panel stack">
+        <h3>Measured recognition sweep <span class="tag t-MEASURED">MEASURED</span></h3>
+        <div class="bars" id="dimBars"></div>
+        <p class="note" style="margin:0">Recognising the right situation out of 500 with half the facts missing and 20%
+          of the rest false, at each width. Gains stop at about 4,096 bits for this library; the benchmark's default is
+          8,192.</p>
+        <div class="bars" id="fillBars"></div>
+        <p class="note" style="margin:0">The same sweep for filling a missing fact back in from the bundle.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>Where it stops working</h2>
+    <p>Three measured failures, stated as the benchmark found them. None of them is fatal to the architecture, and all
+      three are reasons the hypervector is not the final judge.</p>
+    <div class="cards">
+      <div class="panel-sub"><h3>Near-identical large situations</h3><p class="note" id="limNear"></p></div>
+      <div class="panel-sub"><h3>Small byte budgets under packet loss</h3><p class="note" id="limShare"></p></div>
+      <div class="panel-sub"><h3>Multi-step plan structure</h3><p class="note" id="limPlan"></p></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3>The accuracy that 2,048-bit and 8,192-bit vectors buy against an exact index</h3>
+      <p class="note">Situations differing in at most 8 facts, as the facts per situation rise. The exact index holds
+        4-byte entries and grows with the library; the vectors do not. <span class="tag t-MEASURED">MEASURED</span></p>
+      <div class="scroll-x">
+        <table class="stack">
+          <thead><tr><th>Facts per situation</th><th class="num">Exact index</th><th class="num">Hypervector 2,048</th><th class="num">Hypervector 8,192</th><th class="num">Index bytes</th><th class="num">Vector bytes, 2,048</th></tr></thead>
+          <tbody id="nearBody"></tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <h4>The claim this page supports</h4>
+        <p style="margin:0">A fixed-size summary of a situation or a plan that tolerates renamed assets, missing steps
+          and false reports, can be exchanged as bytes, can be edited without retraining, and can shortlist candidates
+          for an exact check. Not that it is more accurate than a structured table. On the plan benchmark it was not.</p>
+      </div>
+    </div>
+    <p style="margin-top:18px">The vectors are seeded by <a href="seed64.html">the 64-bit SHD-CCP tile</a> and travel in
+      <a href="frame1024.html">1,024-bit frames</a>. Every number quoted here, with its method and its limits, is laid out
+      on <a href="benchmarks.html">the benchmarks page</a>.</p>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="hypervectors.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SHD, D = window.HCDATA;
+
+  /* ---------- symbol names -> 64-bit tiles -> hypervectors ---------- */
+  function tileFor(name) {
+    var h = 0xcbf29ce484222325n;                  // FNV-1a over the symbol name
+    for (var i = 0; i < name.length; i++) {
+      h = ((h ^ BigInt(name.charCodeAt(i))) * 0x100000001b3n) & S.M64;
+    }
+    var next = S.splitmix64(h);
+    return S.pack({
+      quat: Number(next() & 0xffffffffn),
+      scaler: Number(next() & 0xffffn),
+      spin: Number(next() & 0xffn),
+      form: 0x0f                                   // Form 15: external-codex escape
+    });
+  }
+  var vecCache = {};
+  function vecOf(name, dim) {
+    var k = dim + ":" + name;
+    if (!vecCache[k]) vecCache[k] = S.hvFromTile(tileFor(name), dim);
+    return vecCache[k];
+  }
+
+  /* ---------- the fact pool ---------- */
+  var ROLES = [
+    ["host.role", ["web-server", "database", "domain-controller"]],
+    ["service", ["ssh", "smb", "https"]],
+    ["access", ["credentialed", "none"]],
+    ["intent", ["exfiltration", "lateral-movement", "denial"]],
+    ["egress", ["blocked", "permitted"]],
+    ["auth", ["mfa", "password"]],
+    ["beacon", ["periodic", "burst"]],
+    ["privilege", ["user", "admin"]],
+    ["segment", ["dmz", "core", "edge"]],
+    ["persistence", ["scheduled-task", "service-implant", "none"]],
+    ["c2", ["https-beacon", "dns-tunnel", "none"]],
+    ["data", ["pii", "source-code", "credentials"]],
+    ["detection", ["edr-alert", "netflow-anomaly", "none"]],
+    ["patch", ["current", "lagging"]],
+    ["sensor", ["host-agent", "network-tap"]],
+    ["window", ["off-hours", "business-hours"]]
+  ];
+  var FACTS = [];
+  ROLES.forEach(function (r, ri) {
+    r[1].forEach(function (v) { FACTS.push({ id: FACTS.length, role: r[0], value: v, ri: ri }); });
+  });
+  function factVec(f, dim) { return S.hvXor(vecOf("role:" + f.role, dim), vecOf("value:" + f.value, dim)); }
+  function factLabel(f) { return f.role + "=" + f.value; }
+
+  /* ---------- the library: four families of two, differing in one fact ---- */
+  var FACTS_PER = 12, DIFFER_BY = 3;
+  var LIB = (function () {
+    var r = S.rng(7), lib = [], fam = ["A", "B", "C", "D"], n = ROLES.length, k;
+    for (k = 0; k < 4; k++) {
+      var order = [];
+      for (var i = 0; i < n; i++) order.push(i);
+      order.sort(function () { return r() - 0.5; });
+      order = order.slice(0, FACTS_PER).sort(function (a, b) { return a - b; });
+      var picked = order.map(function (ri) {
+        var vals = FACTS.filter(function (f) { return f.ri === ri; });
+        return vals[Math.floor(r() * vals.length)].id;
+      });
+      lib.push({ name: fam[k] + "1", facts: picked.slice(), coa: "COA-" + (k * 2 + 1) });
+      var v2 = picked.slice();
+      var swaps = [];
+      while (swaps.length < DIFFER_BY) {
+        var at = Math.floor(r() * v2.length);
+        if (swaps.indexOf(at) < 0) swaps.push(at);
+      }
+      swaps.forEach(function (at) {
+        var old = FACTS[v2[at]];
+        var alt = FACTS.filter(function (f) { return f.ri === old.ri && f.id !== old.id; });
+        v2[at] = alt[Math.floor(r() * alt.length)].id;
+      });
+      lib.push({ name: fam[k] + "2", facts: v2, coa: "COA-" + (k * 2 + 2) });
+    }
+    return lib;
+  })();
+
+  function dim() { return +document.getElementById("dim").value; }
+  function sitBundle(factIds, d) {
+    var b = new S.Bundle(d);
+    factIds.forEach(function (id) { b.add(factVec(FACTS[id], d)); });
+    return b;
+  }
+  var libVecs = {};
+  function libVec(i, d) {
+    var k = d + ":" + i;
+    if (!libVecs[k]) libVecs[k] = sitBundle(LIB[i].facts, d).pack();
+    return libVecs[k];
+  }
+
+  /* ---------- hero numbers, all from HCDATA ---------- */
+  var FLAT = D.flat["0.5/0.2"], PLAN = D.plan.noise["30/0.5/0.1"];
+  document.getElementById("heroHdc").textContent = FLAT.hdc.toFixed(1) + "%";
+  document.getElementById("heroOverlap").textContent = FLAT.overlap.toFixed(1) + "%";
+  document.getElementById("heroPlan").textContent = PLAN.hdc.top1.toFixed(1) + "%";
+  document.getElementById("heroPlanFacts").textContent = PLAN.facts.top1.toFixed(1) + "%";
+  document.getElementById("heroReplan").textContent = D.replan.hdc.before.toFixed(1) + " \u2192 " + D.replan.hdc.after.toFixed(1) + "%";
+  document.getElementById("heroReplanMs").textContent = D.timing.replan_ms.hdc + " ms";
+  document.getElementById("heroSizes").textContent =
+    (D.sizes.overlap / 1000).toFixed(0) + " KB rather than " + (D.sizes.hdc_search / 1000).toFixed(0) + " KB";
+
+  /* ---------- 1. encoder ---------- */
+  var active = {}, lastFact = null;
+  LIB[0].facts.forEach(function (id) { active[id] = true; });
+
+  var togWrap = document.getElementById("factToggles");
+  FACTS.forEach(function (f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = "<b>" + f.role + "</b>" + f.value;
+    b.addEventListener("click", function () {
+      active[f.id] = !active[f.id];
+      lastFact = f;
+      renderEncoder();
+    });
+    togWrap.appendChild(b);
+    f.btn = b;
+  });
+
+  function activeIds() {
+    return FACTS.filter(function (f) { return active[f.id]; }).map(function (f) { return f.id; });
+  }
+
+  var strip = document.getElementById("bundleStrip"), sctx = strip.getContext("2d");
+  function sizeCanvas(c) {
+    var r = c.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.max(1, r.width * dpr); c.height = Math.max(1, r.height * dpr);
+    return dpr;
+  }
+  function drawStrip(bundle, packed) {
+    var d = bundle.dim, dpr = sizeCanvas(strip), w = strip.width, h = strip.height;
+    sctx.clearRect(0, 0, w, h);
+    var cols = Math.min(d, 256), per = d / cols, cw = w / cols, rowH = h / 2 - 7 * dpr;
+    var maxAcc = 1;
+    for (var i = 0; i < d; i++) maxAcc = Math.max(maxAcc, Math.abs(bundle.acc[i]));
+    for (var c = 0; c < cols; c++) {
+      var on = 0, mag = 0;
+      for (var k = 0; k < per; k++) {
+        on += S.bit(packed, c * per + k);
+        mag += Math.abs(bundle.acc[c * per + k]);
+      }
+      sctx.fillStyle = "rgba(34,211,238," + (0.12 + 0.82 * (on / per)) + ")";
+      sctx.fillRect(c * cw, 0, Math.max(1, cw - dpr), rowH);
+      sctx.fillStyle = "rgba(168,85,247," + (0.10 + 0.84 * (mag / per / maxAcc)) + ")";
+      sctx.fillRect(c * cw, rowH + 14 * dpr, Math.max(1, cw - dpr), rowH);
+    }
+  }
+
+  function renderEncoder() {
+    var d = dim(), ids = activeIds(), b = sitBundle(ids, d), packed = b.pack();
+    FACTS.forEach(function (f) {
+      f.btn.classList.toggle("on", !!active[f.id]);
+      f.btn.setAttribute("aria-pressed", active[f.id] ? "true" : "false");
+    });
+    document.getElementById("dimBytes").textContent = (d / 8) + " bytes";
+
+    var ties = 0, deepest = 0;
+    for (var i = 0; i < d; i++) {
+      var a = Math.abs(b.acc[i]);
+      if (a <= 1) ties++;
+      if (a > deepest) deepest = a;
+    }
+    var setBits = 0;
+    for (i = 0; i < d; i++) setBits += S.bit(packed, i);
+    document.getElementById("bundleOut").innerHTML =
+      "<b>" + ids.length + "</b> facts bundled into <b>" + d.toLocaleString() + "</b> bits (" + (d / 8) +
+      " bytes on the wire, " + (4 * d / 1024).toFixed(0) + " KB as editable accumulators)<br>" +
+      "set bits <b>" + setBits.toLocaleString() + "</b> of " + d.toLocaleString() + " (<b>" +
+      (100 * setBits / d).toFixed(1) + "%</b>, a balanced bundle sits near 50%)<br>" +
+      "deepest accumulator <b>&plusmn;" + deepest + "</b> \u00b7 near-tied positions (|acc| &le; 1) <b>" +
+      ties.toLocaleString() + "</b> (<b>" + (100 * ties / d).toFixed(1) + "%</b>)" +
+      (ids.length === 0 ? '<br><span class="warn">An empty bundle is all zeros: there is nothing to recognise.</span>' : "");
+
+    if (lastFact) {
+      var fv = factVec(lastFact, d), rv = vecOf("role:" + lastFact.role, d), vv = vecOf("value:" + lastFact.value, d);
+      var unbound = S.hvXor(fv, rv);
+      document.getElementById("factOut").innerHTML =
+        "<b>" + factLabel(lastFact) + "</b> is " + (active[lastFact.id] ? '<span class="ok">in the bundle</span>' : '<span class="warn">out of the bundle</span>') + "<br>" +
+        "role tile <b>" + S.hex64(tileFor("role:" + lastFact.role)) + "</b><br>" +
+        "value tile <b>" + S.hex64(tileFor("value:" + lastFact.value)) + "</b><br>" +
+        "fact = role XOR value, distance to the role vector <b>" + S.hamming(fv, rv).toLocaleString() +
+        "</b> and to the value vector <b>" + S.hamming(fv, vv).toLocaleString() + "</b> of " + d.toLocaleString() + "<br>" +
+        "unbinding the role recovers the value exactly: distance <b>" + S.hamming(unbound, vv) +
+        "</b> " + (S.hamming(unbound, vv) === 0 ? '<span class="ok">(identical)</span>' : '<span class="bad">(this should be zero)</span>') +
+        "<br>distance from this fact to the bundle <b>" + S.hamming(fv, packed).toLocaleString() + "</b>";
+    }
+
+    var rows = FACTS.map(function (f) {
+      return { f: f, d: S.hamming(factVec(f, d), packed) };
+    }).sort(function (a, b2) { return a.d - b2.d; });
+    rows = rows.slice(0, 8).concat(rows.slice(-2));
+    document.getElementById("memberBars").innerHTML = rows.map(function (r) {
+      var sim = 100 * (1 - r.d / d), inb = !!active[r.f.id];
+      return '<div class="bar' + (inb ? " hl" : "") + '"><span>' + factLabel(r.f) +
+        (inb ? "" : ' <span class="note">(not reported)</span>') +
+        '</span><div class="track"><div class="fill" style="width:' +
+        Math.max(2, Math.min(100, (sim - 40) / 0.6)).toFixed(1) + '%"></div></div><em>' +
+        r.d.toLocaleString() + "</em></div>";
+    }).join("");
+
+    drawStrip(b, packed);
+  }
+
+  document.getElementById("factsAll").addEventListener("click", function () {
+    FACTS.forEach(function (f) { active[f.id] = true; }); renderEncoder();
+  });
+  document.getElementById("factsNone").addEventListener("click", function () {
+    active = {}; renderEncoder();
+  });
+  document.getElementById("factsSit").addEventListener("click", function () {
+    active = {}; LIB[0].facts.forEach(function (id) { active[id] = true; }); renderEncoder();
+  });
+
+  /* ---------- 2 & 3. noisy recognition, hypervector and overlap table ----- */
+  var truthSel = document.getElementById("truth");
+  LIB.forEach(function (s, i) {
+    var o = document.createElement("option");
+    o.value = i;
+    o.textContent = s.name + " \u00b7 " + s.coa + " \u00b7 " +
+      s.facts.slice(0, 4).map(function (id) { return FACTS[id].value; }).join(", ") + ", +" + (s.facts.length - 4) + " more";
+    truthSel.appendChild(o);
+  });
+
+  var noiseRng = S.rng(20261231);
+  function noisyReport(truthIdx, miss, fals, r) {
+    var kept = LIB[truthIdx].facts.filter(function () { return r() >= miss; });
+    var out = [];
+    kept.forEach(function (id) {
+      if (r() < fals) {
+        var taken = {};
+        out.forEach(function (x) { taken[x.id] = 1; });
+        var alt = FACTS.filter(function (g) { return g.id !== id && !taken[g.id]; });
+        out.push({ id: alt[Math.floor(r() * alt.length)].id, bad: true });
+      } else out.push({ id: id, bad: false });
+    });
+    return out;
+  }
+  function rankHdc(report, d) {
+    var b = new S.Bundle(d);
+    report.forEach(function (x) { b.add(factVec(FACTS[x.id], d)); });
+    var q = b.pack();
+    return LIB.map(function (s, i) { return { i: i, score: -S.hamming(q, libVec(i, d)), d: S.hamming(q, libVec(i, d)) }; })
+      .sort(function (a, b2) { return b2.score - a.score; });
+  }
+  function rankOverlap(report) {
+    var seen = {};
+    report.forEach(function (x) { seen[x.id] = 1; });
+    return LIB.map(function (s, i) {
+      var hit = s.facts.filter(function (id) { return seen[id]; }).length;
+      return { i: i, score: hit / s.facts.length, hits: hit };
+    }).sort(function (a, b2) { return b2.score - a.score; });
+  }
+  function rankExact(report) {
+    var key = report.map(function (x) { return x.id; }).sort().join(",");
+    for (var i = 0; i < LIB.length; i++) if (LIB[i].facts.slice().sort().join(",") === key) return i;
+    return -1;
+  }
+
+  var curReport = null, curTruth = 0;
+  function renderSearch() {
+    var d = dim(), miss = +document.getElementById("miss").value, fals = +document.getElementById("fals").value;
+    document.getElementById("missV").textContent = (100 * miss).toFixed(0) + "%";
+    document.getElementById("falsV").textContent = (100 * fals).toFixed(0) + "%";
+    curTruth = +truthSel.value;
+    if (!curReport) curReport = noisyReport(curTruth, miss, fals, noiseRng);
+
+    var falseCount = curReport.filter(function (x) { return x.bad; }).length;
+    document.getElementById("reportOut").innerHTML =
+      "true situation <b>" + LIB[curTruth].name + "</b> (" + LIB[curTruth].coa + ") with <b>" +
+      LIB[curTruth].facts.length + "</b> facts<br>reported <b>" + curReport.length + "</b> facts, of which <b>" +
+      falseCount + "</b> false<br>" +
+      curReport.map(function (x) {
+        return x.bad ? '<span class="bad">' + factLabel(FACTS[x.id]) + " (false)</span>" : factLabel(FACTS[x.id]);
+      }).join("<br>") +
+      (curReport.length === 0 ? '<span class="warn">every fact was dropped: nothing to match on</span>' : "");
+
+    var rh = rankHdc(curReport, d), ro = rankOverlap(curReport), ex = rankExact(curReport);
+    document.getElementById("rankBars").innerHTML = rh.map(function (r, n) {
+      var sim = 100 * (1 - r.d / d);
+      return '<div class="bar' + (r.i === curTruth ? " hl" : "") + '"><span>' + LIB[r.i].name + " \u00b7 " + LIB[r.i].coa +
+        (n === 0 ? " \u00b7 picked" : "") + '</span><div class="track"><div class="fill" style="width:' +
+        Math.max(2, Math.min(100, (sim - 45) / 0.55)).toFixed(1) + '%"></div></div><em>' + r.d.toLocaleString() + "</em></div>";
+    }).join("");
+    document.getElementById("overlapBars").innerHTML = ro.map(function (r, n) {
+      return '<div class="bar' + (r.i === curTruth ? " hl" : "") + '"><span>' + LIB[r.i].name + " \u00b7 " + LIB[r.i].coa +
+        (n === 0 ? " \u00b7 picked" : "") + '</span><div class="track"><div class="fill" style="width:' +
+        (100 * r.score).toFixed(1) + '%"></div></div><em>' + r.hits + "/" + LIB[r.i].facts.length + "</em></div>";
+    }).join("");
+
+    document.getElementById("verdictOut").innerHTML =
+      "hypervector picked <b>" + LIB[rh[0].i].name + "</b> " +
+      (rh[0].i === curTruth ? '<span class="ok">correct</span>' : '<span class="bad">wrong</span>') +
+      ", margin to second place <b>" + (rh[1].d - rh[0].d) + "</b> bits<br>" +
+      "overlap table picked <b>" + LIB[ro[0].i].name + "</b> " +
+      (ro[0].i === curTruth ? '<span class="ok">correct</span>' : '<span class="bad">wrong</span>') + "<br>" +
+      "exact-match rule " + (ex === curTruth ? '<span class="ok">correct</span>' :
+        '<span class="bad">no match at all</span>, because the reported fact set is not any stored key');
+
+    if (!lastRun || lastRun.miss !== miss || lastRun.fals !== fals || lastRun.d !== d) {
+      lastRun = null;
+      renderLive(null, miss, fals, d, 0);
+    }
+  }
+  var lastRun = null;
+  function resample() { curReport = null; renderSearch(); }
+  document.getElementById("resample").addEventListener("click", resample);
+  truthSel.addEventListener("change", resample);
+  ["miss", "fals"].forEach(function (k) {
+    document.getElementById(k).addEventListener("input", resample);
+  });
+
+  /* ---------- the 200-trial run ---------- */
+  function trials(n, d, miss, fals, r) {
+    var hdc = 0, ov = 0, exact = 0;
+    for (var t = 0; t < n; t++) {
+      var truth = Math.floor(r() * LIB.length);
+      var rep = noisyReport(truth, miss, fals, r);
+      if (rep.length === 0) continue;                 // nothing reported, nothing to score
+      if (rankHdc(rep, d)[0].i === truth) hdc++;
+      if (rankOverlap(rep)[0].i === truth) ov++;
+      if (rankExact(rep) === truth) exact++;
+    }
+    return { n: n, hdc: 100 * hdc / n, overlap: 100 * ov / n, exact: 100 * exact / n };
+  }
+
+  var logEl = document.getElementById("trialLog");
+  function logLine(html) {
+    var d2 = document.createElement("div");
+    d2.innerHTML = html;
+    if (logEl.children.length === 1 && /No trials run/.test(logEl.textContent)) logEl.innerHTML = "";
+    logEl.insertBefore(d2, logEl.firstChild);
+  }
+
+  function renderLive(res, miss, fals, d, ms) {
+    var key = miss + "/" + fals, pub = D.flat[key] || null;
+    var rows = [
+      ["Hypervector, live here", res ? res.hdc : null, true],
+      ["Hypervector, published", pub ? pub.hdc : null, false],
+      ["Overlap table, live here", res ? res.overlap : null, true],
+      ["Overlap table, published", pub ? pub.overlap : null, false],
+      ["Exact-match rule, live here", res ? res.exact : null, true],
+      ["Exact-match rule, published", pub ? pub.rule : null, false],
+      ["Small neural network, published", pub ? pub.mlp : null, false]
+    ];
+    document.getElementById("liveBars").innerHTML = rows.map(function (r) {
+      return '<div class="bar' + (r[2] ? " hl" : "") + '"><span>' + r[0] + '</span><div class="track"><div class="fill" style="width:' +
+        (r[1] === null ? 0 : r[1].toFixed(1)) + '%"></div></div><em>' +
+        (r[1] === null ? "\u2014" : r[1].toFixed(1) + "%") + "</em></div>";
+    }).join("");
+    if (!res) return;
+    logLine("<b>" + res.n + " trials</b> at " + d.toLocaleString() + " bits, " + (100 * miss).toFixed(0) +
+      "% missing, " + (100 * fals).toFixed(0) + "% false &rarr; hypervector <b>" + res.hdc.toFixed(1) +
+      "%</b>, overlap table <b>" + res.overlap.toFixed(1) + "%</b>, exact rule <b>" + res.exact.toFixed(1) +
+      "%</b> &middot; " + ms.toFixed(0) + " ms in this browser" +
+      (pub ? " &middot; published at this noise: " + pub.hdc.toFixed(1) + "% and " + pub.overlap.toFixed(1) + "%" : ""));
+  }
+
+  var runBtn = document.getElementById("run200");
+  runBtn.addEventListener("click", function () {
+    var d = dim(), miss = +document.getElementById("miss").value, fals = +document.getElementById("fals").value;
+    runBtn.disabled = true;
+    runBtn.textContent = "Running...";
+    setTimeout(function () {
+      var t0 = performance.now();
+      var res = trials(200, d, miss, fals, S.rng(Math.floor(Math.random() * 1e9)));
+      var ms = performance.now() - t0;
+      lastRun = { miss: miss, fals: fals, d: d };
+      renderLive(res, miss, fals, d, ms);
+      runBtn.disabled = false;
+      runBtn.textContent = "Run 200 trials";
+    }, 20);
+  });
+
+  /* ---------- 4. exact withdrawal ---------- */
+  var spoofOn = false;
+  /* The spoofed source is chosen once, at 2,048 bits, so that it actually changes
+     the answer: facts borrowed from another stored situation, in the smallest
+     number that pulls the nearest neighbour away from the true one. */
+  var SPOOFED = (function () {
+    var d = 2048, base = LIB[0].facts, best = null;
+    for (var k = 2; k <= 6 && !best; k++) {
+      for (var j = 1; j < LIB.length && !best; j++) {
+        var cand = LIB[j].facts.filter(function (id) { return base.indexOf(id) < 0; }).slice(0, k);
+        if (cand.length < k) continue;
+        var q = sitBundle(base.concat(cand), d).pack();
+        var near = LIB.map(function (s, i) { return { i: i, d: S.hamming(q, libVec(i, d)) }; })
+          .sort(function (a, b) { return a.d - b.d; })[0].i;
+        if (near !== 0) best = { facts: cand, donor: LIB[j].name };
+      }
+    }
+    return best || { facts: LIB[1].facts.filter(function (id) { return LIB[0].facts.indexOf(id) < 0; }).slice(0, 3), donor: LIB[1].name };
+  })();
+  function withdrawState() {
+    var d = dim(), base = LIB[0].facts.slice();
+    var injected = SPOOFED.facts.filter(function (id) { return base.indexOf(id) < 0; });
+    var withAll = base.concat(injected);
+
+    var b = sitBundle(withAll, d);                 // the bundle as it stood
+    var beforePacked = b.pack();
+    var afterBundle = sitBundle(withAll, d);
+    injected.forEach(function (id) { afterBundle.remove(factVec(FACTS[id], d)); });
+    var afterPacked = afterBundle.pack();
+    var neverPacked = sitBundle(base, d).pack();
+    return { d: d, base: base, injected: injected, beforePacked: beforePacked,
+             afterPacked: afterPacked, neverPacked: neverPacked, acc: afterBundle };
+  }
+  function renderWithdraw() {
+    var st = withdrawState(), d = st.d;
+    document.getElementById("srcOut").innerHTML =
+      "sensor-a reports <b>" + st.base.length + "</b> facts: " + st.base.map(function (id) { return factLabel(FACTS[id]); }).join(", ") +
+      "<br><span class=\"srcbadge\">partner-feed</span> reports <b>" + st.injected.length + "</b> facts: " +
+      st.injected.map(function (id) { return factLabel(FACTS[id]); }).join(", ") +
+      ". Those facts belong to stored situation <b>" + SPOOFED.donor + "</b>, which is why they drag the match" +
+      "<br>source state: " + (spoofOn ? '<span class="bad">partner-feed withdrawn</span>' : '<span class="warn">partner-feed still trusted</span>');
+
+    var diff = S.hamming(st.afterPacked, st.neverPacked);
+    document.getElementById("assertOut").innerHTML =
+      "withdrawn bundle vs a bundle that never held those facts: <b>" + diff + "</b> of " + d.toLocaleString() +
+      " bits differ &rarr; " + (diff === 0
+        ? '<span class="ok">bit-identical, the assertion holds</span>'
+        : '<span class="bad">not identical, the assertion failed</span>') + "<br>" +
+      "distance from the pre-withdrawal bundle: <b>" + S.hamming(st.beforePacked, st.neverPacked).toLocaleString() +
+      "</b> bits, so those facts did move the vector<br>" +
+      "the same check with packed bits only would be impossible: majority voting throws away the counts, " +
+      "which is why the editable form keeps one <b>Int32</b> per bit position (<b>" + (4 * d / 1024).toFixed(0) +
+      " KB</b> against <b>" + (d / 8 / 1024).toFixed(2) + " KB</b> packed)";
+
+    var rows = LIB.map(function (s, i) {
+      return { i: i, before: S.hamming(st.beforePacked, libVec(i, d)), after: S.hamming(st.afterPacked, libVec(i, d)) };
+    });
+    var sorted = rows.slice().sort(function (a, b2) { return (spoofOn ? a.after - b2.after : a.before - b2.before); });
+    document.getElementById("withdrawBars").innerHTML = sorted.map(function (r, n) {
+      var v = spoofOn ? r.after : r.before, sim = 100 * (1 - v / d);
+      return '<div class="bar' + (r.i === 0 ? " hl" : "") + '"><span>' + LIB[r.i].name + " \u00b7 " + LIB[r.i].coa +
+        (n === 0 ? " \u00b7 picked" : "") + '</span><div class="track"><div class="fill" style="width:' +
+        Math.max(2, Math.min(100, (sim - 45) / 0.55)).toFixed(1) + '%"></div></div><em>' + v.toLocaleString() + "</em></div>";
+    }).join("");
+    document.getElementById("withdrawOut").innerHTML =
+      "with the spoofed facts in place the nearest stored situation is <b>" + LIB[rows.slice().sort(function (a, b2) { return a.before - b2.before; })[0].i].name +
+      "</b>; after withdrawal it is <b>" + LIB[rows.slice().sort(function (a, b2) { return a.after - b2.after; })[0].i].name +
+      "</b>. The true source situation is <b>" + LIB[0].name + "</b> (" + LIB[0].coa + ").";
+  }
+  document.getElementById("spoof").addEventListener("click", function () { spoofOn = true; renderWithdraw(); });
+  document.getElementById("unspoof").addEventListener("click", function () { spoofOn = false; renderWithdraw(); });
+  document.getElementById("replanCallout").innerHTML =
+    "On the 500-situation benchmark, correct COA picks rose from <b>" + D.replan.hdc.before.toFixed(1) + "%</b> to <b>" +
+    D.replan.hdc.after.toFixed(1) + "%</b> once the spoofing source was withdrawn, in <b>" + D.timing.replan_ms.hdc +
+    " ms</b>. The overlap table went from " + D.replan.overlap.before.toFixed(1) + "% to " +
+    D.replan.overlap.after.toFixed(1) + "% in " + D.timing.replan_ms.overlap + " ms, and the small neural network from " +
+    D.replan.mlp.before.toFixed(1) + "% to " + D.replan.mlp.after.toFixed(1) + "% in " + D.timing.replan_ms.mlp +
+    " ms. <span class=\"tag t-MEASURED\">MEASURED</span> The clock starts when the source is flagged: nothing here " +
+    "detects the spoofing. <span class=\"tag t-QUALIFIED\">QUALIFIED</span>";
+
+  /* ---------- 5. width: live capacity probe and the measured sweep -------- */
+  var WIDTHS = [512, 1024, 2048, 4096, 8192];
+  function capacityAt(d, load, r) {
+    var good = 0, total = 0;
+    for (var trial = 0; trial < 40; trial++) {
+      var names = [], i;
+      for (i = 0; i < load + 50; i++) names.push("cap:" + d + ":" + trial + ":" + i);
+      var vecs = names.map(function (nm) { return vecOf(nm, d); });
+      var b = new S.Bundle(d);
+      for (i = 0; i < load; i++) b.add(vecs[i]);
+      var q = b.pack();
+      var dist = vecs.map(function (v) { return S.hamming(v, q); });
+      var worstDistractor = Infinity;
+      for (i = load; i < vecs.length; i++) worstDistractor = Math.min(worstDistractor, dist[i]);
+      for (i = 0; i < load; i++) { total++; if (dist[i] < worstDistractor) good++; }
+    }
+    return 100 * good / total;
+  }
+  function renderCapacity(results) {
+    var load = +document.getElementById("load").value;
+    document.getElementById("loadV").textContent = load + " facts";
+    document.getElementById("capBars").innerHTML = WIDTHS.map(function (d) {
+      var v = results ? results[d] : null;
+      return '<div class="bar' + (d === dim() ? " hl" : "") + '"><span>' + d.toLocaleString() + " bits \u00b7 " +
+        (d / 8) + ' B</span><div class="track"><div class="fill" style="width:' + (v === null ? 0 : v.toFixed(1)) +
+        '%"></div></div><em>' + (v === null ? "\u2014" : v.toFixed(1) + "%") + "</em></div>";
+    }).join("");
+  }
+  var sweepBtn = document.getElementById("sweep");
+  sweepBtn.addEventListener("click", function () {
+    var load = +document.getElementById("load").value;
+    sweepBtn.disabled = true; sweepBtn.textContent = "Running...";
+    setTimeout(function () {
+      var r = S.rng(991), out = {};
+      WIDTHS.forEach(function (d) { out[d] = capacityAt(d, load, r); });
+      renderCapacity(out);
+      sweepBtn.disabled = false; sweepBtn.textContent = "Sweep 512 to 8,192 bits";
+    }, 20);
+  });
+  document.getElementById("load").addEventListener("input", function () { renderCapacity(null); });
+
+  document.getElementById("dimBars").innerHTML = Object.keys(D.dimension).map(function (k) {
+    var v = D.dimension[k].recognise;
+    return '<div class="bar' + (+k === 8192 ? " hl" : "") + '"><span>' + (+k).toLocaleString() +
+      ' bits, recognition</span><div class="track"><div class="fill" style="width:' + v + '%"></div></div><em>' +
+      v.toFixed(1) + "%</em></div>";
+  }).join("");
+  document.getElementById("fillBars").innerHTML = Object.keys(D.dimension).map(function (k) {
+    var v = D.dimension[k].fill_missing;
+    return '<div class="bar"><span>' + (+k).toLocaleString() +
+      ' bits, fill a missing fact</span><div class="track"><div class="fill" style="width:' + v + '%"></div></div><em>' +
+      v.toFixed(1) + "%</em></div>";
+  }).join("");
+
+  /* ---------- 6. limits, from HCDATA ---------- */
+  var near512 = D.scaling.scaling_near["512"], share32 = D.sharing.near["32"], shareFar32 = D.sharing.far["32"];
+  document.getElementById("limNear").innerHTML =
+    "At 512 facts per situation, with situations differing in at most 8 of them, an 8,192-bit vector scored <b>" +
+    near512.hdc8192.acc.toFixed(1) + "%</b> and a 2,048-bit vector <b>" + near512.hdc2048.acc.toFixed(1) +
+    "%</b>, against <b>" + near512.index.acc.toFixed(1) + "%</b> for an exact index. The majority vote buries the few " +
+    "facts that tell the situations apart. <span class=\"tag t-MEASURED\">MEASURED</span>";
+  document.getElementById("limShare").innerHTML =
+    "Four nodes sharing <b>32 bytes</b> each under 30% packet loss: on near-identical situations a hypervector slice " +
+    "scored <b>" + share32.hdc.toFixed(1) + "%</b> while the same bytes spent on 2-byte fact codes scored <b>" +
+    share32.facts2.toFixed(1) + "%</b>. On distinct situations the two tie at <b>" + shareFar32.hdc.toFixed(1) +
+    "%</b> and <b>" + shareFar32.facts2.toFixed(1) + "%</b>. Small budgets favour sending the facts. " +
+    "<span class=\"tag t-MEASURED\">MEASURED</span>";
+  document.getElementById("limPlan").innerHTML =
+    "On 16-step plans with half the steps missing and 10% false, the hypervector ranked the right plan first <b>" +
+    PLAN.hdc.top1.toFixed(1) + "%</b> of the time against <b>" + PLAN.facts.top1.toFixed(1) +
+    "%</b> for the structured table. A hypervector shortlist re-scored by exact graph alignment reached <b>" +
+    PLAN.hdc_align.top1.toFixed(1) + "%</b> in " + PLAN.hdc_align.ms + " ms. That hybrid is the defensible design. " +
+    "<span class=\"tag t-MEASURED\">MEASURED</span>";
+
+  document.getElementById("nearBody").innerHTML = Object.keys(D.scaling.scaling_near).map(function (k) {
+    var r = D.scaling.scaling_near[k];
+    return "<tr><td>" + (+k).toLocaleString() + "</td><td class=\"num\">" + r.index.acc.toFixed(1) +
+      "%</td><td class=\"num\">" + r.hdc2048.acc.toFixed(1) + "%</td><td class=\"num\">" + r.hdc8192.acc.toFixed(1) +
+      "%</td><td class=\"num\">" + (r.index.bytes / 1000).toFixed(0) + " KB</td><td class=\"num\">" +
+      (r.hdc2048.bytes / 1000).toFixed(0) + " KB</td></tr>";
+  }).join("");
+
+  /* ---------- wiring ---------- */
+  function renderAll() {
+    libVecs = {};
+    renderEncoder();
+    renderSearch();
+    renderWithdraw();
+    renderCapacity(null);
+  }
+  document.getElementById("dim").addEventListener("change", renderAll);
+  addEventListener("resize", function () { renderEncoder(); });
+  renderAll();
+})();
+</script>
+</body>
+</html>

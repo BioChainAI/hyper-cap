@@ -1,5 +1,7 @@
 # Deliverable 1: scope paragraph and monthly hours
 
+> As a page, with the Phase II schedule and the handling notes: <https://biochainai.github.io/hyper-cap/scope.html>
+
 ## Scope
 
 > I will own the hands-on design, benchmarking, and stress-testing of the hypervector encoding and symbolic

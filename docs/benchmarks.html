@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks · HYPER-CAP</title>
+<meta name="description" content="The measured results of the two HYPER-CAP benchmarks: recognising a cyber situation under missing and false facts, and recognising multi-step plans. Every figure is read from the results files, with the method, the machine, the fingerprints and the limits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  td.heat { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .cmd { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .cmd code { flex: 1 1 24ch; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Benchmarks · measured results</p>
+    <h1>Two benchmarks, <span style="color:var(--cyan)">five seeds</span>, one core, synthetic data</h1>
+    <p class="lede">Everything on this page is read from <code>benchmarks/results/hdc/results.json</code> and
+      <code>benchmarks/results/plan/results.json</code> at page load. The first benchmark asks whether a hypervector can
+      recognise a cyber situation and pick its stored course of action when facts are missing, false, withdrawn or new.
+      The second asks whether it can recognise a multi-step plan and carry it to a new network. Both compare it with
+      conventional methods that are not weakened on purpose, and in several places those methods win.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><div class="k">Situation recognition</div><div class="v-num" id="sRec"></div><div class="d">right situation out of 500, half the facts missing, 20% of the rest false</div></div>
+      <div class="stat v"><div class="k">Overlap table, same queries</div><div class="v-num" id="sOv"></div><div class="d">a counting rule, 16 KB against 500 KB</div></div>
+      <div class="stat a"><div class="k">Multi-step plans</div><div class="v-num" id="sPlan"></div><div class="d">hypervector alone; structured table <span id="sPlanTab"></span>; shortlist plus alignment <span id="sPlanHA"></span></div></div>
+      <div class="stat e"><div class="k">Add ten situations</div><div class="v-num" id="sAdd"></div><div class="d">no retraining; fine-tuning a small neural network took <span id="sAddMlp"></span></div></div>
+    </div>
+    <p class="note" style="margin-top:14px">Machine: <span class="mono" id="envMachine"></span>.
+      Accuracy fingerprints <span class="mono" id="envFp"></span>. Timings vary by machine; accuracies do not.</p>
+  </section>
+
+  <section class="section" id="what">
+    <h2>What was run</h2>
+    <div class="cols-2">
+      <div class="panel stack">
+        <h3>Benchmark one: situations and stored courses of action</h3>
+        <p class="note" style="margin:0">500 situations of 32 facts each, in 50 families whose members differ from a
+          shared template in at most 8 facts, each mapped to one of 40 courses of action. A role and a value are each a
+          symbol named by one 64-bit SHD-CCP tile; a fact is role XOR value; a situation is the bitwise majority of its
+          facts at 8,192 bits; recognition is the nearest stored vector by Hamming distance. Compared with a small neural
+          network, an exact-match rule, an overlap table, an exact index and MinHash.</p>
+        <div class="panel-sub"><h4>Configuration</h4><p class="readout" id="cfgHdc" style="margin:0"></p></div>
+      </div>
+      <div class="panel stack">
+        <h3>Benchmark two: multi-step plans</h3>
+        <p class="note" style="margin:0">300 plans in 60 families of five. Plans in a family hold the same steps and
+          differ only in their dependencies, so a list of steps cannot tell them apart. Each report renames every asset,
+          drops steps, and makes some actions and dependencies false. Each step, dependency, order pair and shared-asset
+          pair is bound into one 8,192-bit vector. Compared with a steps-only table, a structured table that also counts
+          dependencies, order and shared assets, a Weisfeiler-Lehman graph kernel, and exact graph alignment.</p>
+        <div class="panel-sub"><h4>Configuration</h4><p class="readout" id="cfgPlan" style="margin:0"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="one">
+    <h2>Benchmark one: recognising a situation</h2>
+    <div class="panel">
+      <h3>Headline, at half the facts missing and 20% of the rest false</h3>
+      <div class="bars" id="headBars"></div>
+      <p class="note" style="margin-top:10px">The overlap table counts matching facts, which is the best possible rule
+        for this noise. It matched the hypervector exactly. The exact-match rule returns nothing as soon as a single
+        reported fact is false. <span class="tag t-MEASURED">MEASURED</span></p>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>The full noise grid</h3>
+      <div class="controls">
+        <div class="ctl"><label>Method</label>
+          <div class="seg" id="flatSeg" role="group" aria-label="Method for the noise grid">
+            <button type="button" data-k="hdc" aria-pressed="true">Hypervector</button>
+            <button type="button" data-k="overlap" aria-pressed="false">Overlap table</button>
+            <button type="button" data-k="mlp" aria-pressed="false">Neural network</button>
+            <button type="button" data-k="rule" aria-pressed="false">Exact rule</button>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-x" style="margin-top:12px">
+        <table class="stack">
+          <thead><tr><th>Facts missing</th><th class="num">0% false</th><th class="num">10% false</th><th class="num">20% false</th><th class="num">30% false</th><th class="num">40% false</th></tr></thead>
+          <tbody id="flatBody"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">Cells are shaded by accuracy. Accuracy falls with noise for every method,
+        and the hypervector and the overlap table fall together. <span class="tag t-MEASURED">MEASURED</span></p>
+    </div>
+
+    <div class="cols-2" style="margin-top:16px">
+      <div class="panel stack">
+        <h3>Width sweep</h3>
+        <div class="bars" id="dimBars"></div>
+        <p class="note" style="margin:0">Recognition at each width, same noise as the headline. Gains stop at about
+          4,096 bits for this library.</p>
+        <div class="bars" id="fillBars"></div>
+        <p class="note" style="margin:0">Filling a missing fact back in from the bundle, at each width.</p>
+      </div>
+      <div class="panel stack">
+        <h3>Four nodes sharing a byte budget, 30% packet loss</h3>
+        <div class="controls">
+          <div class="seg" id="shareSeg" role="group" aria-label="Situation similarity">
+            <button type="button" data-k="far" aria-pressed="true">Distinct situations</button>
+            <button type="button" data-k="near" aria-pressed="false">Near-identical situations</button>
+          </div>
+        </div>
+        <div class="scroll-x">
+          <table class="stack">
+            <thead><tr><th>Bytes per node</th><th class="num">Hypervector</th><th class="num">MinHash</th><th class="num">2-byte fact codes</th><th class="num">8-byte tiles</th></tr></thead>
+            <tbody id="shareBody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin:0" id="shareNote"></p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>Scaling: accuracy, size and latency as facts per situation rise</h3>
+      <div class="controls">
+        <div class="seg" id="scaleSeg" role="group" aria-label="Situation similarity for the scaling run">
+          <button type="button" data-k="scaling" aria-pressed="true">Distinct situations</button>
+          <button type="button" data-k="scaling_near" aria-pressed="false">Differing in at most 8 facts</button>
+        </div>
+      </div>
+      <div class="scroll-x" style="margin-top:12px">
+        <table class="stack">
+          <thead><tr><th>Facts per situation</th><th>Method</th><th class="num">Accuracy</th><th class="num">Library bytes</th><th class="num">Search latency</th></tr></thead>
+          <tbody id="scaleBody"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px" id="scaleNote"></p>
+    </div>
+
+    <div class="cols-2" style="margin-top:16px">
+      <div class="panel stack">
+        <h3>Latency and library size</h3>
+        <div class="scroll-x">
+          <table class="stack">
+            <thead><tr><th>Measure</th><th class="num">Hypervector</th><th class="num">Overlap table</th><th class="num">Neural network</th></tr></thead>
+            <tbody id="timeBody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin:0">The hypervector is not the fastest and not the smallest. What it buys is a size
+          that does not grow with the number of facts per situation, and an update that costs nothing to the rest of the
+          library.</p>
+      </div>
+      <div class="panel stack">
+        <h3>Changing the library without retraining</h3>
+        <div class="scroll-x">
+          <table class="stack">
+            <thead><tr><th>Event</th><th class="num">Hypervector</th><th class="num">Overlap table</th><th class="num">Neural network</th></tr></thead>
+            <tbody id="updBody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin:0" id="updNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="two">
+    <h2>Benchmark two: recognising a multi-step plan</h2>
+    <div class="panel">
+      <h3>Headline, 16-step plans, half the steps missing, 10% false</h3>
+      <div class="bars" id="planBars"></div>
+      <p class="note" style="margin-top:10px">The structured table beat the hypervector by <span id="planGap"></span>
+        points and was about four times faster. A hypervector shortlist re-scored by exact graph alignment closed the gap.
+        This is why the architecture is a hybrid and the hypervector is the shortlist, not the judge.
+        <span class="tag t-MEASURED">MEASURED</span></p>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>The plan noise grid</h3>
+      <div class="controls">
+        <div class="ctl"><label>Method</label>
+          <div class="seg" id="pnSeg" role="group" aria-label="Method for the plan noise grid"></div>
+        </div>
+      </div>
+      <div class="scroll-x" style="margin-top:12px">
+        <table class="stack">
+          <thead><tr><th>Actions, missing, false</th><th class="num">Top-1</th><th class="num">Time to rank</th><th>Relative to the structured table</th></tr></thead>
+          <tbody id="pnBody"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">The first number is how many distinct actions exist. With only 5 actions
+        the methods converge; with 30 the structure matters. <span class="tag t-MEASURED">MEASURED</span></p>
+    </div>
+
+    <div class="cols-2" style="margin-top:16px">
+      <div class="panel stack">
+        <h3>After a false source is withdrawn</h3>
+        <div class="bars" id="decoyBars"></div>
+        <p class="note" style="margin:0">Bar length and the figure on the right are top-1 after the withdrawal; the label
+          carries the score while the decoy source was still trusted. Every method improves, and none of them detects
+          the decoy on its own.
+          <span class="tag t-QUALIFIED">QUALIFIED</span></p>
+      </div>
+      <div class="panel stack">
+        <h3>Library size against plan length</h3>
+        <div class="scroll-x">
+          <table class="stack">
+            <thead><tr><th>Steps per plan</th><th class="num">Hypervector 2,048</th><th class="num">Structured table</th><th class="num">Vector library</th><th class="num">Table library</th></tr></thead>
+            <tbody id="lenBody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin:0" id="lenNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rerun">
+    <h2>Fingerprints and how to rerun</h2>
+    <p>Each script prints an accuracy fingerprint over every accuracy number it produced. If a rerun prints the same
+      fingerprint, the accuracies reproduced exactly. Timings will not match, because they depend on the machine.</p>
+    <div class="cols-2">
+      <div class="panel stack">
+        <h3>Commands</h3>
+        <div id="cmds"></div>
+        <p class="note" style="margin:0">Install <code>benchmarks/requirements.txt</code> first. Each benchmark takes about
+          five minutes on one core and the math checks about 90 seconds; none of them needs a GPU. Add
+          <code>--jobs 4</code> to either benchmark to run the seeds in parallel: the accuracies are identical and the
+          timings get noisier.</p>
+      </div>
+      <div class="panel stack">
+        <h3>Fingerprints</h3>
+        <div class="scroll-x">
+          <table class="stack">
+            <thead><tr><th>Run</th><th>Accuracy fingerprint</th></tr></thead>
+            <tbody id="fpBody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin:0">The fingerprint covers every accuracy except the neural network's, which is not
+          bit-reproducible across BLAS builds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="notshown">
+    <h2>What this does not show</h2>
+    <div class="cards">
+      <div class="panel-sub"><h3>It is synthetic data</h3><p class="note">Situations are random facts in families of
+        similar variants, and plans are random graphs. Neither is a real network, a real threat report or a real cyber
+        plan. Nothing here predicts accuracy on operational data. <span class="tag t-QUALIFIED">QUALIFIED</span></p></div>
+      <div class="panel-sub"><h3>It selects, it does not generate</h3><p class="note">Both benchmarks retrieve a stored
+        course of action or plan. Neither generates a plan, ranks one by mission value, exposure or cost, or explains
+        one. DARPA's topic FAQ counts replanning latency up to the display of revised, ranked courses of action; the
+        figures here cover only the reasoning step. <span class="tag t-QUALIFIED">QUALIFIED</span></p></div>
+      <div class="panel-sub"><h3>It does not detect deception</h3><p class="note">Withdrawal is timed from the moment a
+        source is flagged as spoofed. Deciding that a source is spoofed is outside both benchmarks.
+        <span class="tag t-QUALIFIED">QUALIFIED</span></p></div>
+      <div class="panel-sub"><h3>A plain table matches it</h3><p class="note">Where every fact fits a fixed list of roles
+        and values, counting matches in a table is as accurate, smaller and faster. The topic asks why the representation
+        is superior to rule tables. These results do not answer that on accuracy or speed.
+        <span class="tag t-FAILS">FAILS</span></p></div>
+      <div class="panel-sub"><h3>The editable form is large</h3><p class="note">Packed vectors are for searching. Exact
+        withdrawal needs the integer accumulators, which take 16 times the space, or a re-encode from the source facts.
+        <span class="tag t-MEASURED">MEASURED</span></p></div>
+      <div class="panel-sub"><h3>One machine, one core</h3><p class="note">All timings come from a single thread on one
+        Intel Xeon at 2.1 GHz, with no GPU and no embedded or radiation-hardened hardware in the loop. Nothing here is a
+        measurement of edge-device performance. <span class="tag t-UNMEASURED">UNMEASURED</span></p></div>
+    </div>
+    <p style="margin-top:18px">The mechanism behind these numbers is explained and computed live on
+      <a href="hypervectors.html">the hypervector page</a>. The architecture they argue for is on
+      <a href="approach.html">the approach page</a>, and the claims checked by script rather than measured are on
+      <a href="math.html">the math checks page</a>.</p>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="benchmarks.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.HCDATA;
+  var pct = function (v) { return v.toFixed(1) + "%"; };
+  var kb = function (b) { return (b / 1000).toLocaleString(undefined, { maximumFractionDigits: 0 }) + " KB"; };
+
+  function bars(el, rows) {                 // rows: [label, value 0..100, highlight, right-hand text]
+    document.getElementById(el).innerHTML = rows.map(function (r) {
+      return '<div class="bar' + (r[2] ? " hl" : "") + '"><span>' + r[0] +
+        '</span><div class="track"><div class="fill" style="width:' + Math.max(0, Math.min(100, r[1])).toFixed(1) +
+        '%"></div></div><em>' + (r[3] !== undefined ? r[3] : pct(r[1])) + "</em></div>";
+    }).join("");
+  }
+  function heat(v) {                        // shaded cell background, drawn from the value itself
+    return "background:rgba(34,211,238," + (0.04 + 0.42 * (v / 100)).toFixed(3) + ")";
+  }
+  function seg(id, keys, onPick) {
+    var box = document.getElementById(id);
+    if (!box.children.length) {
+      box.innerHTML = keys.map(function (k, i) {
+        return '<button type="button" data-k="' + k[0] + '" aria-pressed="' + (i === 0) + '">' + k[1] + "</button>";
+      }).join("");
+    }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+      onPick(b.dataset.k);
+    });
+    onPick(box.querySelector('[aria-pressed="true"]').dataset.k);
+  }
+
+  /* ---------------- hero ---------------- */
+  var FLAT = D.flat["0.5/0.2"], PN = D.plan.noise["30/0.5/0.1"];
+  document.getElementById("sRec").textContent = pct(FLAT.hdc);
+  document.getElementById("sOv").textContent = pct(FLAT.overlap);
+  document.getElementById("sPlan").textContent = pct(PN.hdc.top1);
+  document.getElementById("sPlanTab").textContent = pct(PN.facts.top1);
+  document.getElementById("sPlanHA").textContent = pct(PN.hdc_align.top1);
+  document.getElementById("sAdd").textContent = D.timing.add_ten_ms.hdc + " ms";
+  document.getElementById("sAddMlp").textContent = D.timing.add_ten_ms.mlp_finetune_new_only.toFixed(0) + " to " +
+    D.timing.add_ten_ms.mlp_finetune_replay.toFixed(0) + " ms";
+  document.getElementById("envMachine").textContent = D.env.machine;
+  document.getElementById("envFp").textContent = D.fingerprints.hdc + " and " + D.fingerprints.plan;
+
+  var hc = D.env.hdc_config, pc = D.env.plan_config, ps = D.env.plan_settings;
+  document.getElementById("cfgHdc").innerHTML =
+    "seeds <b>" + hc.seeds + "</b> &middot; situations <b>" + hc.n.toLocaleString() + "</b> &middot; episodes <b>" +
+    hc.episodes.toLocaleString() + "</b> &middot; scaling run <b>" + hc.n_scale + "</b> situations &middot; sharing run <b>" +
+    hc.n_share + "</b> situations &middot; neural network epochs <b>" + hc.epochs + "</b>";
+  document.getElementById("cfgPlan").innerHTML =
+    "seeds <b>" + pc.seeds + "</b> &middot; plans <b>" + pc.n + "</b> &middot; trials for the slow methods <b>" +
+    pc.slow + "</b> &middot; settings chosen on separate development seeds: hypervector <b>" + ps.hdc +
+    "</b>, structured table <b>" + ps.facts + "</b>, graph kernel <b>" + ps.wl + "</b>, alignment <b>" + ps.align + "</b>";
+
+  /* ---------------- benchmark one ---------------- */
+  bars("headBars", [
+    ["Hypervector, 8,192 bits", FLAT.hdc, true],
+    ["Overlap table", FLAT.overlap, false],
+    ["Small neural network", FLAT.mlp, false],
+    ["Exact-match rule", FLAT.rule, false]
+  ]);
+
+  var MISS = ["0", "0.25", "0.5", "0.75"], FALS = ["0", "0.1", "0.2", "0.3", "0.4"];
+  seg("flatSeg", [], function (k) {
+    document.getElementById("flatBody").innerHTML = MISS.map(function (m) {
+      return "<tr><td>" + (100 * +m).toFixed(0) + "%</td>" + FALS.map(function (f) {
+        var v = D.flat[m + "/" + f][k];
+        return '<td class="heat" style="' + heat(v) + '">' + v.toFixed(1) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+  });
+
+  bars("dimBars", Object.keys(D.dimension).map(function (k) {
+    return [(+k).toLocaleString() + " bits, recognition", D.dimension[k].recognise, +k === 8192];
+  }));
+  bars("fillBars", Object.keys(D.dimension).map(function (k) {
+    return [(+k).toLocaleString() + " bits, fill a missing fact", D.dimension[k].fill_missing, false];
+  }));
+
+  seg("shareSeg", [], function (k) {
+    var t = D.sharing[k];
+    document.getElementById("shareBody").innerHTML = Object.keys(t).map(function (b) {
+      var r = t[b];
+      return "<tr><td>" + b + " B</td>" + ["hdc", "minhash", "facts2", "tiles8"].map(function (m) {
+        return '<td class="heat" style="' + heat(r[m]) + '">' + r[m].toFixed(1) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var lo = t["32"];
+    document.getElementById("shareNote").innerHTML = k === "far"
+      ? "On distinct situations the hypervector held <b>" + pct(lo.hdc) + "</b> at 32 bytes, level with 2-byte fact " +
+        "codes at <b>" + pct(lo.facts2) + "</b> and well above MinHash at <b>" + pct(lo.minhash) + "</b>."
+      : "On near-identical situations 32 bytes of hypervector scored <b>" + pct(lo.hdc) +
+        "</b> against <b>" + pct(lo.facts2) + "</b> for the same bytes spent on 2-byte fact codes. At small budgets, " +
+        "send the facts. <span class=\"tag t-FAILS\">FAILS</span>";
+  });
+
+  var SCALE_METHODS = [["index", "Exact index"], ["hdc2048", "Hypervector 2,048"], ["minhash2048", "MinHash 2,048"],
+                       ["hdc8192", "Hypervector 8,192"], ["minhash8192", "MinHash 8,192"]];
+  seg("scaleSeg", [], function (k) {
+    var t = D.scaling[k];
+    document.getElementById("scaleBody").innerHTML = Object.keys(t).map(function (n) {
+      return SCALE_METHODS.map(function (m, i) {
+        var r = t[n][m[0]];
+        return "<tr>" + (i === 0 ? '<td rowspan="5">' + (+n).toLocaleString() + "</td>" : "") +
+          "<td>" + m[1] + '</td><td class="heat" style="' + heat(r.acc) + '">' + r.acc.toFixed(1) +
+          '</td><td class="num">' + kb(r.bytes) + '</td><td class="num">' + r.latency_us.toFixed(1) + " &micro;s</td></tr>";
+      }).join("");
+    }).join("");
+    var big = t["512"];
+    document.getElementById("scaleNote").innerHTML = k === "scaling"
+      ? "With distinct situations the vectors hold <b>" + pct(big.hdc2048.acc) + "</b> at <b>" + kb(big.hdc2048.bytes) +
+        "</b> where the exact index needs <b>" + kb(big.index.bytes) + "</b> for <b>" + pct(big.index.acc) +
+        "</b>. This is the one place the hypervector wins outright on size. <span class=\"tag t-MEASURED\">MEASURED</span>"
+      : "With situations differing in at most 8 facts, 8,192 bits fell to <b>" + pct(big.hdc8192.acc) +
+        "</b> and 2,048 bits to <b>" + pct(big.hdc2048.acc) + "</b> at 512 facts, against <b>" + pct(big.index.acc) +
+        "</b> for the exact index. The majority vote buries the few facts that separate them. " +
+        "<span class=\"tag t-FAILS\">FAILS</span>";
+  });
+
+  var T = D.timing;
+  document.getElementById("timeBody").innerHTML = [
+    ["Recognise one situation", T.recognise_us.hdc.toFixed(1) + " &micro;s", T.recognise_us.overlap.toFixed(1) + " &micro;s", T.recognise_us.mlp.toFixed(1) + " &micro;s"],
+    ["Build the library", T.build_s.hdc.toFixed(2) + " s", "\u2014", T.build_s.mlp.toFixed(2) + " s"],
+    ["Withdraw a source and reselect", T.replan_ms.hdc + " ms", T.replan_ms.overlap + " ms", T.replan_ms.mlp + " ms"],
+    ["Library size, 32 facts each", kb(D.sizes.hdc_search), kb(D.sizes.overlap), kb(D.sizes.mlp)],
+    ["Editable form, with accumulators", kb(D.sizes.hdc_editable), kb(D.sizes.overlap), kb(D.sizes.mlp)]
+  ].map(function (r) {
+    return "<tr><td>" + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] +
+      '</td><td class="num">' + r[3] + "</td></tr>";
+  }).join("");
+
+  var NK = D.new_knowledge;
+  document.getElementById("updBody").innerHTML = [
+    ["Add ten situations", T.add_ten_ms.hdc + " ms", T.add_ten_ms.overlap + " ms",
+     T.add_ten_ms.mlp_finetune_new_only.toFixed(1) + " to " + T.add_ten_ms.mlp_finetune_replay.toFixed(1) + " ms"],
+    ["Accuracy on the old situations, after the update", pct(NK.hdc.old), pct(NK.overlap.old), pct(NK.mlp_finetune_replay.old)],
+    ["Accuracy on the new situations, after the update", pct(NK.hdc.new), pct(NK.overlap.new), pct(NK.mlp_finetune_replay.new)],
+    ["Accuracy on the new situations, before any retraining", pct(NK.hdc.new), pct(NK.overlap.new), pct(NK.mlp_before.new)],
+    ["Correct COA with a spoofing source still trusted", pct(D.replan.hdc.before), pct(D.replan.overlap.before), pct(D.replan.mlp.before)],
+    ["Correct COA after the source is withdrawn", pct(D.replan.hdc.after), pct(D.replan.overlap.after), pct(D.replan.mlp.after)]
+  ].map(function (r) {
+    return "<tr><td>" + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] +
+      '</td><td class="num">' + r[3] + "</td></tr>";
+  }).join("");
+  document.getElementById("updNote").innerHTML =
+    "A hypervector library absorbs new situations by adding vectors, and the overlap table by adding rows: in both " +
+    "cases there is nothing to retrain, so the last two rows are the same number. The old situations are untouched, which is why old " +
+    "accuracy stays at <b>" + pct(NK.hdc.old) + "</b>. The neural network scored <b>" + pct(NK.mlp_before.new) +
+    "</b> on the new situations until it was fine-tuned, and needed replay of the old data to keep them. " +
+    "<span class=\"tag t-MEASURED\">MEASURED</span>";
+
+  /* ---------------- benchmark two ---------------- */
+  var PLAN_METHODS = [["hdc", "Hypervector"], ["facts", "Structured table"], ["hdc_align", "Hypervector shortlist + alignment"],
+                      ["facts_align", "Table shortlist + alignment"], ["align", "Graph alignment"],
+                      ["wl", "Graph kernel"], ["steps", "Steps-only table"]];
+  bars("planBars", PLAN_METHODS.map(function (m) {
+    return [m[1] + " \u00b7 " + PN[m[0]].ms + " ms", PN[m[0]].top1, m[0] === "hdc" || m[0] === "hdc_align"];
+  }));
+  document.getElementById("planGap").textContent = (PN.facts.top1 - PN.hdc.top1).toFixed(1);
+
+  var PN_KEYS = Object.keys(D.plan.noise);
+  seg("pnSeg", PLAN_METHODS.map(function (m) { return [m[0], m[1]]; }), function (k) {
+    document.getElementById("pnBody").innerHTML = PN_KEYS.map(function (key) {
+      var p = key.split("/"), row = D.plan.noise[key], v = row[k], base = row.facts.top1;
+      var delta = v.top1 - base;
+      return "<tr><td>" + p[0] + " actions, " + (100 * +p[1]).toFixed(0) + "% missing, " + (100 * +p[2]).toFixed(0) +
+        '% false</td><td class="heat" style="' + heat(v.top1) + '">' + v.top1.toFixed(1) +
+        '</td><td class="num">' + v.ms + ' ms</td><td class="num">' +
+        (k === "facts" ? "baseline" : (delta >= 0 ? "+" : "") + delta.toFixed(1) + " pts") + "</td></tr>";
+    }).join("");
+  });
+
+  var DEC = D.plan.decoy;
+  bars("decoyBars", PLAN_METHODS.map(function (m) {
+    var r = DEC[m[0]];
+    return [m[1] + " \u00b7 from " + r.before.toFixed(1) + "%", r.after, m[0] === "hdc" || m[0] === "hdc_align"];
+  }));
+
+  var LEN = D.plan.length;
+  document.getElementById("lenBody").innerHTML = Object.keys(LEN).map(function (n) {
+    var r = LEN[n];
+    return "<tr><td>" + n + ' steps</td><td class="heat" style="' + heat(r.hdc2048.top1) + '">' + r.hdc2048.top1.toFixed(1) +
+      '</td><td class="heat" style="' + heat(r.facts.top1) + '">' + r.facts.top1.toFixed(1) +
+      '</td><td class="num">' + kb(r.hdc2048.bytes) + '</td><td class="num">' + kb(r.facts.bytes) + "</td></tr>";
+  }).join("");
+  var L64 = LEN["64"];
+  document.getElementById("lenNote").innerHTML =
+    "At 64 steps the 2,048-bit library is <b>" + kb(L64.hdc2048.bytes) + "</b> whatever the plans contain, while the " +
+    "structured table grows to <b>" + kb(L64.facts.bytes) + "</b>. The table was right <b>" + pct(L64.facts.top1) +
+    "</b> of the time and the vectors <b>" + pct(L64.hdc2048.top1) + "</b> at 2,048 bits and <b>" +
+    pct(L64.hdc8192.top1) + "</b> at 8,192. Fixed size is the trade, and the price is accuracy. " +
+    "<span class=\"tag t-MEASURED\">MEASURED</span>";
+
+  /* ---------------- fingerprints and rerun ---------------- */
+  var RERUN = [
+    ["Benchmark one", "python benchmarks/hdc_benchmark.py --out benchmarks/results/hdc-rerun", D.fingerprints.hdc],
+    ["Benchmark two", "python benchmarks/plan_benchmark.py --out benchmarks/results/plan-rerun", D.fingerprints.plan],
+    ["Math checks", "python verification/verify_math.py", D.fingerprints.math],
+    ["Links experiments", "python research/links/experiments/links_checks.py", D.fingerprints.links]
+  ];
+  document.getElementById("cmds").innerHTML = RERUN.map(function (r, i) {
+    return '<div class="cmd"><code>' + r[1] + '</code><button class="btn" type="button" data-cmd="' + i + '">Copy</button></div>';
+  }).join("");
+  document.getElementById("cmds").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-cmd]");
+    if (!b) return;
+    var text = RERUN[+b.dataset.cmd][1];
+    var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400); };
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done(); else b.textContent = "Select it";
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+        return;
+      }
+    } catch (err) { /* fall through to the textarea route */ }
+    fallback();
+  });
+  document.getElementById("fpBody").innerHTML = RERUN.map(function (r) {
+    return "<tr><td>" + r[0] + '</td><td class="mono">' + r[2] + "</td></tr>";
+  }).join("");
+})();
+</script>
+</body>
+</html>

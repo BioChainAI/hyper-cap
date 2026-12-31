@@ -1,5 +1,7 @@
 # Research
 
+> As a page, with a live signature-overhead calculator: <https://biochainai.github.io/hyper-cap/research.html>
+
 Work that is not part of the pre-proposal package, kept beside it so it can grow without changing what reviewers see.
 
 | Folder | What it is | Status |

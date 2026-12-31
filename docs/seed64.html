@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 64-bit SHD-CCP seed · HYPER-CAP</title>
+<meta name="description" content="An interactive visualizer for one 64-bit SHD-CCP atom: its four fields, its reading as a 4x4x4 cubic voxel lattice, the chiral parity check, and how the tile seeds a hypervector through SplitMix64.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Visualizer 01 · the seed</p>
+    <h1>One 64-bit atom is a <span style="color:var(--cyan)">name and a coordinate</span>, not a hypervector</h1>
+    <p class="lede">Every role, entity type, action and value in a plan is named by a single 64-bit SHD-CCP tile. The
+      tile reads as a 4&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;4 voxel cube and seeds the symbol's hypervector through a
+      fixed generator, so a planning cell rebuilds the whole codebook from 8-byte names and the codebook is never sent.
+      What the tile cannot do is hold a situation: bundling seven facts into 64 bits recovered 42% of them.</p>
+    <p class="note" style="max-width:78ch">Two layouts are in play and they disagree. The spec is
+      <strong>SHDCCP-EINSTEIN-2</strong>, published in <code>SHD-CCP-core/spec/shdccp_einstein_v2.json</code>, which is
+      what the benchmark packs and what the golden vector asserts. The 1,024-bit briefing describes a frame lane as
+      32&nbsp;/&nbsp;16&nbsp;/&nbsp;8&nbsp;/&nbsp;8 bits instead. This page shows both, switched below, rather than
+      blending them.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><div class="k">Atom</div><div class="v-num">64 bits</div><div class="d">4&times;4&times;4 voxel lattice, 8 bytes on the wire</div></div>
+      <div class="stat v"><div class="k">Spec fields</div><div class="v-num">9</div><div class="d">Form ID, cycle step, wheel unit, structure, gate, step index, stream slot, scale, 32-bit core</div></div>
+      <div class="stat e"><div class="k">Golden vector</div><div class="v-num mono" style="font-size:16px">0x169A542304112233</div><div class="d">SHD-CCP-core contract vector the packer is checked against</div></div>
+      <div class="stat a"><div class="k">As a hypervector</div><div class="v-num">42%</div><div class="d">of 7 bundled facts recovered from 64 bits <span class="tag t-MEASURED">MEASURED</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="inspector">
+    <h2>Atom inspector</h2>
+    <p>Click any bit to flip it. The fields and the hex form recompute from the live value. The spec reading uses the
+      field positions in <code>SHD-CCP-core/spec/shdccp_einstein_v2.json</code>, the same ones
+      <code>benchmarks/hdc_benchmark.py</code> packs and asserts against the golden vector; the frame reading uses the
+      briefing's lane description.</p>
+    <div class="seg" id="segLayout" style="margin-bottom:14px" role="group" aria-label="Which layout to read the 64 bits with">
+      <button type="button" data-l="spec" aria-pressed="true">SHDCCP-EINSTEIN-2, the spec</button>
+      <button type="button" data-l="lane" aria-pressed="false">Briefing frame lane, 32/16/8/8</button>
+    </div>
+    <div class="cols-38">
+      <div class="stack">
+        <div class="controls">
+          <div class="ctl"><label for="preset">Tile</label>
+            <select id="preset">
+              <option value="golden">Golden vector, form1_sample</option>
+              <option value="role">Symbol: the role <span>host.role</span></option>
+              <option value="value">Symbol: the value web-server</option>
+              <option value="allones">All ones, the spec's second golden case</option>
+              <option value="random">Random tile</option>
+            </select></div>
+          <button class="btn" id="reseed" type="button">New random tile</button>
+          <button class="btn danger" id="burst" type="button">Inject 3-bit burst</button>
+          <button class="btn" id="reset" type="button">Reset</button>
+        </div>
+        <div class="panel-sub">
+          <h4>Live value</h4>
+          <p class="readout" id="valueOut"></p>
+        </div>
+        <div class="panel-sub" id="fieldsOut"></div>
+        <div class="panel-sub">
+          <h4 id="checkHead">Checks on this value</h4>
+          <p class="readout" id="parityOut"></p>
+          <p class="note" id="checkNote"></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h3>64 bits, most significant first</h3>
+          <div class="bitgrid" id="grid" style="grid-template-columns:repeat(16,minmax(0,1fr));max-width:620px"></div>
+          <p class="legend" style="margin-top:12px" id="legend"></p>
+        </div>
+        <div class="panel">
+          <h3>The same 64 bits as a 4&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;4 cube</h3>
+          <p class="note">Because 4&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;4 = 64, bit <em>i</em> is the voxel
+            (x, y, z) = (i&nbsp;&gt;&gt;&nbsp;4, (i&nbsp;&gt;&gt;&nbsp;2)&nbsp;&amp;&nbsp;3, i&nbsp;&amp;&nbsp;3) in
+            <span class="mono">Z<sub>4</sub><sup>3</sup></span>. Lit voxels are set bits, coloured by their field.
+            Drag to orbit.</p>
+          <div class="stage-canvas" id="cubeStage" style="height:360px">
+            <canvas id="cube"></canvas>
+            <span class="hint">Drag to orbit · double-click to reset</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="seeding">
+    <h2>From an 8-byte name to a hypervector</h2>
+    <p>The tile seeds SplitMix64, which generates that symbol's hypervector deterministically. Two cells that know the
+      8-byte name produce bit-identical vectors without exchanging a codebook. This is the only place the 64-bit tile
+      touches the hypervector layer: it is the <em>seed</em>, not the vector.</p>
+    <div class="cols-2">
+      <div class="panel stack">
+        <div class="controls">
+          <div class="ctl"><label for="dim">Width</label>
+            <select id="dim"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option><option>8192</option></select>
+            <span class="val" id="dimBytes"></span></div>
+          <div class="ctl"><label for="tileB">Second tile</label><input id="tileB" class="mono" style="width:17ch;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px" value="0x169A542304112234"></div>
+        </div>
+        <figure>
+          <div class="stage-canvas" style="height:132px"><canvas id="hvStrip"></canvas></div>
+          <figcaption>Top: the hypervector seeded by the live tile. Bottom: the one seeded by the second tile. One bit of
+            difference in the name gives an unrelated vector.</figcaption>
+        </figure>
+        <p class="readout" id="hvOut"></p>
+      </div>
+      <div class="panel stack">
+        <h3>What the width buys</h3>
+        <p class="note">Measured in <code>benchmarks/hdc_benchmark.py</code>: recognising the right situation out of 500
+          with half the facts missing and 20% of the rest false. <span class="tag t-MEASURED">MEASURED</span></p>
+        <div class="bars" id="dimBars"></div>
+        <div class="callout">
+          <h4>Why a frame is the smallest useful hypervector</h4>
+          <p style="margin:0">A 1,024-bit frame &mdash; one 128-byte frame &mdash; is wide enough to hold a useful
+            hypervector for small situations. 64 bits is not. So the same 128 bytes can carry either 16 exact atoms for
+            transport or one hypervector for fuzzy recall, and the proposal should say which it means.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>What the Form ID does</h2>
+    <div class="cards">
+      <div class="panel-sub"><h3>Codex lookup</h3><p class="note">The 8-bit Structural Form ID selects the codex entry, so
+        a known atom is resolved by table lookup rather than search. Exact lookup answers exact keys: on the benchmark's
+        noisy reports it scored 0.0%, because one false fact changes the key. <span class="tag t-QUALIFIED">QUALIFIED</span></p></div>
+      <div class="panel-sub"><h3>Quarantine</h3><p class="note">Setting the Form ID to 0xFF marks a lane bypassed, and the
+        other 15 lanes keep running. That is a design choice in the briefing, with no latency measured for it anywhere.
+        <span class="tag t-UNMEASURED">UNMEASURED</span></p></div>
+      <div class="panel-sub"><h3>Escape</h3><p class="note">Form 15 is the external-codex escape used by the encoder in
+        <code>benchmarks/hdc_benchmark.py</code> to name symbols that have no codex entry. <span class="tag t-BUILT">BUILT</span></p></div>
+    </div>
+    <p style="margin-top:18px">Next: <a href="frame1024.html">sixteen of these atoms make a 1,024-bit frame</a>, where the
+      erasure code, the panmagic layout and the lane quarantine live.</p>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="seed64.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SHD, D = window.HCDATA;
+  var LAYOUTS = {
+    spec: { fields: S.EINSTEIN, name: "SHDCCP-EINSTEIN-2" },
+    lane: { fields: S.LANE, name: "the briefing's frame lane" }
+  };
+  var layout = "spec";
+  var PRESETS = {
+    golden: S.GOLDEN,
+    role: S.roleTile(S.symbolIndex("host.role")),
+    value: S.valueTile(S.symbolIndex("web-server")),
+    allones: S.M64,
+    random: S.GOLDEN
+  };
+  var atom = S.GOLDEN, flipped = {}, base = S.GOLDEN;
+
+  /* ---- bit grid ---- */
+  var grid = document.getElementById("grid");
+  var cells = [];
+  for (var i = 0; i < 64; i++) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "bit";
+    b.dataset.i = i;
+    b.addEventListener("click", function (e) {
+      var k = +e.currentTarget.dataset.i;
+      atom = atom ^ (1n << BigInt(63 - k));
+      flipped[k] = !flipped[k];
+      render();
+    });
+    grid.appendChild(b);
+    cells.push(b);
+  }
+
+  function hexw(v, bits) { return "0x" + v.toString(16).toUpperCase().padStart(Math.ceil(bits / 4), "0"); }
+
+  function render() {
+    var L = LAYOUTS[layout].fields;
+    var bits = S.bits64(atom), f = S.unpackWith(atom, L);
+
+    cells.forEach(function (c, i) {
+      var fl = S.fieldOfBitIn(i, L);
+      c.className = "bit " + fl.cls;
+      c.dataset.on = bits[i];
+      c.classList.toggle("flipped", !!flipped[i]);
+      c.setAttribute("aria-label", "bit " + (63 - i) + ", " + fl.label);
+    });
+
+    var seen = {}, legend = "";
+    L.forEach(function (fl) {
+      if (seen[fl.color]) return;
+      seen[fl.color] = 1;
+      var names = L.filter(function (x) { return x.color === fl.color; }).map(function (x) { return x.label; });
+      legend += '<span><i style="background:' + fl.color + '"></i>' + names.join(", ") + "</span>";
+    });
+    document.getElementById("legend").innerHTML = legend;
+
+    document.getElementById("valueOut").innerHTML =
+      "<b>" + S.hex64(atom) + "</b><br>binary " + bits.join("").replace(/(.{8})/g, "$1 ").trim() +
+      "<br>population count <b>" + bits.reduce(function (a2, b2) { return a2 + b2; }, 0) + "</b> of 64" +
+      (atom === S.GOLDEN
+        ? '<br><span class="ok">matches the golden vector form1_sample in SHD-CCP-core/spec/golden_vectors.json</span>'
+        : '<br><span class="warn">differs from that golden vector by ' +
+          S.bits64(atom ^ S.GOLDEN).reduce(function (a2, b2) { return a2 + b2; }, 0) + " bits</span>");
+
+    document.getElementById("fieldsOut").innerHTML =
+      "<h4>Fields, read as " + LAYOUTS[layout].name + "</h4>" + L.map(function (fl) {
+        return '<p class="readout" style="margin:0 0 7px"><span class="tag" style="color:' + fl.color +
+          ";border-color:" + fl.color + '">' + fl.label + " \u00b7 bits " +
+          (fl.bits === 1 ? fl.lsb : fl.lsb + "\u2013" + (fl.lsb + fl.bits - 1)) + "</span> <b>" +
+          hexw(f[fl.key], fl.bits) + '</b> <span class="note">(' + f[fl.key].toLocaleString() + ")</span><br>" +
+          '<span class="note">' + fl.what + "</span></p>";
+      }).join("");
+
+    var out = "", note = "";
+    if (layout === "spec") {
+      document.getElementById("checkHead").textContent = "What the spec says about this value";
+      out = "Form ID <b>" + f.form_id + "</b>: " +
+        (f.form_id === 15 ? '<span class="ok">the external-codex escape, so the 32-bit core carries an application symbol.</span>'
+          : f.form_id === 0 ? "canonical form 0, a lossy smallest-three quaternion in the core."
+          : f.form_id === 1 ? "form 1, a doubled Hurwitz exact core. The golden case is asserted for packing only, not as a canonical quaternion."
+          : "form " + f.form_id + ", one of the sixteen codex forms.") +
+        "<br>South Halo (structure, wheel unit, cycle step) = <b>0x" +
+        ((Number(atom >> 52n) & 0xff).toString(16).toUpperCase().padStart(2, "0")) +
+        "</b>, so <span class=\"mono\">word &gt;&gt; 52</span> gives the Form and the halo together.";
+      if (f.form_id === 15) {
+        var hi = (f.core >>> 16) & 0xffff, lo = f.core & 0xffff;
+        out += "<br>Core as a symbol: role <b>" + (hi === 0xffff ? "none" : hi) + "</b>, value <b>" +
+          (lo === 0xffff ? "none" : lo) + "</b>, which is how <code>hdc_benchmark.py</code> names one.";
+      }
+      note = "The South Halo is a prefilter, not authentication: the spec says so in as many words. " +
+        "There is no chiral parity check in the core spec; that belongs to the briefing's frame lane, on the other tab.";
+    } else {
+      document.getElementById("checkHead").textContent = "Chiral parity check";
+      var p = S.chiralParity(atom);
+      out = "folded quaternion parity <b>0x" + p.expected.toString(16).toUpperCase().padStart(2, "0") +
+        "</b> vs spin class <b>0x" + p.actual.toString(16).toUpperCase().padStart(2, "0") + "</b> &rarr; " +
+        (p.ok ? '<span class="ok">coherent</span>'
+          : '<span class="bad">mismatch: this lane would be dropped before decoding</span>');
+      if (f.form === 0xff) out += '<br><span class="warn">Form ID 0xFF: lane marked quarantined, the other 15 continue.</span>';
+      note = "The check folds the 32-bit quaternion pointer into 8 bits and compares it with the spin class. It is " +
+        "unkeyed: a random corruption passes 1 time in 256, and a forger who knows the rule always passes. " +
+        '<span class="tag t-QUALIFIED">QUALIFIED</span> Adversarial integrity comes from a keyed MAC. This 8-bit Form ' +
+        "ID is the briefing's: the core spec's Form ID is 4 bits, so 0xFF cannot be written in a spec tile.";
+    }
+    document.getElementById("parityOut").innerHTML = out;
+    document.getElementById("checkNote").innerHTML = note;
+
+    drawCube();
+    drawStrip();
+  }
+
+  document.getElementById("segLayout").addEventListener("click", function (e) {
+    var b2 = e.target.closest("button[data-l]");
+    if (!b2) return;
+    layout = b2.dataset.l;
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) {
+      x.setAttribute("aria-pressed", String(x.dataset.l === layout));
+    });
+    render();
+  });
+
+  document.getElementById("preset").addEventListener("change", function (e) {
+    var k = e.target.value;
+    base = k === "random" ? randomTile() : PRESETS[k];
+    atom = base; flipped = {}; render();
+  });
+  function randomTile() {
+    var hi = BigInt(Math.floor(Math.random() * 4294967296)), lo = BigInt(Math.floor(Math.random() * 4294967296));
+    return ((hi << 32n) | lo) & S.M64;
+  }
+  document.getElementById("reseed").addEventListener("click", function () {
+    document.getElementById("preset").value = "random";
+    base = atom = randomTile(); flipped = {}; render();
+  });
+  document.getElementById("burst").addEventListener("click", function () {
+    var start = Math.floor(Math.random() * 61);
+    for (var k = start; k < start + 3; k++) { atom ^= 1n << BigInt(63 - k); flipped[k] = !flipped[k]; }
+    render();
+  });
+  document.getElementById("reset").addEventListener("click", function () { atom = base; flipped = {}; render(); });
+
+  /* ---- 4x4x4 voxel cube, hand-rolled projection (no 3D library) ---- */
+  var cv = document.getElementById("cube"), ctx = cv.getContext("2d");
+  var rotX = -0.5, rotY = 0.7, drag = null;
+  function sizeCanvas(c) {
+    var r = c.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.max(1, r.width * dpr); c.height = Math.max(1, r.height * dpr);
+    return dpr;
+  }
+  function project(p, w, h, scale) {
+    var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+    var x = p[0] * cy - p[2] * sy, z = p[0] * sy + p[2] * cy;
+    var y = p[1] * cx - z * sx, z2 = p[1] * sx + z * cx;
+    var d = 7 / (7 + z2);
+    return [w / 2 + x * scale * d, h / 2 + y * scale * d, z2, d];
+  }
+  function drawCube() {
+    var dpr = sizeCanvas(cv), w = cv.width, h = cv.height, scale = Math.min(w, h) / 5.2;
+    ctx.clearRect(0, 0, w, h);
+    var style = getComputedStyle(document.documentElement);
+    // wireframe box
+    var corners = [-1, 1].map(function (a) { return a; });
+    ctx.strokeStyle = style.getPropertyValue("--line-2").trim() || "#334";
+    ctx.lineWidth = dpr;
+    var box = [];
+    [-1.6, 1.6].forEach(function (x) { [-1.6, 1.6].forEach(function (y) { [-1.6, 1.6].forEach(function (z) { box.push([x, y, z]); }); }); });
+    var edges = [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+    edges.forEach(function (e) {
+      var a = project(box[e[0]], w, h, scale), b = project(box[e[1]], w, h, scale);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    });
+    var LF = LAYOUTS[layout].fields;
+    var vox = S.voxels(atom).map(function (v) {
+      var p = project([(v.x - 1.5) * 1.05, (v.y - 1.5) * 1.05, (v.z - 1.5) * 1.05], w, h, scale);
+      v.p = p; return v;
+    }).sort(function (a, b) { return b.p[2] - a.p[2]; });
+    vox.forEach(function (v) {
+      var f = S.fieldOfBitIn(v.i, LF), r = 0.34 * scale * v.p[3];
+      var col = style.getPropertyValue(f.color.replace("var(", "").replace(")", "")).trim() || "#22d3ee";
+      ctx.beginPath(); ctx.arc(v.p[0], v.p[1], r, 0, 6.2832);
+      if (v.on) {
+        ctx.fillStyle = col; ctx.globalAlpha = 0.92; ctx.fill();
+        ctx.globalAlpha = 0.35; ctx.lineWidth = 6 * dpr; ctx.strokeStyle = col; ctx.stroke();
+      } else {
+        ctx.fillStyle = col; ctx.globalAlpha = 0.10; ctx.fill();
+        ctx.globalAlpha = 0.5; ctx.lineWidth = dpr; ctx.strokeStyle = col; ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    });
+  }
+  cv.addEventListener("pointerdown", function (e) { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    rotY += (e.clientX - drag[0]) * 0.01; rotX += (e.clientY - drag[1]) * 0.01;
+    rotX = Math.max(-1.4, Math.min(1.4, rotX));
+    drag = [e.clientX, e.clientY]; drawCube();
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (k) { cv.addEventListener(k, function () { drag = null; }); });
+  cv.addEventListener("dblclick", function () { rotX = -0.5; rotY = 0.7; drawCube(); });
+
+  /* ---- hypervector strip ---- */
+  var strip = document.getElementById("hvStrip"), sctx = strip.getContext("2d");
+  function parseTile(t) {
+    try { return BigInt(t.trim()) & S.M64; } catch (e) { return S.GOLDEN + 1n; }
+  }
+  function drawStrip() {
+    var dim = +document.getElementById("dim").value;
+    var a = S.hvFromTile(atom, dim), b = S.hvFromTile(parseTile(document.getElementById("tileB").value), dim);
+    var dpr = sizeCanvas(strip), w = strip.width, h = strip.height;
+    sctx.clearRect(0, 0, w, h);
+    var cols = Math.min(dim, 256), cw = w / cols, rowH = h / 2 - 6 * dpr;
+    [a, b].forEach(function (v, r) {
+      for (var c = 0; c < cols; c++) {
+        var on = 0, per = dim / cols;
+        for (var k = 0; k < per; k++) on += S.bit(v, c * per + k);
+        var frac = on / per;
+        sctx.fillStyle = r === 0
+          ? "rgba(34,211,238," + (0.14 + 0.8 * frac) + ")"
+          : "rgba(168,85,247," + (0.14 + 0.8 * frac) + ")";
+        sctx.fillRect(c * cw, r * (rowH + 12 * dpr), Math.max(1, cw - dpr), rowH);
+      }
+    });
+    var hd = S.hamming(a, b);
+    document.getElementById("dimBytes").textContent = (dim / 8) + " bytes";
+    document.getElementById("hvOut").innerHTML =
+      "Hamming distance between the two vectors: <b>" + hd.toLocaleString() + "</b> of " + dim.toLocaleString() +
+      " bits (<b>" + (100 * hd / dim).toFixed(1) + "%</b>). Two unrelated names sit near 50%, which is what makes a " +
+      "noisy match recognisable: a vector built from the right facts stays far below it.";
+  }
+  document.getElementById("dim").addEventListener("change", drawStrip);
+  document.getElementById("tileB").addEventListener("input", drawStrip);
+
+  /* ---- width bars from the measured dimension sweep ---- */
+  var dims = Object.keys(D.dimension);
+  document.getElementById("dimBars").innerHTML = dims.map(function (d) {
+    var v = D.dimension[d].recognise;
+    return '<div class="bar' + (d === "1024" ? " hl" : "") + '"><span>' + (+d).toLocaleString() + " bits \u00b7 " +
+      (d / 8) + ' B</span><div class="track"><div class="fill" style="width:' + v + '%"></div></div><em>' +
+      v.toFixed(1) + "%</em></div>";
+  }).join("");
+
+  addEventListener("resize", function () { drawCube(); drawStrip(); });
+  render();
+})();
+</script>
+</body>
+</html>

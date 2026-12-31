@@ -4,14 +4,16 @@ Pre-proposal package for DARPA topic **DPA27BZ02-DV001 (HYPER-CAP)**, *Hyperdime
 Course-of-Action Planning and Replanning under Deception*. It covers the hyperdimensional computing (HDC) and symbolic
 reasoning work, for review by the prime team before anything moves into their controlled system.
 
-**Viewer:** <https://biochainai.github.io/hyper-cap/> — served from `docs/` on `main`.
+**Site:** <https://biochainai.github.io/hyper-cap/> — served from `docs/` on `main`. Ten pages, including interactive
+explainers that recompute the protocol's mathematics in the browser.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
+| [`docs/`](docs/) | The public site: overview, approach tracer, 64-bit seed and 1,024-bit frame visualizers, hypervector and mathematics explainers, benchmarks, research, papers, scope |
 | [`docs/approach.md`](docs/approach.md) | How the work will be accomplished: architecture, evidence, Phase II plan, risks |
-| [`docs/scope.md`](docs/scope.md) | Deliverable 1: scope paragraph and monthly hours (hours still open) |
+| [`docs/scope.md`](docs/scope.md) | Deliverable 1: scope paragraph and monthly hours (20 a month for 24 months) |
 | [`docs/writeups/`](docs/writeups/) | Deliverable 2 write-ups: the feasibility result and the multi-step plan test |
 | [`benchmarks/`](benchmarks/) | Two standalone CPU benchmarks and their supplied results |
 | [`verification/`](verification/) | Executable checks of the mathematics the proposal relies on |
@@ -47,7 +49,8 @@ Each run prints a fingerprint. Compare it with the supplied one:
 Both benchmark fingerprints were reproduced from a clean install on 2026-12-29. Timings depend on the machine and are
 never part of a fingerprint.
 
-`python tools/build_viewer.py` regenerates `docs/index.html` from the results files.
+`python tools/build_site.py` regenerates `docs/assets/js/data.js`, the only generated file in the site. Every page
+reads its numbers from it, so a rerun of the benchmarks updates the site without editing any page.
 
 ## Status in one paragraph
 

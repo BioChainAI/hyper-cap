@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope and monthly hours · HYPER-CAP</title>
+<meta name="description" content="Deliverable 1 for the HYPER-CAP pre-proposal: the scope paragraph for the HDC and symbolic reasoning role, 20 hours a month for 24 months, the work plan against the Phase II schedule, the main technical risks, and the handling, export-control and licensing notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .stage .mo { font: 600 11px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .1em; }
+  .stage.opt { border-style: dashed; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Deliverable 1 · scope and availability</p>
+    <h1>The HDC and symbolic reasoning role: <span style="color:var(--cyan)">20 hours a month for 24 months</span></h1>
+    <p class="lede">One scope paragraph, a fixed monthly commitment, and the work plan that commitment is spread
+      across. The cyber domain content, operator workflow and mission scenarios belong to the prime team. Analog
+      hardware and radiation tolerance are out of scope for this phase, and low-level acceleration is a possible
+      later extension.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><div class="k">Monthly</div><div class="v-num">20 hours</div><div class="d">about 5 hours a week, held flat across the period</div></div>
+      <div class="stat v"><div class="k">Duration</div><div class="v-num">24 months</div><div class="d">18-month Phase II base plus the 6-month option</div></div>
+      <div class="stat e"><div class="k">Total</div><div class="v-num" data-hours="total">480 hours</div><div class="d">20 &times; 24, with no front-loading assumed</div></div>
+      <div class="stat a"><div class="k">Deliverable form</div><div class="v-num">Code</div><div class="d">reproducible benchmarks on commodity CPU hardware <span class="tag t-BUILT">BUILT</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="scope">
+    <h2>Scope paragraph</h2>
+    <p>As submitted, word for word. Everything else on this page is how it gets delivered.</p>
+    <blockquote>
+      I will own the hands-on design, benchmarking, and stress-testing of the hypervector encoding and symbolic
+      reasoning pipeline. This covers mapping cyber entities, rules, and states into high-dimensional vectors,
+      updating them as intelligence changes without retraining a neural network, and measuring how reliably the
+      correct state is recovered from noisy, spoofed, or missing inputs. It also covers a compact, error-correcting
+      exchange format for sharing plan state between planning cells. All work will target commodity CPU hardware and
+      be delivered as reproducible code and benchmarks. I will also review the HDC technical section before
+      submission. Analog hardware and radiation tolerance are out of scope for this phase, and low-level
+      acceleration is a possible later extension.
+    </blockquote>
+    <div class="cols-2">
+      <div class="panel-sub">
+        <h4>What that includes</h4>
+        <ul class="clean" style="margin-bottom:0">
+          <li>Encoding cyber entities, rules and states as hypervectors, and the graph-to-vector encoder for the
+            prime team's data model.</li>
+          <li>Compositional updates with no retraining: integer accumulators that add or subtract one piece of
+            evidence exactly.</li>
+          <li>Recovery measurement under noisy, spoofed and missing inputs, including exact withdrawal of a flagged
+            source and re-ranking afterwards.</li>
+          <li>The compact error-correcting exchange format: 1,024-bit frames of sixteen atoms with parity lanes, or a
+            hypervector slice.</li>
+          <li>Review of the HDC technical section before submission.</li>
+        </ul>
+      </div>
+      <div class="panel-sub">
+        <h4>What it excludes</h4>
+        <ul class="clean" style="margin-bottom:0">
+          <li>Analog hardware and radiation tolerance, out of scope for this phase.</li>
+          <li>Low-level acceleration (GPU, FPGA), named as a possible later extension rather than a commitment.</li>
+          <li>Cyber domain content, operator workflow and mission scenarios, which belong to the prime team.</li>
+          <li>Deception <em>detection</em>, which belongs to the prime team's analytics. This work supplies fast
+            consistency scores and the withdrawal path once a source is flagged.</li>
+          <li>Everything in <a href="research.html">the research folders</a>, which is not part of the submission.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="hours">
+    <h2>Availability, and the arithmetic behind it</h2>
+    <p><b>20 hours per month, about 5 hours a week, for 24 months: 480 hours in total.</b> The 24 months match the
+      topic's 18-month Phase II base plus the 6-month option. The rate is held flat rather than front-loaded, so a
+      month that slips does not borrow from a later one.</p>
+    <div class="scroll-x">
+      <table class="stack">
+        <thead><tr><th>Period</th><th class="num">Months</th><th class="num">Hours per month</th><th class="num">Hours</th><th>What it covers</th></tr></thead>
+        <tbody>
+          <tr><td>Phase II base</td><td class="num">18</td><td class="num">20</td><td class="num">360</td><td>Requirements through final report, months 1 to 18</td></tr>
+          <tr><td>Option period</td><td class="num">6</td><td class="num">20</td><td class="num">120</td><td>Larger graphs and a stronger red team, months 21 to 24</td></tr>
+          <tr><td><b>Total</b></td><td class="num"><b>24</b></td><td class="num"><b>20</b></td><td class="num"><b>480</b></td><td>About 5 hours a week throughout</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <h4>What 20 hours a month buys, and what it does not</h4>
+      <p style="margin:0">It is enough to own one representation layer end to end: specify it, implement it,
+        benchmark it against named baselines, and keep the results reproducible. It is not enough to also own the
+        planner, the data model or the evaluation harness for the mission scenarios. The schedule below is sized to
+        that rate, which is why each milestone names one artifact rather than a set.</p>
+    </div>
+  </section>
+
+  <section class="section" id="schedule">
+    <h2>Work plan against the Phase II schedule</h2>
+    <p>Topic milestones on the left, the HDC and symbolic work that meets them on the right. The option period is
+      shown dashed.</p>
+    <div class="pipe">
+      <div class="stage">
+        <p class="mo">Month 1 &middot; requirements review, baseline plan</p>
+        <h3>Fix the encoding spec and the baselines</h3>
+        <p>Structured table, graph kernel, graph alignment, and a neural planner with no symbolic structure. The
+          baselines are fixed first so that nothing later is compared against a moving target.</p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage">
+        <p class="mo">Month 3 &middot; steel thread, mission graph to one COA</p>
+        <h3>Graph-to-vector encoder, tile codebook, shortlist API</h3>
+        <p>The encoder targets the prime team's data model. The codebook is seeded from 8-byte names, so a planning
+          cell rebuilds it without the codebook ever being sent. See <a href="seed64.html">the 64-bit seed</a>.</p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage">
+        <p class="mo">Month 6 &middot; multiple COAs with HDC internals</p>
+        <h3>Branch bundles and top-k retrieval feeding ranking</h3>
+        <p>One bundle per branch hypothesis, ranked side by side, with the first metrics on memory and latency.
+          Competing branches under ambiguity are proposed work, not measured yet.
+          <span class="tag t-PROPOSED">PROPOSED</span></p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage">
+        <p class="mo">Month 9 &middot; replanning under deception, baseline comparison</p>
+        <h3>Exact withdrawal at scale, and replanning latency</h3>
+        <p>Latency measured to revised, ranked COAs, which is how the topic FAQ (Q66) defines it, not to the moment
+          the vector is updated. Withdrawal is timed from the moment a source is flagged.</p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage">
+        <p class="mo">Month 12 &middot; distributed coordination, communications burden</p>
+        <h3>1,024-bit frames with parity, and hypervector slices</h3>
+        <p>Bytes per decision against a centralised baseline, at the loss rates the topic describes. See
+          <a href="frame1024.html">the 1,024-bit frame</a>.</p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage">
+        <p class="mo">Month 15 &middot; operator-in-the-loop revision</p>
+        <h3>Rationale traces from vectors back to graph elements</h3>
+        <p>An operator sees which graph elements drove a score, which is the part of interpretability that a
+          hypervector does not give for free.</p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage">
+        <p class="mo">Month 18 &middot; final report</p>
+        <h3>Reproducible benchmark suite, limits, transition notes</h3>
+        <p>Including the limits that the benchmarks already show, rather than only the results that favour the
+          approach.</p>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="stage opt">
+        <p class="mo">Months 21 to 24 &middot; option period</p>
+        <h3>Larger graphs, stronger red team</h3>
+        <p>Scaling past 512 facts per situation, which is where the benchmark already shows fixed-width vectors
+          degrading: at 512 facts differing in 8, an 8,192-bit vector scored 77.7% against 99.2% for an exact index.
+          <span class="tag t-MEASURED">MEASURED</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="risks">
+    <h2>Main technical risks</h2>
+    <p>Each risk is stated with what the benchmarks show today, not with a reassurance. Three of the five are already
+      visible in the measured results, which is the reason they are listed.</p>
+    <div class="scroll-x">
+      <table class="stack">
+        <thead><tr><th>Risk</th><th>What the benchmarks show</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Tables match or beat hypervectors on accuracy</b></td>
+            <td>True on all synthetic tests so far. <span class="tag t-MEASURED">MEASURED</span></td>
+            <td>Position HDC as the compact shortlist and exchange layer, and keep the exact graph check behind it.
+              The claim the package makes is about size and update cost, not about beating a table on accuracy.</td>
+          </tr>
+          <tr>
+            <td><b>Near-identical large situations</b></td>
+            <td>At 512 facts differing in 8, 8,192 bits scored 77.7% against 99.2% for an exact index.
+              <span class="tag t-MEASURED">MEASURED</span></td>
+            <td>Hierarchical encoding: bundle per subgraph rather than per whole network, so the differing facts are
+              not averaged into one vector.</td>
+          </tr>
+          <tr>
+            <td><b>Deception detection</b></td>
+            <td>Withdrawal is timed from the moment a source is flagged, so detection latency is not counted here.</td>
+            <td>Detection belongs to the prime team's analytics. This work supplies fast consistency scores and the
+              exact withdrawal path.</td>
+          </tr>
+          <tr>
+            <td><b>Synthetic data only</b></td>
+            <td>No real network, vulnerability, threat or mission data is used anywhere in this repository.</td>
+            <td>The prime team supplies representative scenarios inside its own controlled environment. Nothing moves
+              the other way.</td>
+          </tr>
+          <tr>
+            <td><b>Exact rational arithmetic grows without bound</b></td>
+            <td>719 exact quaternion steps reached 1,549-bit denominators.
+              <span class="tag t-MEASURED">MEASURED</span></td>
+            <td>Fixed point with periodic renormalisation, as Lemma 13 of the Fifteen Lemmas implies. See
+              <a href="papers.html#cited">paper 05</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="handling">
+    <h2>Handling, export control and licensing</h2>
+    <div class="cols-2">
+      <div class="stack">
+        <div class="callout warn">
+          <h4>Handling of this repository</h4>
+          <p>The repository is <b>public by the owner's decision</b>, so that the Pages site can be served without a
+            paid plan. That decision was made knowingly and it constrains what the repository may hold.</p>
+          <p style="margin-bottom:0">It holds only general methods, public sources and synthetic data. Nothing from
+            the prime team is in it: no network, vulnerability, threat or mission data, no data model, no scenario.
+            Team-specific material belongs in the prime team's controlled system and stays there.</p>
+        </div>
+        <div class="callout bad">
+          <h4>Export control</h4>
+          <p style="margin:0">The topic is export controlled. What is published here is general methods, public
+            sources and synthetic data, which is the basis on which it sits in a public repository at all. The
+            determination is not this repository's to make alone. Once this work is integrated into the prime team's system, under the oversight of their
+            cybersecurity authority, the integrated work is theirs to classify and handle, and the handling rules
+            that apply then are theirs, not this repository's. If any item here is later determined to be
+            controlled, it comes down and moves into their controlled system.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="panel-sub">
+          <h4>Licensing</h4>
+          <ul class="clean" style="margin-bottom:0">
+            <li><b>No license is granted.</b> All rights are reserved until the team agrees terms. Public visibility
+              is not a grant of permission to use, copy or redistribute.</li>
+            <li>The benchmark and verification code is new. It does not copy GPL-3.0 code from SHD-CCP-core or
+              Polycentric-Orchestrator; it reimplements the published tile layout and checks it against a golden
+              vector.</li>
+            <li>The papers are the proposer's own and are already published at
+              <a href="https://independent.academia.edu/GHoard">independent.academia.edu/GHoard</a>. Citing them in
+              the submission grants nothing beyond citation.</li>
+            <li>Transfer is straightforward if the team proceeds: the whole repository moves to them, with history.</li>
+          </ul>
+        </div>
+        <div class="panel-sub">
+          <h4>What is on this site, and what is not</h4>
+          <p class="note" style="margin-bottom:0">Every figure on the site comes from a script in the repository or
+            is tagged as unmeasured, unmeasurable from here, or an estimate. The research folders are in the
+            repository and are reachable from <a href="research.html">the research page</a>, but they are not cited
+            in the submission and are not part of it. <a href="papers.html">The papers page</a> lists exactly what
+            the plan depends on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Where to go next</h2>
+    <div class="cards">
+      <a class="card" href="index.html"><h3>Overview</h3><p>What the topic asks for, the architecture, and the
+        measured benchmark results behind the scope above.</p><span class="go">Back to the overview &rarr;</span></a>
+      <a class="card" href="papers.html"><h3>Papers the plan depends on</h3><p>The six cited papers, what each one
+        carries, and what was executed against it.</p><span class="go">Read the papers page &rarr;</span></a>
+      <a class="card" href="math.html"><h3>Math checks</h3><p>The executed checks behind the risks: the delta chain,
+        the erasure code, TQF and the panmagic layout.</p><span class="go">See the checks &rarr;</span></a>
+      <a class="card" href="research.html"><h3>Research folders</h3><p>Open questions, cryptographic scaffolds and
+        the quaternionic ledger corrections, kept out of the submission.</p><span class="go">Read the research page &rarr;</span></a>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="scope.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.HCDATA;
+  /* Nothing on this page is simulated. The one computed figure is the hour total, kept honest
+     by deriving it rather than typing it, and the environment line under the measured tags. */
+  var MONTHLY = 20, BASE = 18, OPTION = 6;
+  var total = MONTHLY * (BASE + OPTION);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hours="total"]'), function (e) {
+    e.textContent = total.toLocaleString() + " hours";
+  });
+  var foot = document.createElement("p");
+  foot.className = "note";
+  foot.innerHTML = "Measured figures on this page come from the benchmark run on " + D.env.machine +
+    ". Fingerprints: " + Object.keys(D.fingerprints).map(function (k) {
+      return k + " " + D.fingerprints[k];
+    }).join(" \u00b7 ") + ".";
+  var risks = document.getElementById("risks");
+  if (risks) risks.appendChild(foot);
+})();
+</script>
+</body>
+</html>

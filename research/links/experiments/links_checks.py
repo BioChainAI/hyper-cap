@@ -14,8 +14,8 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 R = []
 
 
-def rec(key, title, claim, status, findings, use):
-    R.append(dict(key=key, title=title, claim=claim, status=status, findings=findings, use=use))
+def rec(key, title, source, claim, status, findings, use):
+    R.append(dict(key=key, title=title, source=source, claim=claim, status=status, findings=findings, use=use))
     print(f"[{status}] {title}")
     for f in findings: print("   -", f)
 
@@ -47,6 +47,7 @@ def check_trapdoor():
     for _ in range(2000):
         a, b = qrand(rng), qrand(rng); diff += qang(qmul(a, b), qmul(b, a)) > 1e-6
     rec("trapdoor", "Is quaternionic delta encoding a cryptographic trapdoor?",
+        "From Linear Ledgers to Toroidal Matrices, section 2",
         "\"The non-commutative nature of quaternions serves as a natural, order-dependent cryptographic trapdoor, "
         "mirroring the chronological security of standard hashing.\"",
         "FAILS",
@@ -79,6 +80,7 @@ def check_720():
     drift = float(np.max(np.abs(acc3 - np.array([1.0, 0, 0, 0]))))
     norm_drift = float(abs(np.linalg.norm(acc3) - 1))
     rec("spinor", "Does iteration 720 force a return to the identity?",
+        "From Linear Ledgers to Toroidal Matrices, section 7",
         "\"At exactly iteration 720, the product of all quaternion deltas and toroidal symmetries mathematically "
         "guarantees a return to the Identity Matrix. This acts as a continuous, automated zeroing function.\"",
         "FAILS",
@@ -130,6 +132,7 @@ def check_quantization():
         c = dequant(quant_smallest_three(qmul(s, c)))
     agree = np.array_equal(a, c)
     rec("quantize", "Does 32-bit quantisation of the state keep nodes in consensus?",
+        "From Linear Ledgers to Toroidal Matrices, sections 5 and 7",
         "\"The full-precision quaternion is compressed into a fixed-size 32-bit packet using an E4M3 FP8 quantization "
         "scheme ... achieving flawless integer synchronization among validating nodes.\"",
         "QUALIFIED",
@@ -157,6 +160,7 @@ def check_capacity():
             occupied = len(np.unique(cell))
             out.append((N, M, occupied, M * M))
     rec("capacity", "Can an M x P toroidal matrix store the ledger it replaces?",
+        "Bitcoin Quaternionic Upgrade tutorial, step 4",
         "\"Because M x P << N, we have achieved massive geometric compression\" of the chain's history.",
         "FAILS",
         [f"Mapping N distinct states onto an M x M grid fills every cell long before N is large: "
@@ -182,6 +186,7 @@ def check_tqf_pruning():
         p, q, r = ([rng.randint(-1000, 1000) for _ in range(3)] for _ in range(3))
         hits += A(Q(q, r), Q(p, r), Q(p, q)) == 0
     rec("tqf_prune", "Does the Triple Quad Formula prune redundant blocks?",
+        "Bitcoin Quaternionic Upgrade tutorial, Rational Trigonometry & The Triple Quad Formula",
         "\"Three states are perfectly collinear (meaning A2 is a redundant intermediate state and can be compressed) "
         "if and only if (Q1+Q2+Q3)^2 = 2(Q1^2+Q2^2+Q3^2).\"",
         "QUALIFIED",
@@ -205,7 +210,7 @@ def main():
          "", "Timings and floating-point magnitudes depend on the machine; the status of each check does not.", "",
          "| Check | Status |", "|---|---|"] + [f"| {r['title']} | {r['status']} |" for r in R]
     for r in R:
-        L += ["", f"## {r['title']}", "", f"**Claim:** {r['claim']}", "", f"**Status:** {r['status']}", "", "**What running it shows:**", ""]
+        L += ["", f"## {r['title']}", "", f"**Source:** {r['source']}", "", f"**Claim:** {r['claim']}", "", f"**Status:** {r['status']}", "", "**What running it shows:**", ""]
         L += [f"- {f}" for f in r["findings"]] + ["", f"**How to put it:** {r['use']}"]
     open(os.path.join(OUT, "results.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("fingerprint", fp)

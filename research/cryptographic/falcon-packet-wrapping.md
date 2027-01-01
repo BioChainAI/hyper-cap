@@ -51,7 +51,8 @@ what to sign instead.
 ## Open design decisions
 
 - Where the trust anchor lives, and how cells get each other's public keys over a link that loses 30% of packets.
-- Whether the quaternion pointer and Form ID need separate protection from the payload, as the briefing proposes.
+- Whether the Carrier header, whose Kind says how to read every other lane, needs separate protection from the words.
+  The briefing proposes this for its quaternion pointer and Form ID.
 - Whether classical (Ed25519) and post-quantum signatures run in a hybrid during transition.
 
 ## First step

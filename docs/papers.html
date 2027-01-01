@@ -123,10 +123,7 @@
           <span class="tag t-QUALIFIED">QUALIFIED</span></h3>
         <p><b>What it carries.</b> The 64-bit codex packet layout, which is the 32-bit quantised quaternion, the form
           and amplitude ID, the spin class and the FP16 scaler, and which the exchange format builds on
-          (<code>approach.md</code> §2.2 and §2.6). The paper's field widths are the briefing's; the packer in the benchmark
-          writes the published tile spec, SHDCCP-EINSTEIN-2, and is asserted against the SHD-CCP-core golden vector
-          <span class="mono">0x169A542304112233</span>. The two layouts differ and the proposal should say which one a
-          frame uses. <span class="tag t-QUALIFIED">QUALIFIED</span> See <a href="seed64.html">the 64-bit seed visualizer</a>.</p>
+          (<code>approach.md</code> §2.2 and §2.6). The paper's own field widths are not used. Every word follows one of the twelve default kernel layouts: the benchmark writes layout 1, checked against the SHD-CCP-core golden vector <span class="mono">0x169A542304112233</span>. The nearest default to the paper's packet is layout 10, which has no Carrier Kind yet; layout 2 carries a 32-bit quaternion and 16 bits of payload today. <span class="tag t-QUALIFIED">QUALIFIED</span> See <a href="seed64.html">the 64-bit seed visualizer</a>.</p>
         <p><b>What failed.</b> §7's claim that 720 iterations always return the product to the identity
           <b>fails</b> for arbitrary deltas: 720 arbitrary unit-quaternion updates end 155.5 degrees away from it. It
           holds only for cycles built to close, because their steps sum to 4&pi;. That claim is therefore not cited.
@@ -225,7 +222,7 @@
       <a class="card" href="scope.html"><h3>Scope and schedule</h3><p>20 hours a month for 24 months against the
         Phase II deliverables, with the risks and the handling notes.</p><span class="go">Read the scope page &rarr;</span></a>
       <a class="card" href="frame1024.html"><h3>The 1,024-bit frame</h3><p>Where the packet layout from paper 04
-        becomes sixteen atoms, parity lanes and a panmagic interleave.</p><span class="go">Open the visualizer &rarr;</span></a>
+        becomes a header, words, parity lanes and a panmagic interleave.</p><span class="go">Open the visualizer &rarr;</span></a>
     </div>
   </section>
 </main>

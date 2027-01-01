@@ -26,7 +26,10 @@
 - The briefing's simulator writes "870" into its clean status rows as fixed text; only its post-tamper sums are
   computed. Cosmetic, but a reviewer who reads the source will notice.
 
-Chiral parity has not been scripted. An unkeyed 8-bit check passes a random forgery about 1 time in 256, and always
+No default kernel layout has an 8-bit chiral parity field. Layouts 2, 11 and 12 have one even-parity bit (bit 59), which
+catches any single flip and about half of random damage.
+
+The briefing's chiral parity has not been scripted. An unkeyed 8-bit check passes a random forgery about 1 time in 256, and always
 passes a forger who knows the rule.
 
 ## Wording to use now

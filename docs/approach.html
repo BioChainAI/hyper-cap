@@ -92,9 +92,8 @@
   <section class="section">
     <h2>Exchange between planning cells</h2>
     <div class="cards">
-      <div class="panel-sub"><h3>Exact plan elements</h3><p class="note">1,024-bit frames of 16 SHD-CCP atoms with
-        Reed&ndash;Solomon parity lanes: k payload lanes plus 16 &minus; k parity rebuild 16 &minus; k missing lanes, or
-        correct (16 &minus; k) / 2 wrong ones. <span class="tag t-QUALIFIED">QUALIFIED</span>
+      <div class="panel-sub"><h3>Exact plan elements</h3><p class="note">1,024-bit frames of 16 lanes: k data lanes plus 16 &minus; k Reed&ndash;Solomon lanes rebuild 16 &minus; k missing lanes, or correct (16 &minus; k) / 2 wrong ones. The data lanes are a header naming one of the
+        <a href="seed64.html">twelve default kernel layouts</a>, k &minus; 2 words and a parity word. <span class="tag t-QUALIFIED">QUALIFIED</span>
         <a href="frame1024.html">Break a frame</a>.</p></div>
       <div class="panel-sub"><h3>Fuzzy state</h3><p class="note" id="shareNote"></p></div>
       <div class="panel-sub"><h3>Coarse summaries</h3><p class="note">The quaternionic delta chain telescopes exactly
@@ -148,7 +147,7 @@
     "Rotate credentials and re-image", "Hold and collect for attribution",
     "Fail over the asset and cut the relay", "Deceive the collector with a decoy feed"];
 
-  /* The benchmark's own symbol naming: SHDCCP-EINSTEIN-2, Form 15, role in the
+  /* The benchmark's own symbol naming: kernel layout 1, the Einstein tile (SHDCCP-EINSTEIN-2), Form 15, role in the
      high half of the core and value in the low half. */
   function roleTileFor(role) { return S.roleTile(S.symbolIndex(role)); }
   function valueTileFor(value) { return S.valueTile(S.symbolIndex(value)); }
@@ -277,7 +276,7 @@
         activeFacts(skip).slice(0, 8).map(function (r) {
           return "<tr><td class=\"mono\">" + esc(r.role + "=" + r.value) + "</td><td class=\"mono\">" +
             S.hex64(roleTileFor(r.role)) + "</td><td class=\"mono\">" + S.hex64(valueTileFor(r.value)) + "</td></tr>";
-        }).join("") + "</tbody></table></div><p class=\"note\">Form 15, the external-codex escape, so the 32-bit core " +
+        }).join("") + "</tbody></table></div><p class=\"note\">Kernel layout 1, Form 15, the external-codex escape, so the 32-bit core " +
         "carries the symbol: the role in its high half, the value in its low half, 0xFFFF in the half not used. That is " +
         "how <code>benchmarks/hdc_benchmark.py</code> names a symbol. The tile seeds SplitMix64, so two cells that know " +
         "the name build bit-identical vectors. <a href=\"seed64.html\">Inspect a tile</a>.</p>";
@@ -369,8 +368,8 @@
 
   document.getElementById("needs").innerHTML = [
     ["Machine-reasonable structure of objectives, prerequisites and dependencies",
-      "Explicit mission graph, with 64-bit atoms and typed links as its exchange form",
-      "Link encoding exists in SHD-CCP: REQUIRES, ENABLES, OPPOSES, each with an amount <span class=\"tag t-BUILT\">BUILT</span>"],
+      "Explicit mission graph, with Einstein tiles (layout 1) and style links (layout 12) as its exchange form",
+      "Link encoding exists in SHD-CCP: REQUIRES, ENABLES and OPPOSES, each with an amount. BEFORE has no style yet <span class=\"tag t-BUILT\">BUILT</span>"],
     ["Retrieval of analogous situations and plan fragments under partial mismatch",
       "Hypervector encoding searched by Hamming distance",
       "Both benchmarks <span class=\"tag t-MEASURED\">MEASURED</span>"],

@@ -19,84 +19,85 @@
     };
   }
 
-  /* ---------------- 64-bit SHD-CCP atom, two readings.
+  /* ---------------- The twelve default 64-bit kernel layouts.
+     Read from data.js, which tools/build_site.py fills from
+     protocol/default_layouts.json, so no page defines a field of its own.
+     Bit numbering LSB = 0. All twelve keep a 4-bit Form ID at bits 60-63. --- */
+  var GOLDEN = 0x169a542304112233n;      // layout 1, SHD-CCP-core form1_sample
+  var KERNELS = root.HCDATA.kernels;
+  var STYLES = [""].concat(KERNELS.styles);
+  var ROLE = {                            // colour by what a field does
+    form: ["f-form", "var(--amber)"], check: ["f-spin", "var(--emerald)"],
+    ctrl: ["f-scal", "var(--violet)"], core: ["f-quat", "var(--cyan)"]
+  };
+  var ROLE_OF = {
+    form_id: "form",
+    parity: "check", ecc: "check", cycle_step: "check", wheel_unit: "check", structure: "check", halo: "check", spin: "check",
+    gate: "ctrl", step_index: "ctrl", stream_slot: "ctrl", scale: "ctrl", payload16: "ctrl", freq: "ctrl", amp: "ctrl",
+    level: "ctrl", frame: "ctrl", kind: "ctrl", sequence: "ctrl", scheme: "ctrl", witness: "ctrl", scaler: "ctrl",
+    style: "ctrl", on: "ctrl", amount: "ctrl", back: "ctrl", r1: "ctrl", r2: "ctrl", r3: "ctrl", reserved: "ctrl"
+  };
+  var LAYOUTS = {};
+  KERNELS.layouts.forEach(function (L) {
+    LAYOUTS[L.id] = {
+      number: L.number, id: L.id, name: L.name, holds: L.holds, forms: L.forms, kinds: L.kinds, even: !!L.even_parity,
+      fields: L.fields.map(function (f) {
+        var r = ROLE[ROLE_OF[f.name] || "core"];
+        return { key: f.name, label: f.name === "form_id" ? "Form ID" : f.name.replace(/_/g, " "), lsb: f.lsb, bits: f.width,
+          signed: !!f.signed, zero: !!f.zero, cls: r[0], color: r[1] };
+      })
+    };
+  });
 
-     READING A, the spec: SHDCCP-EINSTEIN-2, as SHD-CCP-core publishes it in
-     spec/shdccp_einstein_v2.json and as benchmarks/hdc_benchmark.py packs it.
-     Bit numbering LSB = 0. Form 15 is the external-codex escape, so the 32-bit
-     core can carry an application symbol. Golden vector 0x169A542304112233.
-
-     READING B, the briefing: the 1,024-bit frame material describes a lane atom
-     as a 32-bit quaternion pointer, a 16-bit payload scaler, an 8-bit spin class
-     and an 8-bit Structural Form ID. That is the briefing's layout for the
-     frame, not the core spec, and the two disagree: the core Form ID is 4 bits,
-     so the briefing's 0xFF quarantine value does not exist in it. Both are kept
-     here, named apart, because the pages explain both. ------------------- */
-  var GOLDEN = 0x169a542304112233n;
-
-  var EINSTEIN = [
-    { key: "form_id", label: "Form ID", lsb: 60, bits: 4, cls: "f-form", color: "var(--amber)",
-      what: "Which form the 32-bit core is in. Form 15 is the external-codex escape, which the benchmark uses to name application symbols." },
-    { key: "cycle_step", label: "Cycle step", lsb: 57, bits: 3, cls: "f-spin", color: "var(--emerald)",
-      what: "Position in the eight-step cycle. Part of the South Halo prefilter, with structure and wheel unit." },
-    { key: "wheel_unit", label: "Wheel unit", lsb: 54, bits: 3, cls: "f-spin", color: "var(--emerald)",
-      what: "Which wheel unit the tile belongs to. Part of the South Halo." },
-    { key: "structure", label: "Structure", lsb: 52, bits: 2, cls: "f-spin", color: "var(--emerald)",
-      what: "Structural class. Part of the South Halo, so word >> 52 gives the Form and the halo together." },
-    { key: "gate", label: "Gate", lsb: 44, bits: 8, cls: "f-scal", color: "var(--violet)",
-      what: "Form-dependent gate byte: the routing decision carried with the value." },
-    { key: "step_index", label: "Step index", lsb: 40, bits: 4, cls: "f-scal", color: "var(--violet)",
-      what: "Index of this step within the stream." },
-    { key: "stream_slot", label: "Stream slot", lsb: 36, bits: 4, cls: "f-scal", color: "var(--violet)",
-      what: "Which of the sixteen streams the tile travels in." },
-    { key: "scale", label: "Scale", lsb: 32, bits: 4, cls: "f-scal", color: "var(--violet)",
-      what: "Scale exponent for the core." },
-    { key: "core", label: "Core", lsb: 0, bits: 32, cls: "f-quat", color: "var(--cyan)",
-      what: "Form-dependent 32-bit payload. Under Form 0 it is a quantised quaternion; under Form 15 it is an application symbol, which is how the benchmark names a role or a value." }
-  ];
-
-  var LANE = [
-    { key: "quat", label: "Quaternion pointer", lsb: 32, bits: 32, cls: "f-quat", color: "var(--cyan)",
-      what: "A 32-bit compressed quaternion: the lane's geometric coordinate, not a memory offset." },
-    { key: "scaler", label: "Payload scaler", lsb: 16, bits: 16, cls: "f-scal", color: "var(--violet)",
-      what: "A 16-bit amplitude for the value this lane carries." },
-    { key: "spin", label: "Spin class", lsb: 8, bits: 8, cls: "f-spin", color: "var(--emerald)",
-      what: "An 8-bit dynamics and spin-class header. The chiral parity check compares it with the quaternion phase." },
-    { key: "form", label: "Structural Form ID", lsb: 0, bits: 8, cls: "f-form", color: "var(--amber)",
-      what: "The briefing's 8-bit form, with 0xFF as the quarantine or bypass state. The core spec's Form ID is 4 bits, so this width is the briefing's own." }
-  ];
-  var FIELDS = LANE;
-
-  function unpackWith(atom, layout) {
-    var a = BigInt(atom) & M64, o = {};
-    layout.forEach(function (f) { o[f.key] = Number((a >> BigInt(f.lsb)) & ((1n << BigInt(f.bits)) - 1n)); });
+  function evenParity(word) { return bits64(word).reduce(function (a, b) { return a ^ b; }, 0) === 0; }
+  function unpack(id, word) {
+    var w = BigInt(word) & M64, o = {};
+    LAYOUTS[id].fields.forEach(function (f) {
+      var v = Number((w >> BigInt(f.lsb)) & ((1n << BigInt(f.bits)) - 1n));
+      o[f.key] = f.signed && v >= Math.pow(2, f.bits - 1) ? v - Math.pow(2, f.bits) : v;
+    });
     return o;
   }
-  function packWith(o, layout) {
-    var a = 0n;
-    layout.forEach(function (f) {
-      a |= (BigInt(o[f.key] || 0) & ((1n << BigInt(f.bits)) - 1n)) << BigInt(f.lsb);
+  /* Fields left out are 0, except a Form with one legal value. Even parity is
+     filled in where the layout has it. A value that does not fit is refused. */
+  function pack(id, values) {
+    var L = LAYOUTS[id], w = 0n;
+    L.fields.forEach(function (f) {
+      var v = f.key in values ? values[f.key] : f.key === "form_id" && L.forms[0] === L.forms[1] ? L.forms[0] : 0;
+      var size = Math.pow(2, f.bits), lo = f.signed ? -size / 2 : 0;
+      if (!Number.isInteger(v) || v < lo || v >= lo + size) throw new RangeError(id + ": " + f.key + " = " + v + " does not fit");
+      w |= BigInt(v < 0 ? v + size : v) << BigInt(f.lsb);
     });
-    return a & M64;
+    if (L.even && !evenParity(w)) w ^= 1n << 59n;
+    return w;
   }
-  function fieldOfBitIn(i, layout) {       // i = 0 is the most significant bit as displayed
+  /* What the layout refuses about a word, or null when the word is legal. */
+  function problem(id, word) {
+    var L = LAYOUTS[id], o = unpack(id, word), z = L.fields.filter(function (f) { return f.zero && o[f.key]; })[0];
+    if (o.form_id < L.forms[0] || o.form_id > L.forms[1]) return "this layout does not use Form " + o.form_id;
+    if (z) return z.label + " must be 0";
+    if (L.even && !evenParity(word)) return "odd parity, so at least one bit is wrong";
+    return null;
+  }
+  function fieldOfBit(id, i) {            // i = 0 is the most significant bit as displayed
     var lsb = 63 - i;
-    for (var k = 0; k < layout.length; k++) {
-      var f = layout[k];
-      if (lsb >= f.lsb && lsb < f.lsb + f.bits) return f;
-    }
-    return layout[layout.length - 1];
+    return LAYOUTS[id].fields.filter(function (f) { return lsb >= f.lsb && lsb < f.lsb + f.bits; })[0];
   }
-  function unpack(atom) { return unpackWith(atom, LANE); }
-  function pack(o) { return packWith(o, LANE); }
-  function unpackTile(atom) { return unpackWith(atom, EINSTEIN); }
-  function packTile(o) { return packWith(o, EINSTEIN); }
-  function fieldOfBit(i) { return fieldOfBitIn(i, LANE); }
+
+  /* ---------------- SHD-CCP's carrier envelope: header, words, XOR of all
+     before it. The header is layout 7 and its Kind says how to read the words.
+     Same bits as protocol/kernels.py. --------------------------------------- */
+  function xorAll(words) { return words.reduce(function (a, b) { return a ^ b; }, 0n); }
+  function seal(kind, words, sequence) {
+    var h = pack("carrier", { frame: 1, kind: kind, sequence: sequence || 0, payload: 8 * words.length });
+    return [h].concat(words, [xorAll(words) ^ h]);
+  }
 
   /* The benchmark's symbol naming: role in the high half of the core, value in
      the low half, 0xFFFF in the half that is not used, Form 15.
      (benchmarks/hdc_benchmark.py: role_tile, value_tile.) */
   var NONE16 = 0xffff;
+  function packTile(o) { return pack("einstein-tile", o); }
   function roleTile(r) { return packTile({ form_id: 15, core: (((r & NONE16) * 65536) + NONE16) >>> 0 }); }
   function valueTile(v) { return packTile({ form_id: 15, core: ((NONE16 * 65536) + (v & NONE16)) >>> 0 }); }
   function symbolIndex(name) {             // FNV-1a, so a name maps to a stable 16-bit symbol id
@@ -115,14 +116,6 @@
     var b = bits64(atom), out = [];
     for (var i = 0; i < 64; i++) out.push({ i: i, on: b[i], x: (i >> 4) & 3, y: (i >> 2) & 3, z: i & 3 });
     return out;
-  }
-
-  /* Chiral parity: the 8-bit spin class against the folded parity of the
-     32-bit quaternion pointer. Unkeyed, so it catches accidents only. */
-  function chiralParity(atom) {
-    var f = unpack(atom), q = f.quat >>> 0;
-    var p = ((q >>> 24) ^ (q >>> 16) ^ (q >>> 8) ^ q) & 0xff;
-    return { expected: p, actual: f.spin, ok: p === f.spin };
   }
 
   /* ---------------- GF(256), Cauchy-systematic Reed-Solomon over 16 lanes.
@@ -430,13 +423,12 @@
   }
 
   root.SHD = {
-    M64: M64, GOLDEN: GOLDEN, FIELDS: FIELDS, MAGIC_SUM: MAGIC_SUM,
-    splitmix64: splitmix64, unpack: unpack, pack: pack, fieldOfBit: fieldOfBit,
-    EINSTEIN: EINSTEIN, LANE: LANE,
-    unpackWith: unpackWith, packWith: packWith, fieldOfBitIn: fieldOfBitIn,
-    unpackTile: unpackTile, packTile: packTile,
+    M64: M64, GOLDEN: GOLDEN, MAGIC_SUM: MAGIC_SUM,
+    LAYOUTS: LAYOUTS, STYLES: STYLES, KINDS: KERNELS.kinds,
+    splitmix64: splitmix64, unpack: unpack, pack: pack, problem: problem, fieldOfBit: fieldOfBit,
+    evenParity: evenParity, xorAll: xorAll, seal: seal,
     roleTile: roleTile, valueTile: valueTile, symbolIndex: symbolIndex, mix64: mix64,
-    hex64: hex64, bits64: bits64, voxels: voxels, chiralParity: chiralParity,
+    hex64: hex64, bits64: bits64, voxels: voxels,
     gmul: gmul, ginv: ginv, generator: generator, gsolve: gsolve,
     rsEncode: rsEncode, rsRecover: rsRecover, gfRank: gfRank,
     panmagic: panmagic, lineSums: lineSums, syndrome: syndrome, compensatingEdit: compensatingEdit,

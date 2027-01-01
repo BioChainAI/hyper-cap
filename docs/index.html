@@ -32,8 +32,8 @@
     <h2>Start anywhere</h2>
     <div class="cards">
       <a class="card" href="approach.html"><h3>Approach</h3><p>How evidence becomes ranked courses of action, traced stage by stage, with what is built, measured or still proposed at each one.</p><span class="go">Trace the pipeline &rarr;</span></a>
-      <a class="card" href="seed64.html"><h3>64-bit seed</h3><p>One SHD-CCP atom: four fields, a 4&times;4&times;4 voxel cube, the chiral parity check, and how a tile seeds a hypervector.</p><span class="go">Open the inspector &rarr;</span></a>
-      <a class="card" href="frame1024.html"><h3>1,024-bit frame</h3><p>Sixteen atoms, Reed&ndash;Solomon parity lanes, live recovery from lost and corrupted lanes, the panmagic layout and lane quarantine.</p><span class="go">Break a frame &rarr;</span></a>
+      <a class="card" href="seed64.html"><h3>64-bit seed</h3><p>One SHD-CCP word in each of the twelve default kernel layouts: its fields, a 4&times;4&times;4 voxel cube, what the layout checks, and how a tile seeds a hypervector.</p><span class="go">Open the inspector &rarr;</span></a>
+      <a class="card" href="frame1024.html"><h3>1,024-bit frame</h3><p>Sixteen lanes: a header that names the kernel layout, the words and Reed&ndash;Solomon parity, with live recovery from lost and corrupted lanes, the panmagic layout and lane quarantine.</p><span class="go">Break a frame &rarr;</span></a>
       <a class="card" href="hypervectors.html"><h3>Hypervectors</h3><p>Bind, bundle, search by Hamming distance and withdraw a spoofed source exactly, with an overlap table computed beside it.</p><span class="go">Run the encoder &rarr;</span></a>
       <a class="card" href="math.html"><h3>Math checks</h3><p>Six statements executed, not asserted: the panmagic square, the Triple Quad Formula, erasure coding, the delta chain, the Markov pump and capacity.</p><span class="go">Manipulate the figures &rarr;</span></a>
       <a class="card" href="benchmarks.html"><h3>Benchmarks</h3><p>Two standalone CPU benchmarks, five seeds, synthetic data, with the noise grid, the costs and what they do not show.</p><span class="go">Read the results &rarr;</span></a>
@@ -154,7 +154,7 @@ env/bin/python benchmarks/plan_benchmark.py --out benchmarks/results/plan-rerun<
       "At 512 facts differing in 8, an 8,192-bit hypervector scored " + sc.hdc8192.acc.toFixed(1) +
       "% against " + sc.index.acc.toFixed(1) + "% for an exact index. The mitigation is to encode per subgraph, not per whole network.", "benchmarks.html"],
     ["One frame, two readings",
-      "A 1,024-bit frame carries either 16 exact atoms or one hypervector, which recognised the right situation " +
+      "A 1,024-bit frame carries either exact SHD-CCP words or one hypervector, which recognised the right situation " +
       D.dimension["1024"].recognise.toFixed(1) + "% of the time under the same noise. 64 bits is a name, not a vector.", "frame1024.html"]
   ].map(function (c) {
     return '<a class="card" href="' + c[2] + '"><h3>' + esc(c[0]) + "</h3><p>" + esc(c[1]) + '</p></a>';

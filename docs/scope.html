@@ -56,7 +56,7 @@
             evidence exactly.</li>
           <li>Recovery measurement under noisy, spoofed and missing inputs, including exact withdrawal of a flagged
             source and re-ranking afterwards.</li>
-          <li>The compact error-correcting exchange format: 1,024-bit frames of sixteen atoms with parity lanes, or a
+          <li>The compact error-correcting exchange format: 1,024-bit frames of sixteen lanes, holding words in the twelve default SHD-CCP kernel layouts with parity, or a
             hypervector slice.</li>
           <li>Review of the HDC technical section before submission.</li>
         </ul>
@@ -238,8 +238,7 @@
             <li><b>No license is granted.</b> All rights are reserved until the team agrees terms. Public visibility
               is not a grant of permission to use, copy or redistribute.</li>
             <li>The benchmark and verification code is new. It does not copy GPL-3.0 code from SHD-CCP-core or
-              Polycentric-Orchestrator; it reimplements the published tile layout and checks it against a golden
-              vector.</li>
+              Polycentric-Orchestrator; it reimplements the published layouts and checks them against golden vectors. The layout list in <code>protocol/</code> is copied from SHD-CCP, which is MIT.</li>
             <li>The papers are the proposer's own and are already published at
               <a href="https://independent.academia.edu/GHoard">independent.academia.edu/GHoard</a>. Citing them in
               the submission grants nothing beyond citation.</li>

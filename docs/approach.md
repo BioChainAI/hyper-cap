@@ -18,12 +18,12 @@ This work supplies the representation layer underneath the prime team's planner:
 
 | Topic need | Component in this package | Evidence today |
 |---|---|---|
-| Machine-reasonable structure of objectives, prerequisites, dependencies | Explicit mission graph, with SHD-CCP 64-bit atoms and typed links as its exchange form | Link encoding exists in SHD-CCP (REQUIRES, ENABLES, OPPOSES, each with a 0–100% amount) |
+| Machine-reasonable structure of objectives, prerequisites, dependencies | Explicit mission graph, with Einstein tiles (kernel layout 1) and style links (layout 12) as its exchange form | Link encoding exists in SHD-CCP (REQUIRES, ENABLES and OPPOSES, each with a 0–100% amount; BEFORE has no style yet) |
 | Retrieval of analogous situations and plan fragments under partial mismatch | Hypervector encoding of situations and plans, searched by Hamming distance | Benchmarks 1 and 2 |
 | Compositional updates without retraining | Integer accumulators: add or subtract one piece of evidence exactly | Benchmark 1, experiments B and C |
 | Replanning after deceptive evidence | Exact withdrawal of a flagged source, then re-ranking | Benchmark 1 C, Benchmark 2 B |
 | Competing branches under ambiguity | One bundle per branch hypothesis, ranked side by side | Proposed (Phase II month 6) |
-| Lightweight exchange between cells | 1,024-bit frames: 16 SHD-CCP atoms with erasure-code parity, or one hypervector slice | Benchmark 1 E; erasure check in `verification/` |
+| Lightweight exchange between cells | 1,024-bit frames: SHD-CCP words with a header and erasure-code parity, or one hypervector slice | Benchmark 1 E; erasure check in `verification/` |
 | Auditable, inspectable state | Ordered quaternionic delta log of updates, plus a SHA-256 hash chain | Delta-chain check in `verification/` |
 | Comparison and ranking with explicit criteria | Done on the exact graph, not inside the vectors | Proposed (Phase II months 6–9) |
 
@@ -49,10 +49,16 @@ uncertainty, cost, time, reversibility and mission relevance, as the topic lists
 graph. The vectors below are derived from it and never replace it, so every recommendation can be traced to graph
 elements.
 
+On the wire an edge is a style link, kernel layout 12: *requires* and *depends on* are REQUIRES (style 4), *enables* is
+ENABLES (16) and *opposes* is OPPOSES (12). None of the 24 styles means *before*, so order has no agreed encoding yet.
+
 ### 2.2 Symbol layer: SHD-CCP tiles name every symbol
 
-Each role, entity type, action and value is named by one 64-bit SHD-CCP tile (`SHDCCP-EINSTEIN-2`, Form 15, the
-external-codex escape). The tile seeds a fixed generator (SplitMix64) that produces the symbol's hypervector, so any
+Every 64-bit word in this plan uses one of the twelve default SHD-CCP kernel layouts, listed in
+[`protocol/`](../protocol/). All twelve keep a 4-bit Form ID at bits 60–63. The set is closed, so every BioChain system
+reads the same fields.
+
+Each role, entity type, action and value is named by one Einstein tile (layout 1, `SHDCCP-EINSTEIN-2`, Form 15, the external-codex escape). The tile seeds a fixed generator (SplitMix64) that produces the symbol's hypervector, so any
 cell can rebuild the whole codebook from 8-byte names and the codebook is never sent. The packer in the benchmark is
 checked against the SHD-CCP-core golden vector `0x169A542304112233`.
 
@@ -89,9 +95,10 @@ the condition must be checked for each kernel actually used.
 
 ### 2.6 Exchange between planning cells
 
-- **Exact plan elements** travel as 1,024-bit frames of 16 SHD-CCP atoms. Some lanes carry Reed–Solomon parity:
-  with 6 of 16 lanes as parity, any 6 lost lanes are rebuilt exactly, and up to 3 wrong lanes are corrected when
-  nothing marks them. The existing SHD-CCP envelope already repairs single-bit errors in links.
+- **Exact plan elements** travel as 1,024-bit frames of 16 lanes. The data lanes hold an SHD-CCP envelope: a Carrier
+  header (layout 7) whose Kind names the layout, the words, and a parity word. The rest carry Reed–Solomon parity:
+  with 6 of 16 lanes as parity, 8 words (512 bits) fit, any 6 lost lanes are rebuilt exactly, and up to 3 wrong lanes are corrected when
+  nothing marks them. The existing SHD-CCP envelope already repairs single-bit errors in style links and Blackwell words.
 - **Fuzzy state** travels as slices of a hypervector. In Benchmark 1 E, four nodes sending 32 bytes each over a
   link losing 30% of packets identified the right situation 99.9% of the time.
 - **Coarse summaries** use the quaternionic delta chain of the Memory-Offload Pump papers: fine updates telescope
@@ -148,7 +155,8 @@ setting is the first Phase II task, not a settled claim.
 ## 6. Licensing and handling
 
 - The benchmark and verification code is new and does not copy GPL-3.0 code from SHD-CCP-core or
-  Polycentric-Orchestrator; it reimplements the published tile layout and checks it against a golden vector.
+  Polycentric-Orchestrator; it reimplements the published layouts and checks them against golden vectors. The layout
+  list in `protocol/` is copied from SHD-CCP, which is MIT.
 - No license is granted yet; all rights are reserved until the team agrees terms.
 - The topic is export controlled. This repository holds only general methods, public sources and synthetic data.
   Team-specific material belongs in the prime team's controlled system.

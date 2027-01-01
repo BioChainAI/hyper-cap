@@ -28,7 +28,8 @@ payload. "Linear Fractional Coding" is not a standard name and needs a definitio
 
 > Each 1,024-bit frame carries k payload lanes and 16 − k Reed–Solomon parity lanes over GF(256). Any 16 − k
 > missing lanes are reconstructed exactly, and up to (16 − k)/2 wrong lanes are corrected when nothing marks them.
-> At k = 10 that is 640 payload bits per frame, any 6 lanes lost, or 3 corrupted.
+> At k = 10 that is 640 data bits per frame, any 6 lanes lost, or 3 corrupted. The header and parity word of the SHD-CCP
+> envelope take two of the ten lanes, which leaves 8 words, or 512 bits.
 
 ## What would settle it
 
@@ -39,7 +40,8 @@ payload. "Linear Fractional Coding" is not a standard name and needs a definitio
 3. **Burst behaviour.** The current test drops lanes uniformly. Add a burst model (consecutive lanes, consecutive
    frames) and the panmagic interleave, and show whether the interleave actually converts bursts into single-lane
    losses at the frame level.
-4. **Header priority.** The briefing proposes double parity on the Form ID and quaternion pointer. Measure what
+4. **Header priority.** The briefing proposes double parity on the Form ID and quaternion pointer. In the default layouts
+   the lane that matters most is the Carrier header, because its Kind says how to read the rest. Measure what
    unequal protection buys against uniform parity at the same total overhead.
 
 ## Open items

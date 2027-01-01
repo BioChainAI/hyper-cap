@@ -41,7 +41,7 @@
 
   <section class="section" id="encode">
     <h2>Encode a fact, then bundle it</h2>
-    <p>Each role and each value is a symbol named by one 64-bit SHD-CCP tile, in the external-codex escape form, exactly
+    <p>Each role and each value is a symbol named by one 64-bit SHD-CCP tile (kernel layout 1), in the external-codex escape form, exactly
       as <code>benchmarks/hdc_benchmark.py</code> names symbols. The tile seeds SplitMix64, which generates that symbol's
       hypervector. A fact is <code>role XOR value</code>; binding by XOR is its own inverse, so the role can be unbound
       again. A situation is the majority vote of its facts, accumulated as one signed integer per bit position.</p>
@@ -260,7 +260,7 @@
   var S = window.SHD, D = window.HCDATA;
 
   /* ---------- symbol names -> 64-bit tiles -> hypervectors ---------- */
-  /* Named exactly as benchmarks/hdc_benchmark.py names symbols: SHDCCP-EINSTEIN-2,
+  /* Named exactly as benchmarks/hdc_benchmark.py names symbols: kernel layout 1,
      Form 15 (the external-codex escape), the role in the high half of the 32-bit
      core and the value in the low half, with 0xFFFF in the half not used. */
   function tileFor(name) {

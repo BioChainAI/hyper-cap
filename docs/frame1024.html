@@ -37,12 +37,13 @@
 
   <section class="panel glow">
     <p class="eyebrow">Visualizer 02 · the frame</p>
-    <h1>Sixteen atoms make a frame, and the parity that protects them <span style="color:var(--cyan)">costs frame space</span></h1>
-    <p class="lede">A 1,024-bit frame is sixteen 64-bit SHD-CCP lanes. Some carry payload, the rest carry systematic
-      Reed&ndash;Solomon parity over GF(256). Any missing lane up to the parity count is rebuilt exactly, and that is
-      measured, not asserted: with 6 parity lanes all 8,008 patterns of 6 lost lanes came back byte-identical. The price
-      is stated in the same breath: at 6 parity lanes only 640 of the 1,024 bits carry payload. Everything on this page
-      is computed in your browser by the same routines the repository's checks use.</p>
+    <h1>Sixteen 64-bit lanes make a frame, and the parity that protects them <span style="color:var(--cyan)">costs frame space</span></h1>
+    <p class="lede">A 1,024-bit frame is sixteen 64-bit lanes. The data lanes hold one SHD-CCP envelope: a header that
+      names the kernel layout, the words, and a parity word. The rest carry systematic Reed&ndash;Solomon parity over
+      GF(256). Any missing lanes up to the parity count are rebuilt exactly: with 6 parity lanes all 8,008 patterns of 6
+      lost lanes came back byte-identical. The price is that 6 parity lanes leave 640 bits for data, and the header and
+      parity word leave 512 of those for the words themselves. Everything on this page is computed in your browser by the
+      same routines the repository's checks use.</p>
     <div class="stats" style="margin-top:18px">
       <div class="stat"><div class="k">Frame</div><div class="v-num">1,024 bits</div><div class="d">128 bytes, 16 lanes of 64 bits</div></div>
       <div class="stat v"><div class="k">Erasure</div><div class="v-num">8,008 / 8,008</div><div class="d">patterns of 6 lost lanes rebuilt exactly <span class="tag t-MEASURED">MEASURED</span></div></div>
@@ -90,17 +91,19 @@
   <section class="section" id="frame">
     <h2>Frame inspector: sixteen lanes, live recovery</h2>
     <p>Choose how many lanes carry parity. The page builds a systematic Reed&ndash;Solomon generator with
-      <code>SHD.generator(k, m)</code>, encodes k real SHD-CCP atoms with <code>SHD.rsEncode</code>, and recovers with
+      <code>SHD.generator(k, m)</code>, encodes k real SHD-CCP words with <code>SHD.rsEncode</code>, and recovers with
       <code>SHD.rsRecover</code> over whichever lanes survive. Click a lane to select it, then mark it lost or corrupt.
       Lost lanes are erasures, so the decoder knows to leave them out. Corrupt lanes carry wrong bytes with nothing to
       say which, so the decoder cannot leave them out, and the recovery fails in a way the readout names.</p>
-    <p class="note">The lane atoms here are read with the <strong>briefing's</strong> layout, a 32-bit quaternion
-      pointer, a 16-bit payload scaler, an 8-bit spin class and an 8-bit Structural Form ID, because that is what the
-      1,024-bit frame material describes. It is not the published tile spec: in SHDCCP-EINSTEIN-2 the Form ID is four
-      bits at 60&ndash;63, so the 0xFF quarantine value below cannot be written in a spec tile. The
-      <a href="seed64.html">seed page</a> shows both layouts side by side. Reconciling them is an open item for the
-      proposal, not something the erasure coding depends on: the code works on bytes, whatever the lanes mean.</p>
+    <p class="note">Every data lane is a word in one of the <a href="seed64.html">twelve default kernel layouts</a>. Lane
+      0 is layout 7, the Carrier: its <strong>Kind</strong> tells the receiver which layout the words after it use, so two
+      systems never have to guess. The last data lane is the XOR of all the lanes before it. This is the envelope in
+      SHD-CCP's <code>stream_interop.md</code>, which is still marked as a proposal there, with a tested codec. Putting
+      one whole envelope in each frame is this project's choice, so that any frame can be read alone. An envelope spread
+      over many frames would save up to two lanes in each.</p>
     <div class="controls" style="margin-bottom:14px">
+      <div class="ctl"><label for="kindSel">Words</label>
+        <select id="kindSel"><option value="9">Kind 9: Einstein tiles, layout 1</option><option value="3">Kind 3: Blackwell words, layout 2</option></select></div>
       <div class="ctl"><label>Parity lanes</label>
         <span class="seg" id="segParity" role="group" aria-label="Number of parity lanes">
           <button type="button" data-m="2" aria-pressed="false">2</button>
@@ -126,11 +129,11 @@
     </div>
     <div class="callout" style="margin-top:16px">
       <h4>Parity costs frame space, exactly</h4>
-      <p style="margin:0">With 4 parity lanes, all 1,820 patterns of 4 lost lanes were rebuilt exactly, and 768 of the
-        1,024 bits carry payload. With 6 parity lanes, all 8,008 patterns of 6 lost lanes were rebuilt exactly, and 640
-        bits carry payload. <span class="tag t-MEASURED">MEASURED</span> Losing 7 lanes with 6 parity lanes leaves a
-        system of rank 9 for 10 unknown lanes, so it is impossible, not merely unlikely. Mark seven lanes lost above and
-        the readout prints the rank shortfall from <code>SHD.gfRank</code>.</p>
+      <p style="margin:0">With 4 parity lanes, all 1,820 patterns of 4 lost lanes were rebuilt exactly; 768 bits are data
+        lanes and 640 of them are words. With 6 parity lanes, all 8,008 patterns of 6 lost lanes were rebuilt exactly;
+        640 bits are data lanes and 512 of them are words. <span class="tag t-MEASURED">MEASURED</span> Losing 7 lanes
+        with 6 parity lanes leaves a system of rank 9 for 10 unknown lanes, so it is impossible, not merely unlikely. Mark
+        seven lanes lost above and the readout prints the rank shortfall from <code>SHD.gfRank</code>.</p>
     </div>
     <p style="margin-top:14px">The source material calls this "Linear Fractional Coding". That is not a standard name.
       What the check builds and what this page runs is a standard systematic Reed&ndash;Solomon (Cauchy) code over
@@ -178,10 +181,10 @@
         <div class="callout">
           <h4>Marking lanes doubles the rate</h4>
           <p style="margin:0">With m parity lanes the limits are m missing lanes or m/2 wrong lanes. Anything that turns
-            an error into an erasure, such as a per-lane CRC, moves a frame from the second limit to the first. The
-            chiral parity check in each atom does some of this for free, but it is unkeyed: it passes a random
-            corruption 1 time in 256 and always passes a forger who knows the rule.
-            <span class="tag t-QUALIFIED">QUALIFIED</span></p>
+            an error into an erasure, such as a per-lane CRC, moves a frame from the second limit to the first. Blackwell
+            words (Kind 3) and the style words and links (Kind 10) do some of this for free: bit 59 keeps their bit count
+            even, so any single flip and about half of random damage marks its own lane. Einstein tiles have no such bit.
+            It is unkeyed, so a forger always passes. <span class="tag t-QUALIFIED">QUALIFIED</span></p>
         </div>
       </div>
     </div>
@@ -225,7 +228,7 @@
           <p style="margin:0">Edits that keep all 48 sums unchanged form a 100-dimensional space out of 144, and the 144
             cyclic shifts are about 7.2 bits and computable by anyone who knows the square, so a shift is not a secret.
             <span class="tag t-QUALIFIED">QUALIFIED</span> Adversarial integrity has to come from a keyed MAC over the
-            frame. The panmagic sums and the chiral parity sit underneath it and catch accidents cheaply.</p>
+            frame. The panmagic sums and the word parity sit underneath it and catch accidents cheaply.</p>
         </div>
       </div>
     </div>
@@ -233,16 +236,20 @@
 
   <section class="section" id="quarantine">
     <h2>The quarantine path</h2>
-    <p>Setting a lane's Structural Form ID to 0xFF marks it bypassed. The other fifteen lanes keep running, and if the
-      frame has parity lanes left over, the bypassed lane's payload is rebuilt from them, exactly as the erasure case
-      above. What has never been measured, here or in the source material, is how long that takes.</p>
+    <p>When a check fails, the receiver stops using that lane and treats it as lost. The other fifteen keep running, and if
+      the frame has parity lanes left over, the lane is rebuilt from them, exactly as the erasure case above. The mark is
+      the receiver's own and is not written into the word. The source briefing writes it as a Form ID of 0xFF, but the Form
+      ID is 4 bits in all twelve default layouts and every value is in use, so that cannot be sent. To tell another system
+      about a bad lane needs a message of its own, which has not been defined.
+      <span class="tag t-OPEN">OPEN</span> How long the bypass takes has never been measured, here or in the source
+      material.</p>
     <div class="cols-2">
       <div class="panel stack">
         <h3>Bypass a lane</h3>
         <div class="controls">
           <div class="ctl"><label for="qLane">Lane</label>
             <select id="qLane"></select></div>
-          <button class="btn danger" id="qSet" type="button">Set Form ID to 0xFF</button>
+          <button class="btn danger" id="qSet" type="button">Mark the lane lost</button>
           <button class="btn" id="qClear" type="button">Clear quarantine</button>
         </div>
         <div class="lanes l16" id="qLanes"></div>
@@ -270,22 +277,22 @@
 
   <section class="section" id="two-readings">
     <h2>The same 128 bytes, read two ways</h2>
-    <p>One frame is either sixteen exact atoms or one 1,024-bit hypervector, and the proposal has to say which it means
+    <p>One frame is either an envelope of exact words or one 1,024-bit hypervector, and the proposal has to say which it means
       in each place. They answer different questions and the benchmark separates them cleanly.</p>
     <div class="cards">
-      <div class="panel-sub"><h3>Sixteen exact atoms</h3><p class="note">Transport and exact retrieval. A known atom is
+      <div class="panel-sub"><h3>Exact words</h3><p class="note">Transport and exact retrieval. A known word is
         resolved by codex lookup rather than search. On the benchmark's noisy reports, where half the facts are missing
         and 20% of the rest are false, exact-key lookup scored <b>0.0%</b>, because one false fact changes the key.
         <span class="tag t-MEASURED">MEASURED</span></p></div>
       <div class="panel-sub"><h3>One hypervector</h3><p class="note">Fuzzy recall. The same 1,024 bits read as a single
         hypervector recognised the right situation <b id="hvRec"></b> of the time on those same reports, and filled in
         missing facts <b id="hvFill"></b> of the time. <span class="tag t-MEASURED">MEASURED</span></p></div>
-      <div class="panel-sub"><h3>Parity on top</h3><p class="note">The erasure code protects the atom reading, where each
+      <div class="panel-sub"><h3>Parity on top</h3><p class="note">The erasure code protects the exact reading, where each
         lane is a separate symbol. A hypervector degrades gracefully by itself, so parity lanes buy it much less. Say
         which reading a frame is in before quoting a recovery figure.</p></div>
     </div>
     <p class="note" style="margin-top:16px">How the check says to use this: <span id="capUse"></span></p>
-    <p style="margin-top:18px">Back to <a href="seed64.html">the 64-bit atom inside one lane</a>, onward to
+    <p style="margin-top:18px">Back to <a href="seed64.html">the 64-bit word inside one lane</a>, onward to
       <a href="hypervectors.html">the same frame read as a hypervector</a>, or to
       <a href="math.html">the checks these numbers come from</a>.</p>
   </section>
@@ -316,7 +323,7 @@
     for (var i = 0; i < 8; i++) if (a[i] !== b[i]) return false;
     return true;
   }
-  function hexByte(v) { return v.toString(16).toUpperCase().padStart(2, "0"); }
+  
 
   /* ---------------- 128 bytes on three targets ---------------- */
   (function () {
@@ -341,17 +348,25 @@
   /* ---------------- frame inspector ---------------- */
   var m = 6, k = 16 - m, G, payload, enc, tx, state, sel = 0, seed = 20261231;
 
-  function makeAtom(r) {
-    var quat = Math.floor(r() * 4294967296) >>> 0;
-    var spin = ((quat >>> 24) ^ (quat >>> 16) ^ (quat >>> 8) ^ quat) & 0xff;
-    return S.pack({ quat: quat, scaler: Math.floor(r() * 65536), spin: spin, form: Math.floor(r() * 15) });
+  var kind = 9, LAYOUT_OF = { 9: "einstein-tile", 3: "blackwell-word" };
+  function r32(r) { return Math.floor(r() * 4294967296) >>> 0; }
+  function makeWord(r, kd) {
+    return kd === 3
+      ? S.pack("blackwell-word", { form_id: 9, spin: Math.floor(r() * 8), quat32: r32(r), payload16: Math.floor(r() * 65536), freq: Math.floor(r() * 32), amp: Math.floor(r() * 8) })
+      : S.pack("einstein-tile", { form_id: 3, cycle_step: Math.floor(r() * 8), stream_slot: Math.floor(r() * 12), core: r32(r) });
   }
+  /* The k data lanes: header, k - 2 words, XOR. Same bits as seal_frame in protocol/kernels.py. */
+  function makeEnvelope(r, ks, kd) {
+    var words = [];
+    for (var i = 0; i < ks - 2; i++) words.push(makeWord(r, kd));
+    return S.seal(kd, words);
+  }
+  function roleOf(i) { return i >= k ? "parity" : i === 0 ? "header" : i === k - 1 ? "envelope parity" : "word"; }
   function buildFrame() {
     k = 16 - m;
     G = S.generator(k, m);
     var r = S.rng(seed);
-    payload = [];
-    for (var i = 0; i < k; i++) payload.push(atomBytes(makeAtom(r)));
+    payload = makeEnvelope(r, k, kind).map(atomBytes);
     enc = S.rsEncode(G, payload);
     tx = enc.map(function (l) { return l.slice(); });
     state = new Array(16).fill("ok");
@@ -360,18 +375,19 @@
 
   var lanesEl = document.getElementById("lanes");
   function laneHTML(i) {
-    var role = i < k ? "payload" : "parity";
+    var role = roleOf(i), id = role === "header" ? "carrier" : role === "word" ? LAYOUT_OF[kind] : null;
     var st = state[i], atom = bytesAtom(tx[i]);
     var bits = S.bits64(atom), strip = "";
     for (var b = 0; b < 64; b++) {
-      var col = role === "payload" ? S.fieldOfBit(b).color : "var(--violet)";
+      var col = id ? S.fieldOfBit(id, b).color : "var(--violet)";
       strip += '<i' + (bits[b] && st !== "lost" ? ' style="background:' + col + '"' : "") + "></i>";
     }
     var label = st === "lost" ? "LOST, treated as an erasure"
       : st === "wrong" ? "CORRUPT, position unknown to the decoder"
-      : role === "payload" ? (S.chiralParity(atom).ok ? "chiral parity coherent" : "chiral parity mismatch")
-      : "parity lane, not an atom";
-    return '<button class="lane" type="button" data-i="' + i + '" data-role="' + role + '" data-state="' +
+      : role === "header" ? "layout 7, Carrier, Kind " + kind
+      : role === "word" ? "layout " + S.LAYOUTS[id].number + ", " + S.LAYOUTS[id].name
+      : role === "parity" ? "Reed\u2013Solomon, not a word" : "XOR of the lanes before it";
+    return '<button class="lane" type="button" data-i="' + i + '" data-role="' + (i < k ? "payload" : "parity") + '" data-state="' +
       (st === "ok" ? (i === sel ? "sel" : "ok") : st) + '" aria-pressed="' + (i === sel) + '">' +
       "<b>lane " + String(i).padStart(2, "0") + " \u00b7 " + role + "</b>" +
       '<span class="hx">' + (st === "lost" ? "&mdash; lost &mdash;" : S.hex64(atom)) + "</span>" +
@@ -393,15 +409,15 @@
   function budget() {
     var lost = state.filter(function (s) { return s === "lost"; }).length;
     var wrong = state.filter(function (s) { return s === "wrong"; }).length;
-    var role = sel < k ? "payload" : "parity";
+    var role = roleOf(sel), id = role === "header" ? "carrier" : role === "word" ? LAYOUT_OF[kind] : null;
     document.getElementById("budgetOut").innerHTML =
-      "<b>" + k + "</b> payload lanes + <b>" + m + "</b> parity lanes &rarr; <b>" + (k * 64) +
-      "</b> of 1,024 bits carry payload (<b>" + (100 * m / 16).toFixed(1) + "%</b> spent on parity).<br>" +
+      "<b>" + k + "</b> data lanes + <b>" + m + "</b> parity lanes. Data is <b>" + (k * 64) +
+      "</b> of 1,024 bits: a header, <b>" + (k - 2) + "</b> words (<b>" + (64 * (k - 2)) + "</b> bits) and a parity word.<br>" +
       "Limits for this frame: <b>" + m + "</b> missing lanes, or <b>" + Math.floor(m / 2) +
       "</b> wrong lane" + (Math.floor(m / 2) === 1 ? "" : "s") + " when nothing marks them.<br>" +
       "Marked now: <b>" + lost + "</b> lost, <b>" + wrong + "</b> corrupt.<br>" +
       "Selected: <b>lane " + String(sel).padStart(2, "0") + "</b>, " + role +
-      (role === "payload" ? ", Form ID 0x" + hexByte(S.unpack(bytesAtom(tx[sel])).form) : "") + ".";
+      (id && state[sel] !== "lost" ? ", Form ID 0x" + S.unpack(id, bytesAtom(tx[sel])).form_id.toString(16).toUpperCase() : "") + ".";
   }
 
   function recover() {
@@ -436,25 +452,31 @@
 
     if (wrong.length === 0) {
       out += good === k
-        ? '<span class="ok">All ' + k + " payload lanes came back byte-identical.</span> " +
+        ? '<span class="ok">All ' + k + " data lanes came back byte-identical.</span> " +
           "Recovered lane " + String(sel < k ? sel : 0).padStart(2, "0") + ": <b>" +
           S.hex64(bytesAtom(sol[sel < k ? sel : 0])) + "</b>, which matches the lane that was encoded."
-        : '<span class="bad">' + (k - good) + " of " + k + " payload lanes came back wrong.</span>";
+        : '<span class="bad">' + (k - good) + " of " + k + " data lanes came back wrong.</span>";
     } else {
-      var flagged = wrong.filter(function (i2) {
-        return i2 < k && !S.chiralParity(bytesAtom(tx[i2])).ok;
-      }).length;
-      var pw = wrong.filter(function (i2) { return i2 < k; }).length;
+      var words = wrong.filter(function (i2) { return roleOf(i2) === "word"; });
+      var flagged = words.filter(function (i2) { return S.problem(LAYOUT_OF[kind], bytesAtom(tx[i2])); }).length;
       out += '<span class="warn">' + (k - good) + " of " + k +
-        " payload lanes came back wrong.</span> This is the point: an unmarked wrong lane is fed to the decoder as if " +
+        " data lanes came back wrong.</span> This is the point: an unmarked wrong lane is fed to the decoder as if " +
         "it were good, so it corrupts the solve rather than being dropped. The decoder needs the error's position as " +
         "well as its contents, which is the search in the next section." +
-        (pw ? "<br>Of the " + pw + " corrupt payload lane" + (pw > 1 ? "s" : "") + ", the unkeyed chiral parity check " +
-          "flagged <b>" + flagged + "</b>. A check that flags a lane turns an error into an erasure." : "");
+        (!words.length ? "" : kind === 3
+          ? "<br>Of the " + words.length + " corrupt word" + (words.length > 1 ? "s" : "") + ", bit 59's even parity flagged <b>" +
+            flagged + "</b>. A flagged lane can be dropped as an erasure."
+          : "<br>Einstein tiles carry no check of their own, so nothing marks the corrupt word. Try Kind 3.") +
+        (lost.some(function (i2) { return i2 < k; }) ? "" : "<br>The envelope's XOR " + (S.xorAll(tx.slice(0, k).map(bytesAtom)) === 0n ? "still matches, so the data lanes look intact."
+          : "no longer matches, so the receiver knows a data lane is damaged, but not which."));
     }
     document.getElementById("recOut").innerHTML = out;
   }
 
+  document.getElementById("kindSel").addEventListener("change", function () {
+    kind = +this.value; buildFrame(); drawLanes(); budget();
+    document.getElementById("recOut").textContent = "Frame rebuilt. Press Recover.";
+  });
   document.getElementById("segParity").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-m]");
     if (!b) return;
@@ -517,8 +539,7 @@
     var corrected = 0, mis = 0, detected = 0, missed = 0, log = [];
     var t0 = performance.now();
     for (var t = 0; t < trials; t++) {
-      var data = [], i, b;
-      for (i = 0; i < ks; i++) data.push(atomBytes(makeAtom(r)));
+      var data = makeEnvelope(r, ks, 9).map(atomBytes), i, b;
       var e = S.rsEncode(Gs, data), txs = e.map(function (l) { return l.slice(); });
       var order = [], idx;
       for (i = 0; i < 16; i++) order.push(i);
@@ -537,7 +558,7 @@
     }
     var ms2 = (performance.now() - t0).toFixed(0);
     document.getElementById("searchOut").innerHTML =
-      "6 parity lanes, 10 payload lanes, <b>" + nw + "</b> wrong lane" + (nw > 1 ? "s" : "") + " per trial, <b>" +
+      "6 parity lanes, 10 data lanes, <b>" + nw + "</b> wrong lane" + (nw > 1 ? "s" : "") + " per trial, <b>" +
       trials + "</b> trials, " + SUBSETS.length + " candidate error sets searched per trial, " + ms2 + " ms total.<br>" +
       'corrected <b class="' + (corrected === trials ? "ok" : "") + '">' + corrected + "</b> \u00b7 " +
       "miscorrected <b>" + mis + "</b> \u00b7 detected but not fixed <b>" + detected + "</b> \u00b7 missed <b>" + missed + "</b><br>" +
@@ -673,31 +694,24 @@
   });
 
   /* ---------------- quarantine ---------------- */
-  var qAtoms, qForm;
-  function qBuild() {
-    var r = S.rng(4242);
-    qAtoms = [];
-    for (var i = 0; i < 16; i++) qAtoms.push(makeAtom(r));
-    qForm = new Array(16).fill(null);
-  }
+  var qLost, Q_KINDS = ["header"].concat(new Array(8).fill("word"), ["envelope parity"], new Array(6).fill("parity"));
+  function qBuild() { qLost = new Array(16).fill(false); }
   function qDraw() {
     var el = document.getElementById("qLanes"), html = "", i;
     for (i = 0; i < 16; i++) {
-      var q = qForm[i] === 0xff;
-      var f = S.unpack(qAtoms[i]);
-      html += '<div class="lane" data-state="' + (q ? "lost" : "ok") + '" style="cursor:default">' +
+      html += '<div class="lane" data-state="' + (qLost[i] ? "lost" : "ok") + '" style="cursor:default">' +
         "<b>lane " + String(i).padStart(2, "0") + "</b>" +
-        '<span class="hx">Form 0x' + hexByte(q ? 0xff : f.form) + "</span>" +
-        '<span class="st">' + (q ? "quarantined, bypassed" : "carrying") + "</span></div>";
+        '<span class="hx">' + Q_KINDS[i] + "</span>" +
+        '<span class="st">' + (qLost[i] ? "marked lost, bypassed" : "in use") + "</span></div>";
     }
     el.innerHTML = html;
-    var n = qForm.filter(function (v) { return v === 0xff; }).length;
+    var n = qLost.filter(Boolean).length;
     document.getElementById("qOut").innerHTML =
-      "<b>" + (16 - n) + "</b> of 16 lanes carrying, <b>" + n + "</b> quarantined. " +
+      "<b>" + (16 - n) + "</b> of 16 lanes in use, <b>" + n + "</b> marked lost. " +
       (n === 0 ? "No lane bypassed."
-        : n <= 6 ? "With 6 parity lanes the bypassed payload is rebuilt from parity, exactly as an erasure. " +
+        : n <= 6 ? "With 6 parity lanes the bypassed lane is rebuilt from parity, exactly as an erasure. " +
           'How long that takes has not been measured. <span class="tag t-UNMEASURED">UNMEASURED</span>'
-        : '<span class="bad">More lanes are bypassed than there are parity lanes, so the payload is gone.</span>');
+        : '<span class="bad">More lanes are bypassed than there are parity lanes, so the data is gone.</span>');
   }
   (function () {
     var sel2 = document.getElementById("qLane");
@@ -708,7 +722,7 @@
     }
   })();
   document.getElementById("qSet").addEventListener("click", function () {
-    qForm[+document.getElementById("qLane").value] = 0xff; qDraw();
+    qLost[+document.getElementById("qLane").value] = true; qDraw();
   });
   document.getElementById("qClear").addEventListener("click", function () { qBuild(); qDraw(); });
 

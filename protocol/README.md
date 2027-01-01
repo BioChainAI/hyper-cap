@@ -27,7 +27,8 @@ After updating the two JSON files, run `python tools/build_site.py`. The site ta
 3. **A frame holds one envelope.** The k data lanes of a 1,024-bit frame are the header, k − 2 words and the XOR of the
    lanes before it. The other 16 − k lanes are Reed–Solomon parity. One envelope per frame is this project's choice; the
    envelope itself is SHD-CCP's, where `stream_interop.md` still calls it a proposal.
-4. **Layouts 8, 9 and 10 have no registered Kind**, so they cannot be sent in an envelope yet.
+4. **Layouts 8, 9 and 10 have no Kind in these copies**, so this code cannot send them in an envelope. [SHD-CCP PR 21](https://github.com/BioChainAI/SHD-CCP/pull/21)
+   registers layout 9 as Kind 12 and layout 10 as Kind 13. Update the copies when it is merged. Layout 8 stays without one.
 
 ## Where this repository uses them
 
@@ -38,5 +39,5 @@ After updating the two JSON files, run `python tools/build_site.py`. The site ta
 | A quaternion with 16 bits of payload | 2, Blackwell word | 3 |
 | The header of every frame | 7, Carrier | |
 
-None of the 24 styles means *before*, so the order of two plan steps has no agreed encoding yet.
-[`research/plan-and-seal/`](../research/plan-and-seal/) proposes one, with codes for layouts 8, 9 and 10 and a sealed header.
+None of the 24 styles means *before*, so the order of two plan steps needs a Kind of its own:
+Kind 11, `ORDER_LINKS`, also in PR 21. [`research/plan-and-seal/`](../research/plan-and-seal/) has the tests behind it and the sealed header.

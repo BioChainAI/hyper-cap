@@ -2,9 +2,10 @@
 
 > As a page, with a flowchart and a live repair demo: <https://biochainai.github.io/hyper-cap/decisions.html>
 
-Three gaps in the SHD-CCP wire format, each with a proposal and a test. **None of it is registered in SHD-CCP.**
+Three gaps in the SHD-CCP wire format, each with a solution and a test. Hermes chose all of them on
+2027-01-01, and [SHD-CCP pull request 21](https://github.com/BioChainAI/SHD-CCP/pull/21) adds them to the standard with its own reference code.
 
-| Gap | Proposal | What was checked |
+| Gap | Solution | What was checked |
 |---|---|---|
 | No way to say one step comes before another | Kind 11, `ORDER_LINKS`: layout 12 style links, `from` before `to`, style LINKS (10), no loops | The existing packer and envelope accept it; 512 of 512 flipped bits repaired |
 | Layouts 8, 9 and 10 have no Kind | 9 becomes Kind 12, `BIBLE_VERSE_ADDRESS`. 10 becomes Kind 13, `OWL_CODEX_PACKETS`. Both with row parity off. 8 waits until its 52 open bits are settled | No Form is free in Kinds 1, 3, 9 or 10. Layout 10's parity bit leaves 31 bits unchecked |

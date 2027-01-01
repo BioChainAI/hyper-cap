@@ -18,7 +18,7 @@ This work supplies the representation layer underneath the prime team's planner:
 
 | Topic need | Component in this package | Evidence today |
 |---|---|---|
-| Machine-reasonable structure of objectives, prerequisites, dependencies | Explicit mission graph, with Einstein tiles (kernel layout 1) and style links (layout 12) as its exchange form | Link encoding exists in SHD-CCP (REQUIRES, ENABLES and OPPOSES, each with a 0–100% amount; BEFORE has no style yet) |
+| Machine-reasonable structure of objectives, prerequisites, dependencies | Explicit mission graph, with Einstein tiles (kernel layout 1) and style links (layout 12) as its exchange form | Link encoding exists in SHD-CCP (REQUIRES, ENABLES and OPPOSES, each with a 0–100% amount; BEFORE is Kind 11, chosen and being added) |
 | Retrieval of analogous situations and plan fragments under partial mismatch | Hypervector encoding of situations and plans, searched by Hamming distance | Benchmarks 1 and 2 |
 | Compositional updates without retraining | Integer accumulators: add or subtract one piece of evidence exactly | Benchmark 1, experiments B and C |
 | Replanning after deceptive evidence | Exact withdrawal of a flagged source, then re-ranking | Benchmark 1 C, Benchmark 2 B |
@@ -50,8 +50,9 @@ graph. The vectors below are derived from it and never replace it, so every reco
 elements.
 
 On the wire an edge is a style link, kernel layout 12: *requires* and *depends on* are REQUIRES (style 4), *enables* is
-ENABLES (16) and *opposes* is OPPOSES (12). None of the 24 styles means *before*, so order has no agreed encoding yet.
-The options are compared on the [Decisions page](https://biochainai.github.io/hyper-cap/decisions.html).
+ENABLES (16) and *opposes* is OPPOSES (12). None of the 24 styles means *before*, so order gets
+a Kind of its own: Kind 11, `ORDER_LINKS`, added in [SHD-CCP PR 21](https://github.com/BioChainAI/SHD-CCP/pull/21).
+The reasons are on the [Decisions page](https://biochainai.github.io/hyper-cap/decisions.html).
 
 ### 2.2 Symbol layer: SHD-CCP tiles name every symbol
 

@@ -82,7 +82,7 @@
       <div class="stat e"><div class="k">Corrupted lanes repaired</div><div class="v-num">3 &rarr; 6</div><div class="d">of 16, with nothing marking which are bad <span class="tag t-CHECKED">CHECKED</span></div></div>
       <div class="stat"><div class="k">Cost of the security tag</div><div class="v-num">0 bytes</div><div class="d">it replaces the envelope's XOR word</div></div>
       <div class="stat v"><div class="k">Words per frame</div><div class="v-num">8 = 8&sup3; bits</div><div class="d">512 bits, one 8&times;8&times;8 cube</div></div>
-      <div class="stat a"><div class="k">New layouts needed</div><div class="v-num">0</div><div class="d">three new Kinds and one flag bit <span class="tag t-PROPOSED">PROPOSED</span></div></div>
+      <div class="stat a"><div class="k">New layouts needed</div><div class="v-num">0</div><div class="d">three new Kinds and one flag bit</div></div>
     </div>
     <div class="toc">
       <a class="btn" href="#decide">What to decide</a><a class="btn" href="#order">1. Step order</a><a class="btn" href="#codes">2. Layout codes</a>
@@ -91,10 +91,11 @@
   </section>
 
   <section class="section" id="decide">
-    <h2>Five decisions, with a recommendation for each</h2>
-    <p>Nothing on this page is registered in SHD-CCP yet. The numbers are proposals that fit its current registry.</p>
+    <h2>Five decisions, and what was chosen</h2>
+    <p>Hermes chose every recommendation below on 1 January 2027. <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a> adds them to the standard,
+      with reference code and tests. Until it is merged, other systems do not know these codes.</p>
     <div class="panel scroll-x"><table class="stack">
-      <thead><tr><th>Decision</th><th>Recommended</th><th>Why</th></tr></thead>
+      <thead><tr><th>Decision</th><th>Chosen</th><th>Why</th></tr></thead>
       <tbody>
         <tr><td><strong>How to say &ldquo;before&rdquo;</strong></td><td>Kind 11, <code>ORDER_LINKS</code>, using layout 12</td><td>No new bits. Each link still repairs a flipped bit, and adding a step leaves the other links' meaning alone</td></tr>
         <tr><td><strong>Layout 8, RFC 01 tile</strong></td><td>No code yet</td><td>What each Form puts in its 52 open bits is not settled, so a reader could not use the code</td></tr>
@@ -142,7 +143,7 @@
     <div class="panel scroll-x"><table class="stack">
       <thead><tr><th>Option</th><th>Parallel steps</th><th>Survives an added step</th><th>Repairs a flipped bit</th><th>Problem</th></tr></thead>
       <tbody>
-        <tr class="pick"><td><strong>New Kind 11 on layout 12</strong> (recommended)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Needs a registry entry and a loop check</td></tr>
+        <tr class="pick"><td><strong>New Kind 11 on layout 12</strong> (chosen)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Needs a registry entry and a loop check</td></tr>
         <tr><td>REQUIRES in Kind 10</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Works today, but turns every habit into a need</td></tr>
         <tr><td>A 25th style, BEFORE</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Changes the fixed set of 24 styles and every reader of it</td></tr>
         <tr><td>Carrier Sequence, one segment per stage</td><td>Within a stage</td><td>No, it renumbers</td><td>Depends on the Kind</td><td>Says which stage, not which step. Sequence already counts segments</td></tr>
@@ -150,7 +151,7 @@
       </tbody>
     </table></div>
     <div class="callout">
-      <h4>The proposed rule for Kind 11</h4>
+      <h4>The rule for Kind 11</h4>
       <p style="margin:0">Each word is a layout 12 style link. <code>from</code> finishes before <code>to</code> starts. The style is always
         LINKS (10), because order alone claims no cause. <code>amount</code> is confidence. A set of links with a loop is refused.
         The existing packer writes these words unchanged, and the existing envelope repaired <span id="k11"></span> single-bit flips.
@@ -199,7 +200,7 @@
       <div class="callout" id="traceOut" aria-live="polite" style="margin-bottom:0"></div>
     </div>
 
-    <h3 style="margin-top:26px">The registry if you accept the recommendations</h3>
+    <h3 style="margin-top:26px">The registry with the chosen codes</h3>
     <div class="panel scroll-x"><table class="stack">
       <thead><tr><th>Kind</th><th>Sealed</th><th>Name</th><th>Layout</th><th>Repairs a flipped bit by itself</th><th>Status</th></tr></thead>
       <tbody id="reg"></tbody>
@@ -329,7 +330,7 @@
   <section class="section" id="limits">
     <h2>What this does not show</h2>
     <div class="panel"><ul class="clean">
-      <li><strong>It is a proposal with a working test, not a standard.</strong> SHD-CCP has to register the Kinds and the sealed bit before any other system can read these frames.</li>
+      <li><strong>Only the reference code can read these frames so far.</strong> The Kinds and the sealed bit are added in <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a>. Other repositories still need to adopt them.</li>
       <li><strong>It has had no outside security review.</strong> SipHash-2-4 is used because its published test vector proves the code is right. AES-CMAC or HMAC would fit in the same 8 bytes.</li>
       <li><strong>Speed was not measured on target hardware.</strong> Ordinary frames verify on the first try. Only badly damaged ones need a search.</li>
       <li><strong>Seven corrupted lanes cannot be repaired.</strong> Ten good lanes are needed to rebuild ten. A sealed frame refuses it instead of guessing.</li>
@@ -440,7 +441,7 @@
     "8": [[1, 1, 1, 0], "<strong>Layout 8 stops at question 4.</strong> Codecs for it exist and its Form and South Halo are fixed, but what each Form puts in the other 52 bits is still open in RFC 01, and the working tiles that follow it are layout 1, sent under Kind 9. Once one Form's fields are settled, give that use its own code."],
     "9": [[1, 1, 1, 1, 1], "<strong>Layout 9 gets Kind 12, row parity off.</strong> The reader in Ebayednoob already calls it <code>BIBLE_VERSE_ADDRESS</code> and refuses malformed words. Whether it adopts parity at bit 59 is a separate open decision there. If it does so before registration, turn row parity on."],
     "10": [[1, 1, 1, 1, 1], "<strong>Layout 10 gets Kind 13, row parity off.</strong> Owl Academy's program writes it. Its parity bit covers the quaternion only: " + R.layouts.codex_bits_without_parity + " of the 64 bits, including the Form ID and scaler, have no check. Publish a word that must be refused before registering it."],
-    "o": [[1, 1, 1, 1, 2], "<strong>Step order gets Kind 11, row parity on.</strong> Kind 10 has the right layout but no style that means only &ldquo;before&rdquo;. This page writes the words and states the rules, so questions 3 and 4 are met once you accept them."]
+    "o": [[1, 1, 1, 1, 2], "<strong>Step order gets Kind 11, row parity on.</strong> Kind 10 has the right layout but no style that means only &ldquo;before&rdquo;. This page writes the words and states the rules, so questions 3 and 4 are met."]
   };
   $("flow").innerHTML = Q.map(function (q, i) {
     return '<div class="frow"><div class="fq" data-q="' + i + '"><b>' + (i + 1) + ". " + q[0] + "</b><span>" + q[1] + '</span></div><div class="farr" data-a="' + i + '"><i>' + q[2] + '</i></div><div class="fx' + (q[5] ? " stop" : "") + '" data-x="' + i + '"><b>' + q[3] + "</b><span>" + q[4] + '</span></div></div><div class="fdown" data-d="' + i + '">' + q[6] + "</div>";
@@ -458,11 +459,11 @@
   }
   $("trace").onclick = function (e) { var b = e.target.closest("button"); if (b) trace(b.dataset.c); };
   trace("");
-  var P = '<span class="tag t-PROPOSED">PROPOSED</span>', layoutsOf = {};
+  var P = '<a href="https://github.com/BioChainAI/SHD-CCP/pull/21">Added in SHD-CCP PR 21</a>', layoutsOf = {};
   Object.keys(S.LAYOUTS).forEach(function (id) { S.LAYOUTS[id].kinds.forEach(function (k) { (layoutsOf[k] = layoutsOf[k] || []).push(S.LAYOUTS[id].number); }); });
   $("reg").innerHTML = Object.keys(S.KINDS).filter(function (k) { return layoutsOf[k] && k !== "2"; }).map(function (k) {
-    return [k, +k + 512, S.KINDS[k], layoutsOf[k].length > 2 ? layoutsOf[k][0] + " to " + layoutsOf[k][layoutsOf[k].length - 1] : layoutsOf[k].join(", "), k === "3" || k === "10" ? "Yes" : "No", "Registered; sealed form proposed"];
-  }).concat([[11, 523, "ORDER_LINKS", "12", "Yes", P], [12, 524, "BIBLE_VERSE_ADDRESS", "9", "No", P], [13, 525, "OWL_CODEX_PACKETS", "10", "No", P]]).map(function (r) {
+    return [k, +k + 512, S.KINDS[k], layoutsOf[k].length > 2 ? layoutsOf[k][0] + " to " + layoutsOf[k][layoutsOf[k].length - 1] : layoutsOf[k].join(", "), k === "3" || k === "10" || k === "11" ? "Yes" : "No", +k > 10 ? P : "In use; sealed form is new"];
+  }).concat([[11, 523, "ORDER_LINKS", "12", "Yes", P], [12, 524, "BIBLE_VERSE_ADDRESS", "9", "No", P], [13, 525, "OWL_CODEX_PACKETS", "10", "No", P]].filter(function (r) { return !S.KINDS[r[0]]; })).map(function (r) {
     return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td><code>" + r[2] + "</code></td><td>" + r[3] + "</td><td>" + r[4] + "</td><td>" + r[5] + "</td></tr>";
   }).join("");
 
@@ -476,7 +477,7 @@
     ["Today: no security", "hwwwwwwwwxpppppp", Z.today, "The repair lanes stop accidents. Anyone who knows the format can forge a frame."],
     ["Tag outside the frame", "hwwwwwwwwxpppppp", Z.mac_outside, "12 extra bytes for a tag and counter. The packet is no longer 128 bytes, and the tag itself has no repair lanes."],
     ["Tag in a word's lane", "hwwwwwwwtxpppppp", Z.tag_lane, "Fits in 128 bytes, but loses an eighth of the words and breaks the 512-bit cube."],
-    ["Tag replaces the XOR word (recommended)", "hwwwwwwwwtpppppp", Z.tag_for_xor, "Same size, same words, and the tag is protected by the repair lanes."]
+    ["Tag replaces the XOR word (chosen)", "hwwwwwwwwtpppppp", Z.tag_for_xor, "Same size, same words, and the tag is protected by the repair lanes."]
   ].map(function (o) {
     return '<div class="opt"><h3>' + o[0] + '</h3><div class="strip">' + strip(o[1]) + "</div><p><strong>" + o[2].wire + " bytes, " + o[2].bits + " bits of words, " + (100 * o[2].rate).toFixed(0) + "% useful.</strong> " + o[3] + "</p></div>";
   }).join("") + '<p class="note" style="margin:12px 0 0">H header, W word, &oplus; XOR word, R repair lane. A header with the &ldquo;sealed&rdquo; bit set is otherwise the same header.</p>';

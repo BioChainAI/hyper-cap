@@ -3,7 +3,7 @@
 > As a page, with a flowchart and a live repair demo: <https://biochainai.github.io/hyper-cap/decisions.html>
 
 Three gaps in the SHD-CCP wire format, each with a solution and a test. Hermes chose all of them on
-2027-01-01, and [SHD-CCP pull request 21](https://github.com/BioChainAI/SHD-CCP/pull/21) adds them to the standard with its own reference code.
+2027-01-01, and [SHD-CCP pull request 21](https://github.com/BioChainAI/SHD-CCP/pull/21) added them to the standard with its own reference code.
 
 | Gap | Solution | What was checked |
 |---|---|---|

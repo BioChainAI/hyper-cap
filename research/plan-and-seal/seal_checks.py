@@ -5,7 +5,7 @@ Every number on that page comes from here. Needs Python 3.11+ and NumPy; takes a
 
     python research/plan-and-seal/seal_checks.py        writes results.json beside this file
 
-The proposals tested here (sealed Kinds, Kind 11 for order) are NOT registered in SHD-CCP. They exist only in this file.
+Sealed Kinds and Kind 11 were first tested here. SHD-CCP registered them on 2027-01-01 (pull request 21).
 SipHash-2-4 stands in for the keyed tag because its published test vector makes the code checkable.
 """
 import hashlib, itertools, json, math, os, random, sys
@@ -254,9 +254,6 @@ def check_order():
     h = atoms(a, 8192); d = [float((h[0] != h[i]).mean()) for i in range(1, 16)]
     r["name_distance"] = [round(min(d), 3), round(max(d), 3)]
     # 2. Kind 11: order links in layout 12, packed by the existing codec, one-bit repair by the existing envelope
-    K.KINDS[11] = dict(K.KINDS[10], name="ORDER_LINKS (proposed)")
-    for L in K.LAYOUTS.values():
-        if L["id"] == "style-link": L["kinds"] = L["kinds"] + [11]
     links = [K.pack("style-link", **{"from": i, "to": i + 1}, style=10, on=1, amount=1000, back=1) for i in range(8)]
     env = K.seal(11, links); fixed = 0
     for w in range(1, 9):
@@ -302,8 +299,7 @@ def check_layouts():
         miss[name] = sum(1 for b in range(64) if not cover >> b & 1)
     RES["layouts"] = dict(free_forms={str(k): 16 - len(v) for k, v in reg.items()},
                           codex_bits_without_parity=miss["owl-codex-packet"], kinds_usable=1022, kinds_with_sealed_bit=510)
-    for i in (8, 9, 10):
-        L = next(x for x in K.LAYOUTS.values() if x["number"] == i); assert L["kinds"] == []
+    assert {L["number"]: L["kinds"] for L in K.LAYOUTS.values() if L["number"] in (8, 9, 10)} == {8: [], 9: [12], 10: [13]}
     print(RES["layouts"])
 
 def run(job):

@@ -92,8 +92,8 @@
 
   <section class="section" id="decide">
     <h2>Five decisions, and what was chosen</h2>
-    <p>Hermes chose every recommendation below on 1 January 2027. <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a> adds them to the standard,
-      with reference code and tests. Until it is merged, other systems do not know these codes.</p>
+    <p>Hermes chose every recommendation below on 1 January 2027. <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a> added them to the standard the same day,
+      with reference code and tests. Other systems still have to adopt these codes.</p>
     <div class="panel scroll-x"><table class="stack">
       <thead><tr><th>Decision</th><th>Chosen</th><th>Why</th></tr></thead>
       <tbody>
@@ -143,7 +143,7 @@
     <div class="panel scroll-x"><table class="stack">
       <thead><tr><th>Option</th><th>Parallel steps</th><th>Survives an added step</th><th>Repairs a flipped bit</th><th>Problem</th></tr></thead>
       <tbody>
-        <tr class="pick"><td><strong>New Kind 11 on layout 12</strong> (chosen)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Needs a registry entry and a loop check</td></tr>
+        <tr class="pick"><td><strong>New Kind 11 on layout 12</strong> (chosen)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Needs a loop check</td></tr>
         <tr><td>REQUIRES in Kind 10</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Works today, but turns every habit into a need</td></tr>
         <tr><td>A 25th style, BEFORE</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Changes the fixed set of 24 styles and every reader of it</td></tr>
         <tr><td>Carrier Sequence, one segment per stage</td><td>Within a stage</td><td>No, it renumbers</td><td>Depends on the Kind</td><td>Says which stage, not which step. Sequence already counts segments</td></tr>
@@ -200,7 +200,7 @@
       <div class="callout" id="traceOut" aria-live="polite" style="margin-bottom:0"></div>
     </div>
 
-    <h3 style="margin-top:26px">The registry with the chosen codes</h3>
+    <h3 style="margin-top:26px">The registry now</h3>
     <div class="panel scroll-x"><table class="stack">
       <thead><tr><th>Kind</th><th>Sealed</th><th>Name</th><th>Layout</th><th>Repairs a flipped bit by itself</th><th>Status</th></tr></thead>
       <tbody id="reg"></tbody>
@@ -330,7 +330,7 @@
   <section class="section" id="limits">
     <h2>What this does not show</h2>
     <div class="panel"><ul class="clean">
-      <li><strong>Only the reference code can read these frames so far.</strong> The Kinds and the sealed bit are added in <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a>. Other repositories still need to adopt them.</li>
+      <li><strong>Only the reference code can read these frames so far.</strong> The Kinds and the sealed bit came into the standard with <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a>. Other repositories still need to adopt them.</li>
       <li><strong>It has had no outside security review.</strong> SipHash-2-4 is used because its published test vector proves the code is right. AES-CMAC or HMAC would fit in the same 8 bytes.</li>
       <li><strong>Speed was not measured on target hardware.</strong> Ordinary frames verify on the first try. Only badly damaged ones need a search.</li>
       <li><strong>Seven corrupted lanes cannot be repaired.</strong> Ten good lanes are needed to rebuild ten. A sealed frame refuses it instead of guessing.</li>
@@ -439,8 +439,8 @@
   var END = ["Register it with row parity off", "The envelope only detects a flipped bit. A full frame still repairs it"];
   var CASE = {
     "8": [[1, 1, 1, 0], "<strong>Layout 8 stops at question 4.</strong> Codecs for it exist and its Form and South Halo are fixed, but what each Form puts in the other 52 bits is still open in RFC 01, and the working tiles that follow it are layout 1, sent under Kind 9. Once one Form's fields are settled, give that use its own code."],
-    "9": [[1, 1, 1, 1, 1], "<strong>Layout 9 gets Kind 12, row parity off.</strong> The reader in Ebayednoob already calls it <code>BIBLE_VERSE_ADDRESS</code> and refuses malformed words. Whether it adopts parity at bit 59 is a separate open decision there. If it does so before registration, turn row parity on."],
-    "10": [[1, 1, 1, 1, 1], "<strong>Layout 10 gets Kind 13, row parity off.</strong> Owl Academy's program writes it. Its parity bit covers the quaternion only: " + R.layouts.codex_bits_without_parity + " of the 64 bits, including the Form ID and scaler, have no check. Publish a word that must be refused before registering it."],
+    "9": [[1, 1, 1, 1, 1], "<strong>Layout 9 gets Kind 12, row parity off.</strong> The reader in Ebayednoob already calls it <code>BIBLE_VERSE_ADDRESS</code> and refuses malformed words. Whether it adopts parity at bit 59 is a separate open decision there. If it does, such tiles need a new Kind with row parity on."],
+    "10": [[1, 1, 1, 1, 1], "<strong>Layout 10 gets Kind 13, row parity off.</strong> Owl Academy's program writes it. Its parity bit covers the quaternion only: " + R.layouts.codex_bits_without_parity + " of the 64 bits, including the Form ID and scaler, have no check."],
     "o": [[1, 1, 1, 1, 2], "<strong>Step order gets Kind 11, row parity on.</strong> Kind 10 has the right layout but no style that means only &ldquo;before&rdquo;. This page writes the words and states the rules, so questions 3 and 4 are met."]
   };
   $("flow").innerHTML = Q.map(function (q, i) {
@@ -459,10 +459,10 @@
   }
   $("trace").onclick = function (e) { var b = e.target.closest("button"); if (b) trace(b.dataset.c); };
   trace("");
-  var P = '<a href="https://github.com/BioChainAI/SHD-CCP/pull/21">Added in SHD-CCP PR 21</a>', layoutsOf = {};
+  var P = '<a href="https://github.com/BioChainAI/SHD-CCP/pull/21">New, 1 January 2027</a>', layoutsOf = {};
   Object.keys(S.LAYOUTS).forEach(function (id) { S.LAYOUTS[id].kinds.forEach(function (k) { (layoutsOf[k] = layoutsOf[k] || []).push(S.LAYOUTS[id].number); }); });
   $("reg").innerHTML = Object.keys(S.KINDS).filter(function (k) { return layoutsOf[k] && k !== "2"; }).map(function (k) {
-    return [k, +k + 512, S.KINDS[k], layoutsOf[k].length > 2 ? layoutsOf[k][0] + " to " + layoutsOf[k][layoutsOf[k].length - 1] : layoutsOf[k].join(", "), k === "3" || k === "10" || k === "11" ? "Yes" : "No", +k > 10 ? P : "In use; sealed form is new"];
+    return [k, +k + 512, S.KINDS[k], layoutsOf[k].length > 2 ? layoutsOf[k][0] + " to " + layoutsOf[k][layoutsOf[k].length - 1] : layoutsOf[k].join(", "), k === "3" || k === "10" || k === "11" ? "Yes" : "No", +k > 10 ? P : "Registered earlier"];
   }).concat([[11, 523, "ORDER_LINKS", "12", "Yes", P], [12, 524, "BIBLE_VERSE_ADDRESS", "9", "No", P], [13, 525, "OWL_CODEX_PACKETS", "10", "No", P]].filter(function (r) { return !S.KINDS[r[0]]; })).map(function (r) {
     return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td><code>" + r[2] + "</code></td><td>" + r[3] + "</td><td>" + r[4] + "</td><td>" + r[5] + "</td></tr>";
   }).join("");

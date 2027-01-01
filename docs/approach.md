@@ -18,7 +18,7 @@ This work supplies the representation layer underneath the prime team's planner:
 
 | Topic need | Component in this package | Evidence today |
 |---|---|---|
-| Machine-reasonable structure of objectives, prerequisites, dependencies | Explicit mission graph, with Einstein tiles (kernel layout 1) and style links (layout 12) as its exchange form | Link encoding exists in SHD-CCP (REQUIRES, ENABLES and OPPOSES, each with a 0–100% amount; BEFORE is Kind 11, chosen and being added) |
+| Machine-reasonable structure of objectives, prerequisites, dependencies | Explicit mission graph, with Einstein tiles (kernel layout 1) and style links (layout 12) as its exchange form | Link encoding exists in SHD-CCP (REQUIRES, ENABLES and OPPOSES, each with a 0–100% amount; BEFORE is Kind 11) |
 | Retrieval of analogous situations and plan fragments under partial mismatch | Hypervector encoding of situations and plans, searched by Hamming distance | Benchmarks 1 and 2 |
 | Compositional updates without retraining | Integer accumulators: add or subtract one piece of evidence exactly | Benchmark 1, experiments B and C |
 | Replanning after deceptive evidence | Exact withdrawal of a flagged source, then re-ranking | Benchmark 1 C, Benchmark 2 B |

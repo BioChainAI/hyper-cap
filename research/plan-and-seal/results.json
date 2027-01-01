@@ -1,0 +1,425 @@
+{
+ "rates": {
+  "10": {
+   "words": 8,
+   "parity": 6,
+   "rows": {
+    "1": {
+     "trials": 200,
+     "half": 200,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "2": {
+     "trials": 200,
+     "half": 200,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "3": {
+     "trials": 200,
+     "half": 200,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "4": {
+     "trials": 200,
+     "half": 0,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "5": {
+     "trials": 60,
+     "half": 0,
+     "joint": 60,
+     "joint_wrong": 0,
+     "keyed": 60,
+     "keyed_wrong": 0
+    },
+    "6": {
+     "trials": 20,
+     "half": 0,
+     "joint": 0,
+     "joint_wrong": 0,
+     "keyed": 20,
+     "keyed_wrong": 0
+    },
+    "7": {
+     "trials": 20,
+     "half": 0,
+     "joint": 0,
+     "joint_wrong": 0,
+     "keyed": 0,
+     "keyed_wrong": 0
+    }
+   },
+   "hypotheses": 14893,
+   "forge_log2": -50.1
+  },
+  "12": {
+   "words": 10,
+   "parity": 4,
+   "rows": {
+    "1": {
+     "trials": 200,
+     "half": 200,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "2": {
+     "trials": 200,
+     "half": 200,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "3": {
+     "trials": 200,
+     "half": 0,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "4": {
+     "trials": 200,
+     "half": 0,
+     "joint": 0,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "5": {
+     "trials": 60,
+     "half": 0,
+     "joint": 0,
+     "joint_wrong": 0,
+     "keyed": 0,
+     "keyed_wrong": 0
+    }
+   },
+   "hypotheses": 2517,
+   "forge_log2": -52.7
+  },
+  "14": {
+   "words": 12,
+   "parity": 2,
+   "rows": {
+    "1": {
+     "trials": 200,
+     "half": 200,
+     "joint": 200,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "2": {
+     "trials": 200,
+     "half": 0,
+     "joint": 0,
+     "joint_wrong": 0,
+     "keyed": 200,
+     "keyed_wrong": 0
+    },
+    "3": {
+     "trials": 200,
+     "half": 0,
+     "joint": 0,
+     "joint_wrong": 0,
+     "keyed": 0,
+     "keyed_wrong": 0
+    }
+   },
+   "hypotheses": 137,
+   "forge_log2": -56.9
+  }
+ },
+ "codes": {
+  "golden": {
+   "key": "000102030405060708090a0b0c0d0e0f",
+   "kind": 9,
+   "index": 70001,
+   "words": [
+    "F00000000000FFFF",
+    "F00000000001FFFF",
+    "F00000000002FFFF",
+    "F00000000003FFFF",
+    "F00000000004FFFF",
+    "F00000000005FFFF",
+    "F00000000006FFFF",
+    "F00000000007FFFF"
+   ],
+   "frame": "F609117100000040F00000000000FFFFF00000000001FFFFF00000000002FFFFF00000000003FFFFF00000000004FFFFF00000000005FFFFF00000000006FFFFF00000000007FFFF7AD5C4176DE0AB76075E59C969B3AC505DF1C39D575F68E90C6DB3583006C4C5D5D8E1AA34BECCA5757B9A2C553E7114D133B757D3A26831"
+  },
+  "old_reader_refuses": true,
+  "vector": true,
+  "erased": 8008,
+  "erased_of": 8008,
+  "flips": 1024,
+  "flips_of": 1024,
+  "one_column": {
+   "4": {
+    "trials": 200,
+    "joint": 192,
+    "joint_wrong": 8,
+    "keyed": 200
+   },
+   "5": {
+    "trials": 40,
+    "joint": 0,
+    "joint_wrong": 40,
+    "keyed": 40
+   }
+  },
+  "reopens": true
+ },
+ "attack": {
+  "trials": 40,
+  "unkeyed_fooled": 40,
+  "joint_fooled": 40,
+  "keyed_right": 40,
+  "keyed_fooled": 0,
+  "replay_refused": true,
+  "wrong_key_refused": true,
+  "gap_ok": {
+   "1": true,
+   "1000": true,
+   "32767": true,
+   "32769": false
+  }
+ },
+ "sizes": {
+  "today": {
+   "wire": 128,
+   "bits": 512,
+   "secured": false,
+   "rate": 0.5,
+   "session": 2.0
+  },
+  "mac_outside": {
+   "wire": 140,
+   "bits": 512,
+   "secured": true,
+   "rate": 0.4571,
+   "session": 2.1979
+  },
+  "tag_lane": {
+   "wire": 128,
+   "bits": 448,
+   "secured": true,
+   "rate": 0.4375,
+   "session": 2.2976
+  },
+  "tag_for_xor": {
+   "wire": 128,
+   "bits": 512,
+   "secured": true,
+   "rate": 0.5,
+   "session": 2.0104
+  }
+ },
+ "cubes": {
+  "words": [
+   1,
+   8,
+   64,
+   512
+  ],
+  "bits": [
+   64,
+   512,
+   4096,
+   32768
+  ],
+  "side": [
+   4,
+   8,
+   16,
+   32
+  ]
+ },
+ "cube_map": {
+  "one_to_one": {
+   "8": true,
+   "16": true,
+   "32": true
+  },
+  "frame_is_subcube": true
+ },
+ "growth": {
+  "by_rate": {
+   "0.01": {
+    "frame_fail": {
+     "half": 1.6530636411034602e-05,
+     "joint": 7.347996340842821e-09,
+     "keyed": 1.0570468417231385e-10
+    },
+    "repair_frames": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1,
+     "6": 1,
+     "7": 1,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "11": 1,
+     "12": 1
+    }
+   },
+   "0.05": {
+    "frame_fail": {
+     "half": 0.007003907656207291,
+     "joint": 8.089953308743036e-05,
+     "keyed": 5.982573565228203e-06
+    },
+    "repair_frames": {
+     "1": 1,
+     "2": 1,
+     "3": 1,
+     "4": 1,
+     "5": 2,
+     "6": 2,
+     "7": 2,
+     "8": 2,
+     "9": 2,
+     "10": 3,
+     "11": 3,
+     "12": 3
+    }
+   },
+   "0.1": {
+    "frame_fail": {
+     "half": 0.06840617391742153,
+     "joint": 0.0032967514406683023,
+     "keyed": 0.0005045344923475003
+    },
+    "repair_frames": {
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 3,
+     "5": 3,
+     "6": 3,
+     "7": 4,
+     "8": 4,
+     "9": 4,
+     "10": 5,
+     "11": 5,
+     "12": 5
+    }
+   },
+   "0.2": {
+    "frame_fail": {
+     "half": 0.40186567448985633,
+     "joint": 0.08168788848148488,
+     "keyed": 0.026657331511296022
+    },
+    "repair_frames": {
+     "1": 5,
+     "2": 6,
+     "3": 7,
+     "4": 7,
+     "5": 8,
+     "6": 9,
+     "7": 9,
+     "8": 10,
+     "9": 11,
+     "10": 11,
+     "11": 12,
+     "12": 13
+    }
+   }
+  },
+  "outer_pairs": 45,
+  "outer_pairs_of": 45
+ },
+ "order": {
+  "name_distance": [
+   0.49,
+   0.511
+  ],
+  "kind11_repairs": [
+   512,
+   512
+  ],
+  "example": "F80000000157E801",
+  "link_reach_words": 2040,
+  "links": {
+   "8": {
+    "stated": 12.3,
+    "needed": 7.8,
+    "layers": 5.2
+   },
+   "16": {
+    "stated": 28.9,
+    "needed": 20.0,
+    "layers": 9.2
+   },
+   "32": {
+    "stated": 61.2,
+    "needed": 43.8,
+    "layers": 15.9
+   },
+   "64": {
+    "stated": 123.0,
+    "needed": 92.4,
+    "layers": 29.7
+   },
+   "128": {
+    "stated": 252.0,
+    "needed": 187.3,
+    "layers": 59.1
+   }
+  },
+  "loop_found": true,
+  "recognise": {
+   "rank": {
+    "same": 100.0,
+    "one step added": 1.6,
+    "a quarter missing": 100.0,
+    "both": 1.2
+   },
+   "pair": {
+    "same": 100.0,
+    "one step added": 100.0,
+    "a quarter missing": 100.0,
+    "both": 100.0
+   },
+   "rank+pair": {
+    "same": 100.0,
+    "one step added": 100.0,
+    "a quarter missing": 100.0,
+    "both": 99.2
+   }
+  },
+  "recognise_trials": 250
+ },
+ "layouts": {
+  "free_forms": {
+   "1": 0,
+   "3": 0,
+   "9": 0,
+   "10": 0
+  },
+  "codex_bits_without_parity": 31,
+  "kinds_usable": 1022,
+  "kinds_with_sealed_bit": 510
+ },
+ "fingerprint": "7ac627827f32aa70",
+ "numpy": "2.6.0",
+ "python": "3.13.18"
+}

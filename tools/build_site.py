@@ -2,8 +2,8 @@
 """Build docs/assets/js/data.js from the results files.
 
 Every number the site shows comes from benchmarks/results/*/results.json,
-verification/results.json, research/links/experiments/results.json or the
-byte accounting in research/cryptographic/experiments/overhead.md. The twelve
+verification/results.json, research/links/experiments/results.json,
+research/plan-and-seal/results.json or the byte accounting in research/cryptographic/experiments/overhead.md. The twelve
 kernel layouts come from protocol/, the copy of SHD-CCP's files.
 
 Run from anywhere:  python tools/build_site.py
@@ -114,6 +114,7 @@ def main():
         "plan": {"noise": pnoise, "decoy": decoy, "length": length, "sizes": p["sizes"]},
         "checks": [{k: c[k] for k in keep} for c in v["checks"]],
         "linksChecks": [{k: c[k] for k in keep} for c in lk["checks"]],
+        "seal": J("research", "plan-and-seal", "results.json"),
         "overhead": overhead_tables(open(os.path.join(ROOT, "research", "cryptographic", "experiments",
                                                       "overhead.md"), encoding="utf-8").read()),
     }

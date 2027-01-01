@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step order, layout codes and the sealed frame · HYPER-CAP</title>
+<meta name="description" content="The open decisions in the SHD-CCP wire format: how to say one plan step comes before another, how a kernel layout gets a registered code, and a security header that fits in the same 128 bytes and repairs more damage, with the mathematics tested and run live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  /* Page-specific rules only: the flowchart, lane strips and the plan graph. */
+  .flow { display: grid; gap: 0; }
+  .frow { display: grid; grid-template-columns: minmax(0, 1.15fr) 92px minmax(0, 1fr); align-items: center; }
+  .fq, .fx { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; background: var(--panel-2); transition: border-color .2s, background .2s, opacity .2s; }
+  .fq { border-width: 2px; border-color: color-mix(in srgb, var(--cyan) 45%, transparent); }
+  .fq b, .fx b { display: block; font-size: 14.5px; line-height: 1.35; }
+  .fq span, .fx span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .fx { border-radius: 24px; border-color: color-mix(in srgb, var(--emerald) 50%, transparent); }
+  .fx.stop { border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
+  .farr { position: relative; height: 24px; font: 700 12px var(--mono); color: var(--muted); text-align: center; }
+  .farr::before { content: ""; position: absolute; left: 0; right: 7px; top: 50%; border-top: 2px solid currentColor; }
+  .farr::after { content: ""; position: absolute; right: 0; top: calc(50% - 4px); border: 5px solid transparent; border-left-color: currentColor; border-right-width: 0; }
+  .farr i { position: relative; font-style: normal; background: var(--bg-2); padding: 0 6px; }
+  .fdown { height: 34px; margin-left: 32px; border-left: 2px solid var(--muted); position: relative; font: 700 12px/30px var(--mono); color: var(--muted); padding-left: 10px; }
+  .fdown::after { content: ""; position: absolute; left: -6px; bottom: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+  .flow.traced .fq, .flow.traced .fx, .flow.traced .farr, .flow.traced .fdown { opacity: .36; }
+  .flow.traced .hit { opacity: 1; }
+  .flow .hit.fq, .flow .hit.fx { background: color-mix(in srgb, var(--cyan) 12%, var(--bg-2)); border-color: var(--cyan); }
+  .flow .hit.farr, .flow .hit.fdown { color: var(--cyan); }
+  .flow .hit.fdown { border-color: var(--cyan); }
+  @media (max-width: 720px) {
+    .frow { grid-template-columns: minmax(0, 1fr); }
+    .farr { height: 30px; text-align: left; margin-left: 60px; border-left: 2px solid currentColor; line-height: 26px; }
+    .farr::before { display: none; }
+    .farr::after { left: -6px; right: auto; top: auto; bottom: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+    .fx { margin-left: 40px; }
+    .fdown { margin-left: 18px; }
+  }
+  .strip { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; margin: 8px 0 4px; }
+  .strip i { font: 600 10.5px/32px var(--mono); text-align: center; border-radius: 5px; height: 32px; font-style: normal; color: var(--text); background: color-mix(in srgb, var(--cyan) 24%, transparent); border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent); overflow: hidden; }
+  .strip .h { background: color-mix(in srgb, var(--violet) 26%, transparent); border-color: color-mix(in srgb, var(--violet) 50%, transparent); }
+  .strip .x { background: color-mix(in srgb, var(--muted) 20%, transparent); border-color: var(--line-2); }
+  .strip .t { background: color-mix(in srgb, var(--amber) 28%, transparent); border-color: color-mix(in srgb, var(--amber) 60%, transparent); }
+  .strip .p { background: color-mix(in srgb, var(--emerald) 20%, transparent); border-color: color-mix(in srgb, var(--emerald) 45%, transparent); border-style: dashed; }
+  .strip .bad { background: color-mix(in srgb, var(--fail) 34%, transparent); border: 2px solid var(--fail); line-height: 30px; }
+  .strip button { all: unset; }
+  .opt { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .opt h3 { margin: 0; font-size: 15px; }
+  .opt p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); max-width: none; }
+  .verdicts { display: grid; gap: 10px; margin-top: 12px; }
+  .verdict { border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 10px; padding: 10px 12px; background: var(--panel-2); font-size: 13.5px; }
+  .verdict b { display: block; }
+  .verdict.ok { border-left-color: var(--pass); } .verdict.no { border-left-color: var(--fail); }
+  #dag { width: 100%; height: auto; display: block; min-width: 620px; }
+  #dag text { font: 600 12px var(--sans); fill: var(--text); }
+  .linklist { display: flex; flex-wrap: wrap; gap: 6px; }
+  .linklist button { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 9px; min-height: 34px; cursor: pointer; font-size: 12.5px; }
+  .linklist button.implied { border-style: dashed; color: var(--muted); }
+  .linklist button:hover { border-color: var(--fail); }
+  .cubes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
+  .cubes figure { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .cubes svg { display: block; width: 100%; height: 130px; }
+  .cubes b { display: block; font-size: 14.5px; }
+  th.r, td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.pick { background: color-mix(in srgb, var(--emerald) 10%, transparent); }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="wrap section">
+
+  <section class="panel glow">
+    <p class="eyebrow">Open decisions</p>
+    <h1>Step order, layout codes, and a <span style="color:var(--cyan)">security header that also repairs</span></h1>
+    <p class="lede">The security tag can take the place of a parity word the frame no longer needs. The frame stays 128
+      bytes, still carries 512 bits of words, resists forgery, and repairs up to 6 corrupted lanes of 16 instead
+      of 3. Step order and two of the three missing layout codes can be settled by registering new Kinds, with no thirteenth layout.</p>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat e"><div class="k">Corrupted lanes repaired</div><div class="v-num">3 &rarr; 6</div><div class="d">of 16, with nothing marking which are bad <span class="tag t-CHECKED">CHECKED</span></div></div>
+      <div class="stat"><div class="k">Cost of the security tag</div><div class="v-num">0 bytes</div><div class="d">it replaces the envelope's XOR word</div></div>
+      <div class="stat v"><div class="k">Words per frame</div><div class="v-num">8 = 8&sup3; bits</div><div class="d">512 bits, one 8&times;8&times;8 cube</div></div>
+      <div class="stat a"><div class="k">New layouts needed</div><div class="v-num">0</div><div class="d">three new Kinds and one flag bit</div></div>
+    </div>
+    <div class="toc">
+      <a class="btn" href="#decide">What to decide</a><a class="btn" href="#order">1. Step order</a><a class="btn" href="#codes">2. Layout codes</a>
+      <a class="btn" href="#seal">3. Security header</a><a class="btn" href="#growth">4. Cubes and growth</a><a class="btn" href="#limits">Limits</a>
+    </div>
+  </section>
+
+  <section class="section" id="decide">
+    <h2>Five decisions, and what was chosen</h2>
+    <p>Hermes chose every recommendation below on 1 January 2027. <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a> added them to the standard the same day,
+      with reference code and tests. Other systems still have to adopt these codes.</p>
+    <div class="panel scroll-x"><table class="stack">
+      <thead><tr><th>Decision</th><th>Chosen</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><strong>How to say &ldquo;before&rdquo;</strong></td><td>Kind 11, <code>ORDER_LINKS</code>, using layout 12</td><td>No new bits. Each link still repairs a flipped bit, and adding a step leaves the other links' meaning alone</td></tr>
+        <tr><td><strong>Layout 8, RFC 01 tile</strong></td><td>No code yet</td><td>What each Form puts in its 52 open bits is not settled, so a reader could not use the code</td></tr>
+        <tr><td><strong>Layout 9, Verse tile</strong></td><td>Kind 12, <code>BIBLE_VERSE_ADDRESS</code></td><td>It is written today, has a validator, and already uses that name</td></tr>
+        <tr><td><strong>Layout 10, Owl codex packet</strong></td><td>Kind 13, <code>OWL_CODEX_PACKETS</code></td><td>It is written today. Its parity bit covers only half the word, so the Kind must not promise single-bit repair</td></tr>
+        <tr><td><strong>Security header</strong></td><td>The top bit of the Kind means &ldquo;sealed&rdquo;</td><td>Every Kind gets a secure form at once: sealed Kind 9 is 521. It leaves 510 Kinds to assign</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="section" id="order">
+    <p class="eyebrow">Part 1</p>
+    <h2>Store which step must come before which, not step numbers</h2>
+    <p>A step number looks simpler, but one added step changes every number after it. In the test below, adding a single
+      early step made numbered plans almost unrecognisable, while plans stored as &ldquo;this before that&rdquo; were
+      still found every time.</p>
+
+    <div class="panel">
+      <h3>Finding the right plan among 100 that use the same 16 steps in different orders</h3>
+      <div class="bars" id="orderBars"></div>
+      <p class="note" style="margin-top:10px">4,096-bit hypervectors, <span id="orderTrials"></span> trials, five seeds, synthetic plans. The added step went into one of the first four places.
+        Guessing would score 1%. <span class="tag t-MEASURED">MEASURED</span></p>
+    </div>
+
+    <h3 style="margin-top:26px">What to think about before fixing an order</h3>
+    <div class="panel scroll-x"><table class="stack">
+      <thead><tr><th>Question</th><th>Why it matters</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Is it a need or a habit?</strong></td><td>&ldquo;Cannot start until&rdquo; limits every future plan. &ldquo;Usually done first&rdquo; should not</td><td>Needs: REQUIRES in Kind 10. Sequence only: an order link</td></tr>
+        <tr><td><strong>Can steps run at the same time?</strong></td><td>A numbered list forces an order that may not exist and hides time savings</td><td>Link only the pairs that matter. Unlinked steps are free to overlap</td></tr>
+        <tr><td><strong>Who says so?</strong></td><td>The planned order, the order seen in logs and the order a source claims can all differ, and a deceiver can fake a timestamp</td><td>Keep them in separate segments, so a bad source can be withdrawn by itself</td></tr>
+        <tr><td><strong>Whose clock?</strong></td><td>Two cells' clocks disagree, so times can put an effect before its cause</td><td>Exchange order, not times. Use a time only within one clock</td></tr>
+        <tr><td><strong>Is there a loop?</strong></td><td>A before B before A can never be carried out. It can appear when two cells' links are merged</td><td>Check on every merge and refuse the newest link. Write a repeated step as two steps</td></tr>
+        <tr><td><strong>Is it &ldquo;both&rdquo; or &ldquo;either&rdquo;?</strong></td><td>Two links into a step mean both must finish. Links cannot say &ldquo;either one is enough&rdquo;</td><td>Give each alternative its own branch of the plan</td></tr>
+        <tr><td><strong>Does it need a wait or a deadline?</strong></td><td>&ldquo;Before&rdquo; says nothing about how long, or about steps that overlap</td><td>Carry durations and deadlines as separate values. Do not hide them in the link's amount</td></tr>
+        <tr><td><strong>Can it be undone?</strong></td><td>Checks and backups lose their value if they drift after the step that cannot be reversed</td><td>Link every check to the irreversible step it protects</td></tr>
+        <tr><td><strong>How sure is it?</strong></td><td>A guess treated as a rule removes good plans</td><td>Put confidence in the link's amount, 0.1 to 100%</td></tr>
+        <tr><td><strong>Will the plan change?</strong></td><td>Replanning adds and removes steps constantly</td><td>Compare plans by their links. Recompute step numbers for display only</td></tr>
+        <tr><td><strong>Does the order touch the step's name?</strong></td><td>A tile's 64 bits seed its hypervector. Changing its <code>step_index</code> changes <span id="nameDist"></span> of the vector's bits, so it becomes a different symbol</td><td>Keep <code>step_index</code> at 0 in names. Put order outside the tile</td></tr>
+        <tr><td><strong>Can the link still find its steps?</strong></td><td>Links point to positions. With one envelope per frame, a link reaches back 255 frames, or 2,040 words</td><td>Send links close to their steps, and rewrite them if words are inserted</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:26px">Ways to write it in 64-bit words</h3>
+    <div class="panel scroll-x"><table class="stack">
+      <thead><tr><th>Option</th><th>Parallel steps</th><th>Survives an added step</th><th>Repairs a flipped bit</th><th>Problem</th></tr></thead>
+      <tbody>
+        <tr class="pick"><td><strong>New Kind 11 on layout 12</strong> (chosen)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Needs a loop check</td></tr>
+        <tr><td>REQUIRES in Kind 10</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Works today, but turns every habit into a need</td></tr>
+        <tr><td>A 25th style, BEFORE</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Changes the fixed set of 24 styles and every reader of it</td></tr>
+        <tr><td>Carrier Sequence, one segment per stage</td><td>Within a stage</td><td>No, it renumbers</td><td>Depends on the Kind</td><td>Says which stage, not which step. Sequence already counts segments</td></tr>
+        <tr><td><code>step_index</code> in layout 1</td><td>Yes</td><td>No, it renumbers</td><td>No</td><td>16 values, and it changes the symbol's name</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">
+      <h4>The rule for Kind 11</h4>
+      <p style="margin:0">Each word is a layout 12 style link. <code>from</code> finishes before <code>to</code> starts. The style is always
+        LINKS (10), because order alone claims no cause. <code>amount</code> is confidence. A set of links with a loop is refused.
+        The existing packer writes these words unchanged, and the existing envelope repaired <span id="k11"></span> single-bit flips.
+        <span class="tag t-CHECKED">CHECKED</span></p>
+    </div>
+
+    <h3 style="margin-top:26px">Try it: build an order</h3>
+    <div class="panel">
+      <div class="controls">
+        <span class="ctl"><label for="la">Add</label><select id="la"></select></span>
+        <span class="ctl"><label for="lb">before</label><select id="lb"></select></span>
+        <button class="btn primary" id="addLink" type="button">Add link</button>
+        <button class="btn" id="loopLink" type="button">Try to make a loop</button>
+        <button class="btn" id="resetLinks" type="button">Reset</button>
+      </div>
+      <div class="scroll-x" style="margin-top:12px"><svg id="dag" role="img" aria-label="Plan steps arranged by the earliest stage in which each can start"></svg></div>
+      <p class="readout" id="dagOut" aria-live="polite"></p>
+      <h4>Links (select one to remove it)</h4>
+      <div class="linklist" id="links"></div>
+      <h4 style="margin-top:14px">Needed links as Kind 11 words</h4>
+      <pre id="linkWords" style="margin:0"></pre>
+    </div>
+    <p class="note" style="margin-top:10px">A dashed link is already implied by others and need not be sent. In random plans, dropping implied links removed
+      <span id="implied"></span> of them, without changing when any step could start.</p>
+  </section>
+
+  <section class="section" id="codes">
+    <p class="eyebrow">Part 2</p>
+    <h2>How a layout gets a code it can travel under</h2>
+    <p>A frame's header names a Kind, and the Kind tells the reader which layout to use. The word cannot say so itself: each
+      registered word Kind tested here already uses all 16 Form values, so none is left over to mark layouts 8, 9 or 10.
+      Follow the chart for anything new, or trace one of the open cases.</p>
+
+    <div class="panel">
+      <div class="controls" style="margin-bottom:16px">
+        <span class="ctl">Trace</span>
+        <span class="seg" id="trace">
+          <button type="button" data-c="8" aria-pressed="false">Layout 8, RFC 01</button>
+          <button type="button" data-c="9" aria-pressed="false">Layout 9, Verse</button>
+          <button type="button" data-c="10" aria-pressed="false">Layout 10, Owl codex</button>
+          <button type="button" data-c="o" aria-pressed="false">Step order</button>
+          <button type="button" data-c="" aria-pressed="true">Show all</button>
+        </span>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="callout" id="traceOut" aria-live="polite" style="margin-bottom:0"></div>
+    </div>
+
+    <h3 style="margin-top:26px">The registry now</h3>
+    <div class="panel scroll-x"><table class="stack">
+      <thead><tr><th>Kind</th><th>Sealed</th><th>Name</th><th>Layout</th><th>Repairs a flipped bit by itself</th><th>Status</th></tr></thead>
+      <tbody id="reg"></tbody>
+    </table></div>
+    <p class="note" style="margin-top:10px">Kinds 5, 6 and 7 stay held for <code>SCRIPTURE_REF</code>, <code>SCRIPTURE_OVERLAY</code> and <code>CONTEXT_RECORD</code>.
+      Kinds 0 and 1023 are reserved, so Kind 511 cannot have a sealed form.</p>
+  </section>
+
+  <section class="section" id="seal">
+    <p class="eyebrow">Part 3</p>
+    <h2>The security wrapping works best as a flag in the header, not as a layout</h2>
+    <p>A keyed tag is a 64-bit number that only someone with the shared key can compute. The two
+      obvious places for it cost space. A third costs nothing: the envelope's last word, which is the XOR of everything before it. Inside a
+      frame, the Reed&ndash;Solomon lanes already find and repair damage, so that word repeats work. The reader can
+      recompute it after opening the frame and hand on a standard SHD-CCP envelope.</p>
+
+    <div class="panel" id="options"></div>
+
+    <div class="cols-2" style="margin-top:16px">
+      <div class="panel">
+        <h3>As a header, a layout or a code?</h3>
+        <ul class="clean">
+          <li><strong>Code: yes.</strong> One bit of the 10-bit Kind says &ldquo;the last data lane is a tag&rdquo;. A reader that
+            does not know it sees an unregistered Kind and stops, which is the safe failure.</li>
+          <li><strong>Header: yes, the one already there.</strong> Layout 7 needs no new field. Its 16-bit Sequence is the low part
+            of a 48-bit frame number. Both ends count the rest, as
+            <a href="https://www.rfc-editor.org/rfc/rfc3711#section-3.3.1">secure voice and video calls do (RFC 3711)</a>, and the
+            tag covers all 48 bits. A receiver that refuses numbers it has already accepted stops replays, for 0 extra bytes.</li>
+          <li><strong>Layout: no.</strong> The set of twelve is closed, and a 4-bit Form ID inside the tag would make it 16 times
+            easier to guess and tell the reader nothing.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Where the signature goes</h3>
+        <p>A post-quantum FN-DSA-512 signature is 666 bytes, over five frames long. Sign the session key once, then tag every frame with it.
+          Over 1,000 frames that adds 0.67 bytes a frame.</p>
+        <p>A tag proves the frame came from someone with the key. It does not prove which member of a group sent it, so each
+          pair or sender needs its own key if a cell may be lying.</p>
+        <p class="note" style="margin:0">FN-DSA was still a draft when last checked (1 January 2027: no notice of a final FIPS 206 found). Encrypting the eight words as
+          well would add no bytes, because the tag already does the checking. That has not been built here.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px">Why a security tag repairs more</h3>
+    <p>With 6 repair lanes, the decoder can rebuild any 6 lanes once it knows which are bad. Finding them is the hard part.
+      Read one byte column at a time, it can be sure of only 3. Reading all eight columns together finds
+      <a href="https://arxiv.org/abs/cs/0610074">up to 5 in most cases</a>. With a key, the decoder can try every set of suspect lanes
+      and keep the one whose tag matches, which reaches all 6. Using a cryptographic check to
+      <a href="https://web.eecs.umich.edu/~cpeikert/pubs/mpsw.pdf">correct past the usual limit</a> is an established result
+      (Micali, Peikert, Sudan and Wilson).</p>
+    <div class="panel">
+      <div class="controls">
+        <span class="ctl"><label for="nbad">Corrupted lanes</label><input type="range" id="nbad" min="0" max="7" value="5"><span class="val" id="nbadV">5</span></span>
+        <button class="btn primary" id="hit" type="button">Corrupt and repair again</button>
+        <button class="btn violet" id="forge" type="button">Run a targeted forgery</button>
+      </div>
+      <p class="note" style="margin:12px 0 0" id="hitNote"></p>
+      <div class="strip" id="hitStrip" aria-label="The sixteen lanes as received"></div>
+      <div class="verdicts cols" id="verdicts" aria-live="polite"></div>
+      <p class="note" style="margin:12px 0 0">Live in your browser: real GF(256) arithmetic and a real SipHash-2-4 tag, matched byte for byte to the Python.</p>
+    </div>
+
+    <div class="cols-2" style="margin-top:16px">
+      <div class="panel scroll-x">
+        <h3>Corrupted lanes repaired every time</h3>
+        <table><thead><tr><th>Words in the frame</th><th class="r">Repair lanes</th><th class="r">Today</th><th class="r">Columns together</th><th class="r">Sealed</th><th class="r">Best forgery odds</th></tr></thead><tbody id="rates"></tbody></table>
+        <p class="note" style="margin-top:10px">Random damage, 20 to 200 trials a row, no wrong repair accepted. The odds are per frame, and allow for
+          every set of lanes the decoder tries. <span class="tag t-CHECKED">CHECKED</span></p>
+      </div>
+      <div class="panel">
+        <h3>What went wrong in testing, and the fix</h3>
+        <ul class="clean">
+          <li><strong>Reading columns together is not enough alone.</strong> With one flipped bit in each of 4 lanes, all in one byte column, it
+            repaired <span id="oc4"></span>. With 5 lanes it repaired <span id="oc5"></span>. The sealed frame repaired every one.</li>
+          <li><strong>A forger can steer an unkeyed decoder.</strong> By altering 4 chosen lanes, a forger made it &ldquo;repair&rdquo; the
+            frame into false data in <span id="fooled"></span> tries. The sealed frame recovered the true data every time.</li>
+          <li><strong>The frame number can slip.</strong> If more than about 32,767 frames in a row are lost, the two counters disagree and frames are
+            refused until the cells resynchronise. Resend the full frame number when a link comes back.</li>
+          <li><strong>Trying every set costs time.</strong> A frame that cannot be repaired costs 14,893 attempts. Limit that search per sender, or an attacker can keep a cell busy with junk.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="growth">
+    <p class="eyebrow">Part 4</p>
+    <h2>Keeping the tag in the XOR word's place is what keeps the cubes whole</h2>
+    <p>1,024 bits is not a cube: no whole number cubed gives it. It is exactly two 8&times;8&times;8 cubes. Eight lanes of words make the data cube. The header, tag
+      and six repair lanes make the guard cube. A tag that took a word's lane would leave 448 bits, which is not a cube, and
+      the pattern would break at every larger size.</p>
+    <div class="cubes" id="cubes"></div>
+    <p class="note" style="margin-top:10px">Each step up is eight of the cube before it. The mapping from bit position to cube position was checked one to one up to 32&sup3;. <span class="tag t-CHECKED">CHECKED</span></p>
+
+    <h3 style="margin-top:26px">How repair holds up as the network grows</h3>
+    <p>Here the network means the hypervector memory: its vectors, plans and links, stored or sent as frames. Each frame heals itself however large the
+      network is. But with more frames, a rare failure becomes likely somewhere. So each group of eight data frames also needs a few
+      repair frames, and that number grows slowly.</p>
+    <div class="panel">
+      <div class="controls">
+        <span class="ctl"><label for="lvl">Size</label><input type="range" id="lvl" min="1" max="12" value="6"><span class="val" id="lvlV" style="min-width:9em"></span></span>
+        <span class="ctl"><label for="q">Lanes corrupted</label><input type="range" id="q" min="1" max="20" value="5"><span class="val" id="qV"></span></span>
+      </div>
+      <div class="stats" id="growOut" style="margin-top:14px" aria-live="polite"></div>
+      <p class="note" style="margin:12px 0 0">Calculated from the repair limits above, assuming each lane fails independently. Real faults come in bursts, so spread a group's
+        frames across devices or links. <span class="tag t-ESTIMATE">ESTIMATE</span> Rebuilding any 2 lost frames from 2 repair frames was run: <span id="outer"></span> pairs exact.</p>
+    </div>
+    <p style="margin-top:14px">At 5% corruption, 2 repair frames per group are enough from 32,768 frames up to 134 million. A larger store needs 3.</p>
+
+    <h3 style="margin-top:26px">What runs out first</h3>
+    <div class="panel scroll-x"><table class="stack">
+      <thead><tr><th>Limit</th><th>Reached at</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>How far back a link reaches</td><td>255 frames, 2,040 words</td><td>Keep links near their steps. Split large plans into subplans</td></tr>
+        <tr><td>16-bit Sequence</td><td>65,536 frames, 4 MiB of words</td><td>Use the 48-bit frame number. Only its low 16 bits are sent</td></tr>
+        <tr><td>Facts in one hypervector</td><td>Accuracy falls at 512 similar facts</td><td>One vector per subgraph, not one for the whole network</td></tr>
+        <tr><td>Frames under one key</td><td>2<sup>48</sup></td><td>Start a new session key well before then</td></tr>
+        <tr><td>Cube address, layout 4</td><td>18 levels, 2<sup>54</sup> frames, 1 EiB of words</td><td>Not a practical limit</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">
+      <h4>Hypervectors fit the same cubes</h4>
+      <p style="margin:0">An 8,192-bit hypervector is 16 data cubes, one per frame. Losing a whole frame costs 512 of its 8,192 positions, not the vector.
+        Keep widths to multiples of 512 bits, and a wider network only adds frames.</p>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>What this does not show</h2>
+    <div class="panel"><ul class="clean">
+      <li><strong>Only the reference code can read these frames so far.</strong> The Kinds and the sealed bit came into the standard with <a href="https://github.com/BioChainAI/SHD-CCP/pull/21">SHD-CCP pull request 21</a>. Other repositories still need to adopt them.</li>
+      <li><strong>It has had no outside security review.</strong> SipHash-2-4 is used because its published test vector proves the code is right. AES-CMAC or HMAC would fit in the same 8 bytes.</li>
+      <li><strong>Speed was not measured on target hardware.</strong> Ordinary frames verify on the first try. Only badly damaged ones need a search.</li>
+      <li><strong>Seven corrupted lanes cannot be repaired.</strong> Ten good lanes are needed to rebuild ten. A sealed frame refuses it instead of guessing.</li>
+      <li><strong>The plans and damage are synthetic.</strong> The 1% result for step numbers is for a step added near the start. Later additions do less harm.</li>
+    </ul>
+    <p class="note" style="margin:0">Rerun: <code>python research/plan-and-seal/seal_checks.py</code>, about a minute. Fingerprint <code id="fp"></code>.
+      Source: <a href="https://github.com/BioChainAI/hyper-cap/tree/main/research/plan-and-seal">research/plan-and-seal</a>.</p></div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shdccp.js"></script>
+<script src="assets/js/chrome.js" data-page="decisions.html" defer></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SHD, R = window.HCDATA.seal, $ = function (id) { return document.getElementById(id); };
+  var pct = function (v) { return v.toFixed(v === 100 ? 0 : 1) + "%"; };
+
+  /* ---------------- measured figures ---------------- */
+  var rec = R.order.recognise;
+  $("orderBars").innerHTML = [["Step numbers, plan unchanged", "rank", "same"], ["Before-links, plan unchanged", "pair", "same"],
+    ["Step numbers, one step added", "rank", "one step added"], ["Before-links, one step added", "pair", "one step added"],
+    ["Before-links, step added and a quarter missing", "pair", "both"]].map(function (r) {
+      var v = rec[r[1]][r[2]];
+      return '<div class="bar' + (r[1] === "pair" ? " hl" : "") + '"><span>' + r[0] + '</span><div class="track"><div class="fill" style="width:' + v + '%"></div></div><em>' + pct(v) + "</em></div>";
+    }).join("");
+  $("orderTrials").textContent = R.order.recognise_trials;
+  $("nameDist").textContent = "about " + Math.round(100 * (R.order.name_distance[0] + R.order.name_distance[1]) / 2) + "%";
+  $("k11").textContent = R.order.kind11_repairs[0] + " of " + R.order.kind11_repairs[1];
+  var im = Object.keys(R.order.links).map(function (n) { var l = R.order.links[n]; return Math.round(100 * (1 - l.needed / l.stated)); });
+  $("implied").textContent = Math.min.apply(0, im) + " to " + Math.max.apply(0, im) + "%";
+  $("oc4").textContent = R.codes.one_column[4].joint + " of " + R.codes.one_column[4].trials;
+  $("oc5").textContent = R.codes.one_column[5].joint + " of " + R.codes.one_column[5].trials;
+  $("fooled").textContent = R.attack.unkeyed_fooled + " of " + R.attack.trials;
+  $("outer").textContent = R.growth.outer_pairs + " of " + R.growth.outer_pairs_of;
+  $("fp").textContent = R.fingerprint;
+  function best(rows, how) { return Object.keys(rows).filter(function (t) { return rows[t][how] === rows[t].trials; }).map(Number).reduce(function (a, b) { return Math.max(a, b); }, 0); }
+  $("rates").innerHTML = ["10", "12", "14"].map(function (k) {
+    var r = R.rates[k];
+    return "<tr" + (k === "10" ? ' class="pick"' : "") + "><td>" + r.words + " (" + 64 * r.words + ' bits)</td><td class="r">' + r.parity + '</td><td class="r">' + best(r.rows, "half") + '</td><td class="r">' +
+      best(r.rows, "joint") + '</td><td class="r"><strong>' + best(r.rows, "keyed") + '</strong></td><td class="r">1 in 2<sup>' + Math.floor(-r.forge_log2) + "</sup></td></tr>";
+  }).join("");
+
+  /* ---------------- step order lab ---------------- */
+  var STEPS = ["Confirm report", "Back up settings", "Warn operators", "Isolate service", "Replace keys", "Apply fix", "Test service", "Restore service"];
+  var START = [[0, 2], [0, 3], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [1, 5]], links = START.slice();
+  ["la", "lb"].forEach(function (id, j) { $(id).innerHTML = STEPS.map(function (s, i) { return '<option value="' + i + '"' + (i === (j ? 4 : 1) ? " selected" : "") + ">" + s + "</option>"; }).join(""); });
+  function stages(E) {
+    var left = STEPS.map(function (_, i) { return i; }), lay = {}, d = 0;
+    while (left.length) {
+      var now = left.filter(function (s) { return !E.some(function (e) { return e[1] === s && left.indexOf(e[0]) >= 0; }); });
+      if (!now.length) return null;
+      now.forEach(function (s) { lay[s] = d; }); d++;
+      left = left.filter(function (s) { return now.indexOf(s) < 0; });
+    }
+    return lay;
+  }
+  function reaches(E, a, b) {
+    var st = [a], seen = {};
+    while (st.length) { var c = st.pop(); if (c === b) return true; if (!seen[c]) { seen[c] = 1; E.forEach(function (e) { if (e[0] === c) st.push(e[1]); }); } }
+    return false;
+  }
+  function addLink(a, b) {
+    if (a === b) return "A step cannot come before itself.";
+    if (links.some(function (e) { return e[0] === a && e[1] === b; })) return "That link is already there.";
+    if (reaches(links, b, a)) return "Refused: “" + STEPS[a] + "” before “" + STEPS[b] + "” would make a loop, because “" + STEPS[b] + "” already comes first.";
+    links.push([a, b]); return "";
+  }
+  function drawOrder(msg) {
+    var lay = stages(links), n = 1 + Math.max.apply(0, Object.keys(lay).map(function (k) { return lay[k]; })), W = Math.max(620, n * 160), H = 210, pos = {}, bw = 128;
+    for (var d = 0; d < n; d++) {
+      var col = STEPS.map(function (_, i) { return i; }).filter(function (i) { return lay[i] === d; });
+      col.forEach(function (i, j) { pos[i] = [(d + .5) * W / n, 30 + (j + .5) * (H - 40) / col.length]; });
+    }
+    var implied = function (e) { return reaches(links.filter(function (x) { return x !== e; }), e[0], e[1]); };
+    var svg = '<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--cyan)"/></marker></defs>';
+    for (d = 0; d < n; d++) svg += '<text x="' + (d + .5) * W / n + '" y="14" text-anchor="middle" style="fill:var(--muted);font-weight:500">Stage ' + (d + 1) + "</text>";
+    links.forEach(function (e) {
+      var a = pos[e[0]], b = pos[e[1]], x1 = a[0] + bw / 2, x2 = b[0] - bw / 2 - 2, m = (x1 + x2) / 2, far = lay[e[1]] - lay[e[0]] > 1, bow = far ? (a[1] + b[1] > 230 ? 198 : 26) : null;
+      svg += '<path d="M' + x1 + " " + a[1] + "C" + (far ? x1 + 40 : m) + " " + (far ? bow : a[1]) + " " + (far ? x2 - 40 : m) + " " + (far ? bow : b[1]) + " " + x2 + " " + b[1] + '" fill="none" stroke="var(--cyan)" stroke-width="1.6" marker-end="url(#ar)"' + (implied(e) ? ' stroke-dasharray="4 4" opacity=".55"' : "") + "/>";
+    });
+    STEPS.forEach(function (s, i) {
+      svg += '<rect x="' + (pos[i][0] - bw / 2) + '" y="' + (pos[i][1] - 16) + '" width="' + bw + '" height="32" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="' + pos[i][0] + '" y="' + (pos[i][1] + 4) + '" text-anchor="middle">' + s + "</text>";
+    });
+    $("dag").setAttribute("viewBox", "0 0 " + W + " " + H); $("dag").innerHTML = svg;
+    var need = links.filter(function (e) { return !implied(e); }), fr = Math.ceil(need.length / 8);
+    $("dagOut").innerHTML = (msg ? '<span class="bad">' + msg + "</span><br>" : "") + "<b>" + STEPS.length + "</b> steps in <b>" + n + "</b> stages. <b>" + need.length + "</b> of " + links.length + " links are needed: <b>" + 8 * need.length + "</b> bytes, " + fr + (fr === 1 ? " frame." : " frames.");
+    $("links").innerHTML = links.map(function (e, i) { return '<button type="button" data-i="' + i + '"' + (implied(e) ? ' class="implied"' : "") + ' aria-label="Remove: ' + STEPS[e[0]] + " before " + STEPS[e[1]] + '">' + STEPS[e[0]] + " &rarr; " + STEPS[e[1]] + "</button>"; }).join("");
+    $("linkWords").textContent = need.map(function (e) { return S.hex64(S.pack("style-link", { from: e[0], to: e[1], style: 10, on: 1, amount: 1000, back: 1 })).slice(2) + "  " + STEPS[e[0]] + " before " + STEPS[e[1]]; }).join("\n") || "No links: every step can start at once.";
+  }
+  $("addLink").onclick = function () { drawOrder(addLink(+$("la").value, +$("lb").value)); };
+  $("loopLink").onclick = function () { var e = links[links.length - 1]; drawOrder(e ? addLink(e[1], e[0]) : "Add a link first."); };
+  $("resetLinks").onclick = function () { links = START.slice(); drawOrder(); };
+  $("links").onclick = function (e) { var b = e.target.closest("button"); if (b) { links.splice(+b.dataset.i, 1); drawOrder(); } };
+  drawOrder();
+
+  /* ---------------- decision flowchart ---------------- */
+  var Q = [
+    ["Does a registered Kind already read it correctly?", "Same layout, same meaning, same rules", "Yes", "Use that Kind", "Einstein tiles go under 9, Blackwell words under 3", 0, "No"],
+    ["Does one of the twelve layouts fit it as it stands?", "No field renamed, widened or moved", "No", "Use the closest open layout, or several words", "Then start again from the top. There is no layout 13", 1, "Yes"],
+    ["Does a program write these words today?", "A planned use does not count", "No", "Wait. Do not register yet", "An unused code is a promise nobody has tested", 1, "Yes"],
+    ["Are the meaning of every field and some test words published?", "Another team must be able to read it without asking", "No", "Publish the rules first", "Include at least one word that must be refused", 1, "Yes"],
+    ["Does every word have even parity over all 64 bits?", "Parity over part of the word is a No", "Yes", "Register it with row parity on", "The envelope can repair one flipped bit by itself", 0, "No"]
+  ];
+  var END = ["Register it with row parity off", "The envelope only detects a flipped bit. A full frame still repairs it"];
+  var CASE = {
+    "8": [[1, 1, 1, 0], "<strong>Layout 8 stops at question 4.</strong> Codecs for it exist and its Form and South Halo are fixed, but what each Form puts in the other 52 bits is still open in RFC 01, and the working tiles that follow it are layout 1, sent under Kind 9. Once one Form's fields are settled, give that use its own code."],
+    "9": [[1, 1, 1, 1, 1], "<strong>Layout 9 gets Kind 12, row parity off.</strong> The reader in Ebayednoob already calls it <code>BIBLE_VERSE_ADDRESS</code> and refuses malformed words. Whether it adopts parity at bit 59 is a separate open decision there. If it does, such tiles need a new Kind with row parity on."],
+    "10": [[1, 1, 1, 1, 1], "<strong>Layout 10 gets Kind 13, row parity off.</strong> Owl Academy's program writes it. Its parity bit covers the quaternion only: " + R.layouts.codex_bits_without_parity + " of the 64 bits, including the Form ID and scaler, have no check."],
+    "o": [[1, 1, 1, 1, 2], "<strong>Step order gets Kind 11, row parity on.</strong> Kind 10 has the right layout but no style that means only &ldquo;before&rdquo;. This page writes the words and states the rules, so questions 3 and 4 are met."]
+  };
+  $("flow").innerHTML = Q.map(function (q, i) {
+    return '<div class="frow"><div class="fq" data-q="' + i + '"><b>' + (i + 1) + ". " + q[0] + "</b><span>" + q[1] + '</span></div><div class="farr" data-a="' + i + '"><i>' + q[2] + '</i></div><div class="fx' + (q[5] ? " stop" : "") + '" data-x="' + i + '"><b>' + q[3] + "</b><span>" + q[4] + '</span></div></div><div class="fdown" data-d="' + i + '">' + q[6] + "</div>";
+  }).join("") + '<div class="frow"><div class="fx" data-end="1"><b>' + END[0] + "</b><span>" + END[1] + "</span></div></div>";
+  function trace(c) {
+    document.querySelectorAll("#trace button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === c); });
+    var F = $("flow"), hit = function (s) { var e = F.querySelector(s); if (e) e.classList.add("hit"); };
+    F.querySelectorAll(".hit").forEach(function (e) { e.classList.remove("hit"); });
+    F.classList.toggle("traced", !!c);
+    if (!c) { $("traceOut").innerHTML = "After registering, every Kind below 511 has a sealed form at once: add 512. See part 3."; return; }
+    var path = CASE[c][0];                 // 1 = carry on down, 0 or 2 = take the exit on the right
+    path.forEach(function (v, i) { hit('[data-q="' + i + '"]'); if (v === 1) hit('[data-d="' + i + '"]'); else { hit('[data-a="' + i + '"]'); hit('[data-x="' + i + '"]'); } });
+    if (path.length === 5 && path[4] === 1) hit("[data-end]");
+    $("traceOut").innerHTML = CASE[c][1];
+  }
+  $("trace").onclick = function (e) { var b = e.target.closest("button"); if (b) trace(b.dataset.c); };
+  trace("");
+  var P = '<a href="https://github.com/BioChainAI/SHD-CCP/pull/21">New, 1 January 2027</a>', layoutsOf = {};
+  Object.keys(S.LAYOUTS).forEach(function (id) { S.LAYOUTS[id].kinds.forEach(function (k) { (layoutsOf[k] = layoutsOf[k] || []).push(S.LAYOUTS[id].number); }); });
+  $("reg").innerHTML = Object.keys(S.KINDS).filter(function (k) { return layoutsOf[k] && k !== "2"; }).map(function (k) {
+    return [k, +k + 512, S.KINDS[k], layoutsOf[k].length > 2 ? layoutsOf[k][0] + " to " + layoutsOf[k][layoutsOf[k].length - 1] : layoutsOf[k].join(", "), k === "3" || k === "10" || k === "11" ? "Yes" : "No", +k > 10 ? P : "Registered earlier"];
+  }).concat([[11, 523, "ORDER_LINKS", "12", "Yes", P], [12, 524, "BIBLE_VERSE_ADDRESS", "9", "No", P], [13, 525, "OWL_CODEX_PACKETS", "10", "No", P]].filter(function (r) { return !S.KINDS[r[0]]; })).map(function (r) {
+    return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td><code>" + r[2] + "</code></td><td>" + r[3] + "</td><td>" + r[4] + "</td><td>" + r[5] + "</td></tr>";
+  }).join("");
+
+  /* ---------------- placing the tag ---------------- */
+  function strip(s, bad) {
+    var w = 0, p = 0;
+    return s.split("").map(function (c, i) { return '<i class="' + c + (bad && bad.indexOf(i) >= 0 ? " bad" : "") + '">' + ({ h: "H", x: "&oplus;", t: "TAG", w: "W" + (c === "w" ? ++w : ""), p: "R" + (c === "p" ? ++p : "") })[c] + "</i>"; }).join("");
+  }
+  var Z = R.sizes;
+  $("options").innerHTML = [
+    ["Today: no security", "hwwwwwwwwxpppppp", Z.today, "The repair lanes stop accidents. Anyone who knows the format can forge a frame."],
+    ["Tag outside the frame", "hwwwwwwwwxpppppp", Z.mac_outside, "12 extra bytes for a tag and counter. The packet is no longer 128 bytes, and the tag itself has no repair lanes."],
+    ["Tag in a word's lane", "hwwwwwwwtxpppppp", Z.tag_lane, "Fits in 128 bytes, but loses an eighth of the words and breaks the 512-bit cube."],
+    ["Tag replaces the XOR word (chosen)", "hwwwwwwwwtpppppp", Z.tag_for_xor, "Same size, same words, and the tag is protected by the repair lanes."]
+  ].map(function (o) {
+    return '<div class="opt"><h3>' + o[0] + '</h3><div class="strip">' + strip(o[1]) + "</div><p><strong>" + o[2].wire + " bytes, " + o[2].bits + " bits of words, " + (100 * o[2].rate).toFixed(0) + "% useful.</strong> " + o[3] + "</p></div>";
+  }).join("") + '<p class="note" style="margin:12px 0 0">H header, W word, &oplus; XOR word, R repair lane. A header with the &ldquo;sealed&rdquo; bit set is otherwise the same header.</p>';
+
+  /* ---------------- live repair ---------------- */
+  var KEY = R.codes.golden.key.match(/../g).map(function (h) { return parseInt(h, 16); }), INDEX = R.codes.golden.index, G10 = S.generator(10, 6);
+  var FRAME = S.sealFrame(KEY, 9, R.codes.golden.words.map(function (w) { return BigInt("0x" + w); }), INDEX, 10);
+  var same = function (a, b) { return a.slice(0, 10).join() === b.slice(0, 10).join(); }, rnd = S.rng(7);
+  function pick(n, from) { var a = from.slice(), o = []; while (o.length < n) o.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return o; }
+  var ALL = []; for (var z = 0; z < 16; z++) ALL.push(z);
+  function plain(L, most) {
+    for (var t = 0; t <= most; t++) { var hits = []; S.repairs(G10, L, t, function (f) { hits.push(f); return hits.length > 1; }); if (hits.length) return hits.length > 1 ? "two" : hits[0]; }
+    return null;
+  }
+  function show(L, bad, note) {
+    $("hitNote").innerHTML = note; $("hitStrip").innerHTML = strip("hwwwwwwwwtpppppp", bad);
+    var a = plain(L, 3), b = plain(L, 5), o = S.openFrame(KEY, L, INDEX - 1, 10);
+    var say = function (name, r, extra) {
+      var ok = r && r !== "two" && same(r, FRAME);
+      return '<div class="verdict ' + (ok ? "ok" : "no") + '"><b>' + name + ": " + (ok ? "repaired exactly" : r === "two" ? "two possible answers, refused" : r ? "accepted false data" : "refused, could not repair") + "</b>" + extra + "</div>";
+    };
+    $("verdicts").innerHTML = say("Today's decoder", a, "Looks for up to 3 bad lanes.") + say("All columns together", b, "Looks for up to 5 bad lanes, no key.") +
+      say("Sealed frame", o.lanes, "Looks for up to 6, and checks the tag. " + (o.tested === 1 ? "One candidate block tested." : o.tested.toLocaleString("en-US") + " candidate blocks tested."));
+  }
+  function corrupt() {
+    var n = +$("nbad").value, bad = pick(n, ALL), L = FRAME.map(function (l) { return l.slice(); });
+    bad.forEach(function (i) { L[i] = L[i].map(function (v) { return v ^ (1 + Math.floor(rnd() * 255)); }); });
+    show(L, bad, n ? "Random damage to " + n + (n === 1 ? " lane" : " lanes") + ", outlined in red. The decoders are not told which." : "No damage.");
+  }
+  function forge() {                       // a code block that is zero on 9 lanes; adding 4 of its 7 lanes leaves the frame 3 lanes from false data
+    var zero = pick(9, ALL), rest = ALL.filter(function (i) { return zero.indexOf(i) < 0; }), rows = zero.concat(rest[0]), rhs = rows.map(function (_, i) { return i < 9 ? [0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0].map(function () { return 1 + Math.floor(rnd() * 255); }); });
+    var E = S.rsEncode(G10, S.gsolve(rows.map(function (r) { return G10[r]; }), rhs)), bad = pick(4, rest), L = FRAME.map(function (l, i) { return bad.indexOf(i) < 0 ? l.slice() : l.map(function (v, b) { return v ^ E[i][b]; }); });
+    show(L, bad, "A forger who knows the code but not the key altered 4 lanes, chosen so that false data looks closer than the truth.");
+  }
+  $("nbad").oninput = function () { $("nbadV").textContent = this.value; corrupt(); }; $("hit").onclick = corrupt; $("forge").onclick = forge; corrupt();
+
+  /* ---------------- cubes and growth ---------------- */
+  $("cubes").innerHTML = [[1, "4³ = 64 bits", "One word, one lane"], [2, "8³ = 512 bits", "Eight words, the data cube of one frame"], [4, "16³ = 4,096 bits", "Eight frames, one repair group"], [8, "32³ = 32,768 bits", "64 frames, four 8,192-bit hypervectors"]].map(function (c) {
+    var n = c[0], s = 46, x0 = 90, y0 = 66, out = "", P3 = function (x, y, z) { return (x0 + (x - y) * s * .87 / n).toFixed(1) + "," + (y0 + (x + y) * s * .5 / n - z * s / n).toFixed(1); };
+    var face = function (pts, f) { out += '<polygon points="' + pts.join(" ") + '" fill="color-mix(in srgb, var(--cyan) ' + f + '%, var(--bg-2))" stroke="var(--cyan)" stroke-width=".8"/>'; };
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+      face([P3(i, j, n), P3(i + 1, j, n), P3(i + 1, j + 1, n), P3(i, j + 1, n)], 34);
+      face([P3(n, i, j), P3(n, i + 1, j), P3(n, i + 1, j + 1), P3(n, i, j + 1)], 12);
+      face([P3(i, n, j), P3(i + 1, n, j), P3(i + 1, n, j + 1), P3(i, n, j + 1)], 22);
+    }
+    return '<figure><svg viewBox="0 15 180 105" aria-hidden="true">' + out + "</svg><b>" + c[1] + "</b><figcaption>" + c[2] + "</figcaption></figure>";
+  }).join("");
+  function tail(n, p, t) { var s = 0, c = 1, i; for (i = 0; i <= n; i++) { if (i > t) s += c * Math.pow(p, i) * Math.pow(1 - p, n - i); c = c * (n - i) / (i + 1); } return s; }
+  var big = function (v) { return v >= 1e12 ? (v / 1e12).toFixed(1) + " trillion" : v >= 1e9 ? (v / 1e9).toFixed(1) + " billion" : v >= 1e6 ? (v / 1e6).toFixed(1) + " million" : v >= 10 ? Math.round(v).toLocaleString("en-US") : v >= .01 ? v.toPrecision(2) : v > 0 ? "under 0.01" : "0"; };
+  var bytes = function (b) { var u = ["B", "KiB", "MiB", "GiB", "TiB"], i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (b < 10 && b % 1 ? b.toFixed(1) : Math.round(b)) + " " + u[i]; };
+  function grow() {
+    var L = +$("lvl").value, q = +$("q").value / 100, N = Math.pow(8, L), now = tail(16, q, 3), sealed = tail(16, q, 6), p = 0;
+    while (p < 200 && -Math.expm1(N / 8 * Math.log1p(-Math.min(tail(8 + p, sealed, p), 1 - 1e-16))) >= 1e-6) p++;
+    $("lvlV").textContent = N.toLocaleString("en-US") + (N > 1e7 ? "" : " frames"); $("qV").textContent = $("q").value + "%";
+    $("growOut").innerHTML = [["", "Words stored", bytes(64 * N), big(N) + " data frames, a cube " + (4 * Math.pow(2, L + 1) / 1).toLocaleString("en-US") + " bits a side"],
+      ["a", "Frames lost today", big(N * now), "expected, repairing 3 lanes"], ["e", "Frames lost when sealed", big(N * sealed), "expected, repairing 6 lanes"],
+      ["v", "Repair frames per group of 8", p, "keeps the chance of any loss below 1 in a million, for " + Math.round(100 * p / 8) + "% more frames"]].map(function (s) {
+        return '<div class="stat ' + s[0] + '"><div class="k">' + s[1] + '</div><div class="v-num">' + s[2] + '</div><div class="d">' + s[3] + "</div></div>";
+      }).join("");
+  }
+  $("lvl").oninput = $("q").oninput = grow; grow();
+})();
+</script>
+</body>
+</html>

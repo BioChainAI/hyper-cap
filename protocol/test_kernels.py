@@ -87,8 +87,13 @@ def main():
     words = [random_word("einstein-tile", rnd)[0] for _ in range(8)]; lanes = K.seal_frame(9, words)
     check("Kind 9: all 640 single-bit flips in the 10 data lanes are detected, none repaired",
           all(refused(K.open_envelope, flip(lanes, i, b)) for i in range(10) for b in range(64)))
-    check("layouts 8, 9 and 10 have no Kind yet, so they cannot be sealed",
-          [L["number"] for L in K.LAYOUTS.values() if not L["kinds"]] == [8, 9, 10])
+    ok = True
+    for kind, name in ((11, "style-link"), (12, "verse-tile"), (13, "owl-codex-packet")):
+        words = [random_word(name, rnd)[0] for _ in range(8)]; lanes = K.seal_frame(kind, words)
+        ok &= K.layouts_of(kind) == [name] and K.open_envelope(lanes) == [(kind, words, None)]
+        ok &= K.open_envelope(flip(lanes, 1, 60)) == [(11, words, (0, 60))] if kind == 11 else refused(K.open_envelope, flip(lanes, 1, 60))
+    check("Kinds 11, 12 and 13 travel in a frame; only Kind 11 repairs a flipped bit by itself", ok)
+    check("only layout 8 has no Kind, so it cannot be sealed", [L["number"] for L in K.LAYOUTS.values() if not L["kinds"]] == [8])
 
     if a.upstream:
         up = os.path.join(a.upstream, "SHD-CCP_Kernel_Ontology")

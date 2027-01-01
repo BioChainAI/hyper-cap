@@ -19,7 +19,8 @@ across the 16 lanes and runs every erasure pattern:
 | 6 | 10 | 7 | — | impossible: rank 9 for 10 unknowns |
 
 When lanes are **wrong** rather than **missing**, and nothing marks which, 6 parity lanes correct at most 3:
-3 wrong lanes were corrected in 30 of 30 trials; 4 wrong lanes were detected but never corrected.
+3 wrong lanes were corrected in 30 of 30 trials; 4 wrong lanes were detected but never corrected. That limit is for a decoder
+without a key. [`../plan-and-seal/`](../plan-and-seal/) tests a keyed tag inside the frame, which raises it to 6.
 
 So the recovery rate is real, and it costs exactly that share of the frame: 768 or 640 of the 1,024 bits carry
 payload. "Linear Fractional Coding" is not a standard name and needs a definition or a different one.

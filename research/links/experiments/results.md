@@ -14,6 +14,8 @@ Timings and floating-point magnitudes depend on the machine; the status of each 
 
 ## Is quaternionic delta encoding a cryptographic trapdoor?
 
+**Source:** From Linear Ledgers to Toroidal Matrices, section 2
+
 **Claim:** "The non-commutative nature of quaternions serves as a natural, order-dependent cryptographic trapdoor, mirroring the chronological security of standard hashing."
 
 **Status:** FAILS
@@ -28,6 +30,8 @@ Timings and floating-point magnitudes depend on the machine; the status of each 
 **How to put it:** Drop the trapdoor claim. Keep the delta chain as an ordered, invertible state log, and get authorization and tamper evidence from a signature scheme and a hash function beside it.
 
 ## Does iteration 720 force a return to the identity?
+
+**Source:** From Linear Ledgers to Toroidal Matrices, section 7
 
 **Claim:** "At exactly iteration 720, the product of all quaternion deltas and toroidal symmetries mathematically guarantees a return to the Identity Matrix. This acts as a continuous, automated zeroing function."
 
@@ -44,6 +48,8 @@ Timings and floating-point magnitudes depend on the machine; the status of each 
 
 ## Does 32-bit quantisation of the state keep nodes in consensus?
 
+**Source:** From Linear Ledgers to Toroidal Matrices, sections 5 and 7
+
 **Claim:** "The full-precision quaternion is compressed into a fixed-size 32-bit packet using an E4M3 FP8 quantization scheme ... achieving flawless integer synchronization among validating nodes."
 
 **Status:** QUALIFIED
@@ -59,6 +65,8 @@ Timings and floating-point magnitudes depend on the machine; the status of each 
 
 ## Can an M x P toroidal matrix store the ledger it replaces?
 
+**Source:** Bitcoin Quaternionic Upgrade tutorial, step 4
+
 **Claim:** "Because M x P << N, we have achieved massive geometric compression" of the chain's history.
 
 **Status:** FAILS
@@ -73,6 +81,8 @@ Timings and floating-point magnitudes depend on the machine; the status of each 
 **How to put it:** Present the toroidal matrix as an index or summary layer over the ledger: fast similarity lookup, redundancy detection, analytics. Keep an exact ledger underneath, and use accumulators (Utreexo-style) or recursive proofs for state bloat, which are the tools built for it.
 
 ## Does the Triple Quad Formula prune redundant blocks?
+
+**Source:** Bitcoin Quaternionic Upgrade tutorial, Rational Trigonometry & The Triple Quad Formula
 
 **Claim:** "Three states are perfectly collinear (meaning A2 is a redundant intermediate state and can be compressed) if and only if (Q1+Q2+Q3)^2 = 2(Q1^2+Q2^2+Q3^2)."
 

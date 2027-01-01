@@ -156,6 +156,11 @@
       scratch without ever having seen them. The two are identical, because subtracting from an integer accumulator is
       the exact inverse of adding to it. A bundle stored only as packed bits cannot do this; that is what the editable
       form costs <span class="mono">16&times;</span> the space for.</p>
+    <p>In this small example the top match stays the same, and that is not evidence that the method resists spoofing.
+      Sensor-a reports every fact of the true situation, and the spoofed facts complete its twin, so the report fits both
+      equally well and chance decides which is nearest. What the withdrawal changes here is the margin: it turns a near
+      tie into an exact match. When the honest sources report only part of the picture, a spoof can win outright, which is
+      what the benchmark below measured.</p>
     <div class="cols-2">
       <div class="panel stack">
         <div class="controls">
@@ -626,23 +631,15 @@
 
   /* ---------- 4. exact withdrawal ---------- */
   var spoofOn = false;
-  /* The spoofed source is chosen once, at 2,048 bits, so that it actually changes
-     the answer: facts borrowed from another stored situation, in the smallest
-     number that pulls the nearest neighbour away from the true one. */
-  var SPOOFED = (function () {
-    var d = 2048, base = LIB[0].facts, best = null;
-    for (var k = 2; k <= 6 && !best; k++) {
-      for (var j = 1; j < LIB.length && !best; j++) {
-        var cand = LIB[j].facts.filter(function (id) { return base.indexOf(id) < 0; }).slice(0, k);
-        if (cand.length < k) continue;
-        var q = sitBundle(base.concat(cand), d).pack();
-        var near = LIB.map(function (s, i) { return { i: i, d: S.hamming(q, libVec(i, d)) }; })
-          .sort(function (a, b) { return a.d - b.d; })[0].i;
-        if (near !== 0) best = { facts: cand, donor: LIB[j].name };
-      }
-    }
-    return best || { facts: LIB[1].facts.filter(function (id) { return LIB[0].facts.indexOf(id) < 0; }).slice(0, 3), donor: LIB[1].name };
-  })();
+  /* The partner feed reports the facts that turn A1 into its twin A2. Sensor-a has
+     already reported all of A1, so the trusted bundle holds every fact of both twins:
+     a tie by construction, and which twin is nearest is down to chance, not to the
+     method resisting the spoof. */
+  var DONOR = 1;
+  var SPOOFED = {
+    facts: LIB[DONOR].facts.filter(function (id) { return LIB[0].facts.indexOf(id) < 0; }),
+    donor: LIB[DONOR].name
+  };
   function withdrawState() {
     var d = dim(), base = LIB[0].facts.slice();
     var injected = SPOOFED.facts.filter(function (id) { return base.indexOf(id) < 0; });
@@ -663,7 +660,7 @@
       "sensor-a reports <b>" + st.base.length + "</b> facts: " + st.base.map(function (id) { return factLabel(FACTS[id]); }).join(", ") +
       "<br><span class=\"srcbadge\">partner-feed</span> reports <b>" + st.injected.length + "</b> facts: " +
       st.injected.map(function (id) { return factLabel(FACTS[id]); }).join(", ") +
-      ". Those facts belong to stored situation <b>" + SPOOFED.donor + "</b>, which is why they drag the match" +
+      ". Those are the facts that separate <b>" + SPOOFED.donor + "</b> from <b>" + LIB[0].name + "</b>" +
       "<br>source state: " + (spoofOn ? '<span class="bad">partner-feed withdrawn</span>' : '<span class="warn">partner-feed still trusted</span>');
 
     var diff = S.hamming(st.afterPacked, st.neverPacked);
@@ -688,10 +685,18 @@
         (n === 0 ? " \u00b7 picked" : "") + '</span><div class="track"><div class="fill" style="width:' +
         Math.max(2, Math.min(100, (sim - 45) / 0.55)).toFixed(1) + '%"></div></div><em>' + v.toLocaleString() + "</em></div>";
     }).join("");
+    var near = function (key) { return LIB[rows.slice().sort(function (a, b2) { return a[key] - b2[key]; })[0].i].name; };
+    var held = function (i) {
+      return LIB[i].facts.filter(function (id) { return st.base.indexOf(id) >= 0 || st.injected.indexOf(id) >= 0; }).length +
+        " of " + LIB[i].facts.length;
+    };
     document.getElementById("withdrawOut").innerHTML =
-      "with the spoofed facts in place the nearest stored situation is <b>" + LIB[rows.slice().sort(function (a, b2) { return a.before - b2.before; })[0].i].name +
-      "</b>; after withdrawal it is <b>" + LIB[rows.slice().sort(function (a, b2) { return a.after - b2.after; })[0].i].name +
-      "</b>. The true source situation is <b>" + LIB[0].name + "</b> (" + LIB[0].coa + ").";
+      "true situation <b>" + LIB[0].name + "</b> (" + LIB[0].coa + "), twin <b>" + SPOOFED.donor + "</b> (" + LIB[DONOR].coa + ")<br>" +
+      "partner-feed trusted: nearest is <b>" + near("before") + "</b>, with " + LIB[0].name + " at <b>" +
+      rows[0].before.toLocaleString() + "</b> bits and " + SPOOFED.donor + " at <b>" + rows[DONOR].before.toLocaleString() +
+      "</b>. The report holds " + held(0) + " facts of " + LIB[0].name + " and " + held(DONOR) + " of " + SPOOFED.donor + "<br>" +
+      "partner-feed withdrawn: nearest is <b>" + near("after") + "</b>, with " + LIB[0].name + " at <b>" +
+      rows[0].after.toLocaleString() + "</b> bits and " + SPOOFED.donor + " at <b>" + rows[DONOR].after.toLocaleString() + "</b>";
   }
   document.getElementById("spoof").addEventListener("click", function () { spoofOn = true; renderWithdraw(); });
   document.getElementById("unspoof").addEventListener("click", function () { spoofOn = false; renderWithdraw(); });

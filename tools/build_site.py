@@ -107,7 +107,7 @@ def main():
         "sizes": h["sizes"], "timing": timing, "replan": replan, "new_knowledge": new_knowledge,
         "plan": {"noise": pnoise, "decoy": decoy, "length": length, "sizes": p["sizes"]},
         "checks": [{k: c[k] for k in keep} for c in v["checks"]],
-        "linksChecks": [{k: c[k] for k in keep if k in c} for c in lk["checks"]],
+        "linksChecks": [{k: c[k] for k in keep} for c in lk["checks"]],
         "overhead": overhead_tables(open(os.path.join(ROOT, "research", "cryptographic", "experiments",
                                                       "overhead.md"), encoding="utf-8").read()),
     }

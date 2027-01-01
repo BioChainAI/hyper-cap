@@ -318,7 +318,8 @@
         <p class="note">200 situations are built from a pool of symbols, each as a bundle of the facts that hold in it.
           A report drops half the facts at random and replaces 20% of what is left with false ones, then the nearest
           stored situation by Hamming distance is taken as the answer, over 300 reports. This is a smaller version of the
-          benchmark, with its own parameters, run here so you can move the width and watch the answer change. The
+          benchmark, with its own parameters, run here so you can move the width and watch the answer change. Running it
+          again draws new symbols, situations and reports, so the score moves a little each time. The
           measured sweep beside it is the benchmark itself.</p>
         <dl class="kv" id="capOut"></dl>
         <figure>
@@ -1053,11 +1054,11 @@
 
   /* ================================================ 6. CAPACITY ===== */
   var capCv = $("capCv"), pctx = capCv.getContext("2d");
-  var capLast = null;
+  var capLast = null, capSeed = 31337;   // fixed on load; "Run it again" draws a new one
   function capRun() {
     var dim = +$("capDim").value, N = +$("capN").value;
     var M = 200, trials = 300, SYMS = 200;
-    var r = S.rng(31337), syms = [], i, m;
+    var r = S.rng(capSeed), syms = [], i, m;
     for (i = 0; i < SYMS; i++) {
       var tile = (BigInt(Math.floor(r() * 4294967296)) << 32n) | BigInt(Math.floor(r() * 4294967296));
       syms.push(S.hvFromTile(tile, dim));
@@ -1136,7 +1137,10 @@
       capLast.kept + " of " + capLast.N + " facts", pad, 14 * dpr);
   }
   ["capDim", "capN"].forEach(function (id) { $(id).addEventListener("change", capRun); });
-  $("capRun").addEventListener("click", capRun);
+  $("capRun").addEventListener("click", function () {
+    capSeed = Math.floor(Math.random() * 4294967296);
+    capRun();
+  });
   capRun();
 
   var dims = Object.keys(D.dimension).sort(function (a, b2) { return (+a) - (+b2); });

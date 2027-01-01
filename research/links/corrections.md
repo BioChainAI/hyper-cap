@@ -14,7 +14,7 @@ tutorial, both in `source-material/`, and gives the result of running it. The sc
 | "E4M3 FP8 quantization ... achieving flawless integer synchronization among validating nodes" | **Holds with a condition** | Round-trip error of the 32-bit "smallest three" encoding: median 0.34°, worst 0.87°. Quantising every step and quantising once at the end diverge by 8.9° after 500 steps. Two nodes that both quantise every step reach a bit-identical state. So quantisation must be normative and applied at every step, with a fixed rounding rule. |
 | TQF prunes redundant intermediate blocks | **Holds with a condition** | The identity is exactly collinearity. On unstructured data it never fires: 0 of 200,000 random integer triples. It fires on states constructed to be collinear, which a run-length encoding would already collapse. A collinear middle state is not necessarily redundant in a ledger. |
 | Quaternionic delta encoding gives exact, ordered, invertible state transitions | **Holds** | Confirmed in `verification/verify_math.py`: 719 deltas rebuild every state exactly in rational arithmetic, blocks telescope exactly, and one update can be withdrawn in constant time from a stored prefix. |
-| The 64-bit codex packet layout | **Holds as a format** | Used unchanged as the wire format. Its packer is checked against the SHD-CCP-core golden vector in the benchmark. |
+| The 64-bit codex packet layout | **Replaced** | Words use the twelve default kernel layouts instead ([`protocol/`](../../protocol/)). Layout 2 is the nearest with a registered Kind. |
 
 ## The one that matters most
 

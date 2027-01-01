@@ -8,7 +8,7 @@ hold a ledger. This is what the same ideas look like once each one is doing a jo
 ```
  authorization   post-quantum signatures (SQIsign, or FN-DSA)        <- replaces what elliptic curves do today
  chain structure SHA-256 hash chain + accumulator over the state set <- unchanged from Bitcoin; it works
- wire format     64-bit SHD-CCP packets, 16 to a 128-byte frame      <- the draft's real contribution
+ wire format     64-bit SHD-CCP words in 128-byte frames      <- the draft's real contribution
  index           quaternionic delta chain + toroidal map             <- fast lookup and redundancy detection, lossy
 ```
 
@@ -51,10 +51,11 @@ State bloat is real and already has tools built for it:
 
 Both preserve every transaction. The toroidal projection does not, which is why it belongs in the index layer.
 
-### Wire format: the part of the draft that holds up unchanged
+### Wire format: the draft's idea, in the default kernel layouts
 
-The 64-bit codex packet (32-bit quantised quaternion, Structural Form ID, Spin Class ID, FP16 scaler) works as
-published, and sixteen of them fill a 128-byte frame with Reed-Solomon parity lanes. The security wrapping is the
+The draft's 64-bit codex packet (32-bit quantised quaternion, Structural Form ID, Spin Class ID, FP16 scaler) is not one of
+the twelve default kernel layouts, so it is not used as published. Layout 2, the Blackwell word, holds a 32-bit quaternion
+and 16 bits of payload. Words travel in a 128-byte frame with a Carrier header and Reed-Solomon parity lanes. The security wrapping is the
 same question as for planning traffic: see `../cryptographic/falcon-per-frame/` and
 `../cryptographic/falcon-session-mac/`. A chain is a broadcast medium with unknown receivers and a long evidentiary
 life, so it is Option A territory: sign every transaction, amortise nothing.

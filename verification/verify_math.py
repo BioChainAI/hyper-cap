@@ -194,7 +194,8 @@ def check_erasure():
            [f"With 4 parity lanes (12 carry payload), all {res[4][1]:,} patterns of 4 lost lanes were rebuilt exactly: {res[4][0]:,} correct.",
             f"With 6 parity lanes (10 carry payload), all {res[6][1]:,} patterns of 6 lost lanes were rebuilt exactly: {res[6][0]:,} correct.",
             f"Losing 7 lanes with 6 parity lanes leaves a system of rank {rank} for 10 unknown lanes, so recovery is impossible: {ambiguous}.",
-            "So 25% and 37.5% tolerance cost 25% and 37.5% of the frame: 768 or 640 of the 1,024 bits carry payload.",
+            "So 25% and 37.5% tolerance cost 25% and 37.5% of the frame: 768 or 640 of the 1,024 bits are data lanes.",
+            "An SHD-CCP envelope takes two data lanes, for the header that names the kernel layout and for its parity word, which leaves 640 or 512 bits for words.",
             f"When lanes are wrong rather than missing and nothing marks them, 6 parity lanes correct at most 3. "
             f"3 wrong lanes: {out[3][0]} of 30 corrected. 4 wrong lanes: {out[4][0]} corrected, {out[4][1]} miscorrected, {out[4][2]} detected but not fixed (30 trials each).",
             "The code used is a standard systematic Reed-Solomon (Cauchy) code over GF(256), applied to each byte position across the 16 lanes."],
@@ -341,10 +342,10 @@ def check_capacity():
            "QUALIFIED",
            [f"From benchmarks/results/hdc: a 1,024-bit hypervector recognised the right situation {m['1024']:.1f}% of the time with half the facts missing and 20% of the rest false "
             f"(8,192 bits: {m['8192']:.1f}%; 512 bits: {m['512']:.1f}%).",
-            "So one 1,024-bit frame, one cache line, is wide enough to hold a useful hypervector for small situations. 64 bits is not (an earlier check recovered 42% of 7 facts).",
+            "So one 1,024-bit frame is wide enough to hold a useful hypervector for small situations. 64 bits is not (an earlier check recovered 42% of 7 facts).",
             f"An exact-key lookup, which is what an O(1) codex pointer does, scored {exact_rule:.1f}% on the same reports, because one false fact changes the key.",
             "O(1) lookup and O(N) Hamming search answer different questions: exact retrieval against nearest match. The comparison table in the briefing sets them side by side as alternatives."],
-           "Present two uses of the same 1,024-bit frame: 16 exact SHD-CCP atoms for transport, or one 1,024-bit hypervector for fuzzy recall. "
+           "Present two uses of the same 1,024-bit frame: an envelope of exact SHD-CCP words for transport, or one 1,024-bit hypervector for fuzzy recall. "
            "Keep exact lookup for exact keys and Hamming search for noisy evidence.")
 
 

@@ -15,6 +15,7 @@ explainers that recompute the protocol's mathematics in the browser.
 | [`docs/approach.md`](docs/approach.md) | How the work will be accomplished: architecture, evidence, Phase II plan, risks |
 | [`docs/scope.md`](docs/scope.md) | Deliverable 1: scope paragraph and monthly hours (20 a month for 24 months) |
 | [`docs/writeups/`](docs/writeups/) | Deliverable 2 write-ups: the feasibility result and the multi-step plan test |
+| [`protocol/`](protocol/) | The twelve default 64-bit kernel layouts every word uses, their codec and its checks |
 | [`benchmarks/`](benchmarks/) | Two standalone CPU benchmarks and their supplied results |
 | [`verification/`](verification/) | Executable checks of the mathematics the proposal relies on |
 | [`docs/papers.md`](docs/papers.md) | Which published papers ground which part, and which to leave out |
@@ -32,6 +33,7 @@ Python 3.11 or later, an ordinary CPU, no GPU.
 python -m venv env
 env/bin/pip install -r benchmarks/requirements.txt          # Windows: env\Scripts\pip
 
+env/bin/python protocol/test_kernels.py                      # a second; the twelve kernel layouts
 env/bin/python verification/verify_math.py                   # about 1.5 minutes
 env/bin/python benchmarks/hdc_benchmark.py --out benchmarks/results/hdc-rerun    # about 5 minutes on one core
 env/bin/python benchmarks/plan_benchmark.py --out benchmarks/results/plan-rerun  # about 5 minutes on one core
@@ -42,7 +44,7 @@ Each run prints a fingerprint. Compare it with the supplied one:
 
 | Run | Fingerprint |
 |---|---|
-| `verification/verify_math.py` | `a1ac886ba8005153` |
+| `verification/verify_math.py` | `97eb0a81c1252c42` |
 | `benchmarks/hdc_benchmark.py` | `1e2acd55b1e8a0d3` (covers every accuracy number except the neural network's) |
 | `benchmarks/plan_benchmark.py` | `7927bf984156f557` |
 

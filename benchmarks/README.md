@@ -11,7 +11,7 @@ Two standalone Python benchmarks on synthetic data. Neither needs a GPU or anyth
 
 ## Encoding
 
-1. Each role and value is a symbol named by one 64-bit SHD-CCP tile (`SHDCCP-EINSTEIN-2`, Form 15). The packer is
+1. Each role and value is a symbol named by one 64-bit SHD-CCP tile (default kernel layout 1, `SHDCCP-EINSTEIN-2`, Form 15). The packer is
    checked against the SHD-CCP-core golden vector `0x169A542304112233`.
 2. The tile seeds SplitMix64, which produces the symbol's hypervector. Any machine rebuilds it from the 8 bytes.
 3. A fact is role XOR value. A situation is the bitwise majority of its facts, 8,192 bits by default.

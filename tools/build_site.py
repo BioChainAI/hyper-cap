@@ -3,7 +3,8 @@
 
 Every number the site shows comes from benchmarks/results/*/results.json,
 verification/results.json, research/links/experiments/results.json or the
-byte accounting in research/cryptographic/experiments/overhead.md.
+byte accounting in research/cryptographic/experiments/overhead.md. The twelve
+kernel layouts come from protocol/, the copy of SHD-CCP's files.
 
 Run from anywhere:  python tools/build_site.py
 """
@@ -98,7 +99,12 @@ def main():
                      for m in ("hdc", "overlap", "mlp_before", "mlp_finetune_replay")}
 
     keep = ("key", "title", "source", "claim", "status", "findings", "use")
+    spec = J("protocol", "default_layouts.json")
+    kernels = {"layouts": [{k: L.get(k) for k in ("number", "id", "name", "holds", "forms", "kinds", "even_parity", "fields")}
+                           for L in spec["layouts"]],
+               "styles": spec["styles"], "kinds": {k: v["name"] for k, v in J("protocol", "carrier_kinds.json")["kinds"].items()}}
     data = {
+        "kernels": kernels,
         "fingerprints": {"hdc": h["fingerprint"][:16], "plan": p["fingerprint"][:16],
                          "math": v["fingerprint"], "links": lk["fingerprint"]},
         "env": {"machine": h["machine"], "python": v["python"], "numpy": v["numpy"],

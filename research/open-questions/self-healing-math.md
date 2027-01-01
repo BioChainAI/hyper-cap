@@ -17,7 +17,7 @@ With the detection claim beside it: "any unauthorized perturbation produces a no
 - Collinear triples give zero in 20,000 of 20,000 cases.
 - The briefing's four presets give the stated root pairs. **Every** case has two roots, so the formula alone cannot
   say which is correct.
-- Q₃ is one squared distance. It does not recover the point's three coordinates, or any 64-bit atom.
+- Q₃ is one squared distance. It does not recover the point's three coordinates, or any 64-bit word.
 - Moving the third point to any of 41 other lattice points on the same line passes the check.
 
 The arithmetic is exact and cheap, with no transcendental functions. The gap is what it proves.

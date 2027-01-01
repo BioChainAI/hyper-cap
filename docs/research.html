@@ -118,13 +118,13 @@
             <td>The Triple Quad Formula regenerates the exact corrupted state in closed form.</td>
             <td><span class="tag t-QUALIFIED">QUALIFIED</span> The residual is 16 &times; (area)<sup>2</sup>, so it
               is zero exactly for collinear points. Every case has two roots, and a quadrance is one squared
-              distance, not a 64-bit atom.</td>
-            <td>Define which triples of atoms are meant to be collinear and why, specify the tie-break between the
+              distance, not a 64-bit word.</td>
+            <td>Define which triples of words are meant to be collinear and why, specify the tie-break between the
               two roots, then measure what TQF adds over the erasure code already checked.</td>
           </tr>
           <tr>
             <td><b>Tamper checks</b></td>
-            <td>Panmagic sums and chiral parity pinpoint the exact coordinate of corruption.</td>
+            <td>Panmagic sums and chiral parity pinpoint the exact coordinate of corruption. (The default layouts have no chiral parity field.)</td>
             <td><span class="tag t-QUALIFIED">QUALIFIED</span> A single altered cell is located in 144 of 144
               positions. Edits that keep all 48 sums form a 100-dimensional space, and the 144 shifts are about 7.2
               bits that anyone can recompute. Accidental faults yes, an adversary no.</td>
@@ -182,14 +182,11 @@
       </div>
       <div class="panel-sub stack">
         <h3>Packet security wrapping <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
-        <p class="note">The frame today has fault tolerance and no security: the panmagic square and the chiral
-          parity check catch accidental faults, and an adversary who knows the rules passes both. This page decides
+        <p class="note">The frame today has fault tolerance and no security: the panmagic square and the parity checks catch accidental faults, and an adversary who knows the rules passes both. This page decides
           each property separately: integrity under a session key (8 bytes), confidentiality through an AEAD (no
           extra bytes if the tag is the MAC), replay protection (2 to 4 bytes), non-repudiation per epoch, key
           establishment with ML-KEM-768, and forward secrecy by ratcheting.</p>
-        <p class="note"><b>First experiment.</b> Write the frame header layout with sequence number and tag, then
-          compute the payload bits remaining at k = 10 and k = 12 payload lanes. That number constrains everything
-          else.</p>
+        <p class="note"><b>First experiment, half done.</b> The header is kernel layout 7. One envelope per frame leaves 512 bits for words at k = 10 and 640 at k = 12, or 448 and 576 if an 8-byte tag also takes a lane. The replay counter and the tag are still to be specified.</p>
       </div>
       <div class="panel-sub stack">
         <h3>Falcon packet wrapping <span class="tag t-SCAFFOLD">SCAFFOLD</span></h3>
@@ -439,9 +436,7 @@ on the wire  140 bytes   to deliver 128 bytes</code></pre>
           why it belongs in the index layer.</p></div>
       <div class="flow-arrow"></div>
       <div class="stage"><h3><span class="step-no">Layer 3</span> &nbsp;Wire format: 64-bit SHD-CCP packets</h3>
-        <p>The part of the draft that holds up unchanged, and its real contribution: a 32-bit quantised quaternion,
-          a Structural Form ID, a Spin Class ID and an FP16 scaler, sixteen to a 128-byte frame with Reed-Solomon
-          parity lanes. See <a href="seed64.html">the 64-bit seed</a> and
+        <p>The draft's real contribution, with its field widths replaced by the twelve default kernel layouts. Layout 2, the Blackwell word, carries a 32-bit quaternion and 16 bits of payload in a 128-byte frame with a header and Reed-Solomon parity lanes. See <a href="seed64.html">the 64-bit seed</a> and
           <a href="frame1024.html">the 1,024-bit frame</a>. Quantisation must be normative at every step.</p></div>
       <div class="flow-arrow"></div>
       <div class="stage"><h3><span class="step-no">Layer 4</span> &nbsp;Index: the quaternionic delta chain and toroidal map</h3>

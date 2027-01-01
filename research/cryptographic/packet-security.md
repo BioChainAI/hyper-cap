@@ -5,8 +5,7 @@
 What does a complete security wrapping of a 1,024-bit frame look like, beyond the signature question in
 [falcon-packet-wrapping.md](falcon-packet-wrapping.md)?
 
-The verification work established what the current mechanisms do and do not do: the panmagic square and the chiral
-parity check catch accidental faults and locate single ones, but an adversary who knows the rules passes both (see
+The verification work established what the current mechanisms do and do not do: the panmagic square and the parity checks catch accidental faults and locate single ones, but an adversary who knows the rules passes both (see
 `research/open-questions/tamper-checks.md`). So the frame currently has fault tolerance and no security.
 
 ## The properties to decide on, one by one
@@ -45,7 +44,17 @@ the assumption that ...". Then a test vector set, in the style of SHD-CCP-core's
 ## First step
 
 Write the frame header layout with sequence number and tag, and compute the payload bits remaining at k = 10 and
-k = 12 payload lanes. That number constrains everything else.
+k = 12 data lanes.
+
+The header is settled: it is default kernel layout 7, the Carrier. With one envelope per frame, the bits left for words are:
+
+| Data lanes | Words | If an 8-byte tag also takes a lane |
+|---|---|---|
+| 10 | 512 bits | 448 bits |
+| 12 | 640 bits | 576 bits |
+
+The Carrier's 16-bit Sequence numbers the segments and wraps at 65,536, so replay protection still needs its own counter.
+The tag's place is still open.
 
 ## Status
 

@@ -51,6 +51,7 @@ elements.
 
 On the wire an edge is a style link, kernel layout 12: *requires* and *depends on* are REQUIRES (style 4), *enables* is
 ENABLES (16) and *opposes* is OPPOSES (12). None of the 24 styles means *before*, so order has no agreed encoding yet.
+The options are compared on the [Decisions page](https://biochainai.github.io/hyper-cap/decisions.html).
 
 ### 2.2 Symbol layer: SHD-CCP tiles name every symbol
 

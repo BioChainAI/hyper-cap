@@ -7,6 +7,7 @@
     ["approach.html", "Approach"],
     ["seed64.html", "64-bit seed"],
     ["frame1024.html", "1024-bit frame"],
+    ["decisions.html", "Decisions"],
     ["hypervectors.html", "Hypervectors"],
     ["math.html", "Math checks"],
     ["benchmarks.html", "Benchmarks"],

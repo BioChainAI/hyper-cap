@@ -39,3 +39,4 @@ After updating the two JSON files, run `python tools/build_site.py`. The site ta
 | The header of every frame | 7, Carrier | |
 
 None of the 24 styles means *before*, so the order of two plan steps has no agreed encoding yet.
+[`research/plan-and-seal/`](../research/plan-and-seal/) proposes one, with codes for layouts 8, 9 and 10 and a sealed header.

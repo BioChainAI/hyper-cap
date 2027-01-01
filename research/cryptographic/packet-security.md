@@ -54,7 +54,8 @@ The header is settled: it is default kernel layout 7, the Carrier. With one enve
 | 12 | 640 bits | 576 bits |
 
 The Carrier's 16-bit Sequence numbers the segments and wraps at 65,536, so replay protection still needs its own counter.
-The tag's place is still open.
+The tag's place is still open. [`../plan-and-seal/`](../plan-and-seal/) proposes the place of the envelope's XOR word, which keeps
+all 512 or 640 bits, and carries the replay counter without sending it.
 
 ## Status
 

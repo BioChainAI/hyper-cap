@@ -93,6 +93,80 @@
     return [h].concat(words, [xorAll(words) ^ h]);
   }
 
+  /* ---------------- PROPOSED, not registered in SHD-CCP: the sealed frame.
+     The top bit of the Carrier's Kind says the last data lane is a keyed tag
+     instead of the XOR word. Mirrors research/plan-and-seal/seal_checks.py. --- */
+  var SEALED = 512;
+  function sipHash(key, bytes) {           // SipHash-2-4; key: 16 bytes
+    var le = function (b, o) { var v = 0n; for (var i = 7; i >= 0; i--) v = v << 8n | BigInt(b[o + i] || 0); return v; };
+    var k0 = le(key, 0), k1 = le(key, 8), n = bytes.length, b = Array.from(bytes), i;
+    var rot = function (a, r) { return ((a << r) | (a >> (64n - r))) & M64; };
+    var v0 = 0x736f6d6570736575n ^ k0, v1 = 0x646f72616e646f6dn ^ k1, v2 = 0x6c7967656e657261n ^ k0, v3 = 0x7465646279746573n ^ k1;
+    function rounds(c) {
+      while (c--) {
+        v0 = (v0 + v1) & M64; v1 = rot(v1, 13n) ^ v0; v0 = rot(v0, 32n); v2 = (v2 + v3) & M64; v3 = rot(v3, 16n) ^ v2;
+        v0 = (v0 + v3) & M64; v3 = rot(v3, 21n) ^ v0; v2 = (v2 + v1) & M64; v1 = rot(v1, 17n) ^ v2; v2 = rot(v2, 32n);
+      }
+    }
+    while (b.length % 8 !== 7) b.push(0);
+    b.push(n & 255);
+    for (i = 0; i < b.length; i += 8) { var m = le(b, i); v3 ^= m; rounds(2); v0 ^= m; }
+    v2 ^= 255n; rounds(4);
+    return v0 ^ v1 ^ v2 ^ v3;
+  }
+  function laneOf(word) { var o = [], w = BigInt(word) & M64; for (var s = 56n; s >= 0n; s -= 8n) o.push(Number((w >> s) & 255n)); return o; }
+  function wordOf(lane) { return lane.reduce(function (a, b) { return a << 8n | BigInt(b); }, 0n); }
+  function frameTag(key, lanes, index) {   // lanes: header and words; index: the 48-bit frame number, of which 16 bits are sent
+    return sipHash(key, [].concat.apply([], lanes).concat(laneOf(BigInt(Math.floor(index / 65536)))));
+  }
+  function sealFrame(key, kind, words, index, k) {
+    var body = [pack("carrier", { frame: 1, kind: kind + SEALED, sequence: index % 65536, payload: 8 * words.length })].concat(words).map(laneOf);
+    return rsEncode(generator(k, 16 - k), body.concat([laneOf(frameTag(key, body, index))]));
+  }
+  /* Repairs of a frame that blame exactly the lanes in some set of t. Works on
+     the syndrome, so each set costs one small elimination. visit(lanes, set)
+     returns true to stop. */
+  function repairs(G, lanes, t, visit) {
+    var k = G[0].length, m = G.length - k, n = G.length, syn = [], i, b;
+    for (i = 0; i < m; i++) { var row = lanes[k + i].slice(); for (var j = 0; j < k; j++) for (b = 0; b < 8; b++) row[b] ^= gmul(G[k + i][j], lanes[j][b]); syn.push(row); }
+    var H = function (r, c) { return c < k ? G[k + r][c] : c - k === r ? 1 : 0; };
+    var set = []; for (i = 0; i < t; i++) set.push(i);
+    for (;;) {
+      var A = syn.map(function (s, r) { return set.map(function (c) { return H(r, c); }).concat(s); }), good = true;
+      for (var c = 0; c < t && good; c++) {
+        var p = c; while (p < m && !A[p][c]) p++;
+        if (p === m) { good = false; break; }
+        var x = A[c]; A[c] = A[p]; A[p] = x;
+        var iv = ginv(A[c][c]); for (i = c; i < t + 8; i++) A[c][i] = gmul(iv, A[c][i]);
+        for (var r = 0; r < m; r++) if (r !== c && A[r][c]) { var f = A[r][c]; for (i = c; i < t + 8; i++) A[r][i] ^= gmul(f, A[c][i]); }
+      }
+      for (r = t; r < m && good; r++) for (b = 0; b < 8; b++) if (A[r][t + b]) { good = false; break; }
+      if (good) {
+        var fixed = lanes.map(function (l) { return l.slice(); });
+        set.forEach(function (c2, q) { for (var b2 = 0; b2 < 8; b2++) fixed[c2][b2] ^= A[q][t + b2]; });
+        if (visit(fixed, set.slice())) return true;
+      }
+      for (i = t - 1; i >= 0 && set[i] === n - t + i; i--);
+      if (i < 0) return false;
+      set[i]++; for (var q2 = i + 1; q2 < t; q2++) set[q2] = set[q2 - 1] + 1;
+    }
+  }
+  function nearestIndex(last, seq) {       // RFC 3711: the frame number ending in seq that is closest to the last good one
+    var r = Math.floor(last / 65536);
+    return [r - 1, r, r + 1].map(function (v) { return v * 65536 + seq; }).filter(function (v) { return v >= 0; })
+      .sort(function (a, b) { return Math.abs(a - last) - Math.abs(b - last); })[0];
+  }
+  function openFrame(key, lanes, last, k) {
+    var G = generator(k, 16 - k), out = null, tested = 0;
+    for (var t = 0; t <= 16 - k && !out; t++) repairs(G, lanes, t, function (L, set) {
+      var idx = nearestIndex(last, L[0][2] * 256 + L[0][3]); tested++;
+      if (frameTag(key, L.slice(0, k - 1), idx) !== wordOf(L[k - 1])) return false;
+      out = { lanes: L, blamed: set, index: idx, tested: tested };
+      return true;
+    });
+    return out || { lanes: null, tested: tested };
+  }
+
   /* The benchmark's symbol naming: role in the high half of the core, value in
      the low half, 0xFFFF in the half that is not used, Form 15.
      (benchmarks/hdc_benchmark.py: role_tile, value_tile.) */
@@ -427,6 +501,7 @@
     LAYOUTS: LAYOUTS, STYLES: STYLES, KINDS: KERNELS.kinds,
     splitmix64: splitmix64, unpack: unpack, pack: pack, problem: problem, fieldOfBit: fieldOfBit,
     evenParity: evenParity, xorAll: xorAll, seal: seal,
+    SEALED: SEALED, sipHash: sipHash, laneOf: laneOf, wordOf: wordOf, sealFrame: sealFrame, repairs: repairs, openFrame: openFrame, nearestIndex: nearestIndex,
     roleTile: roleTile, valueTile: valueTile, symbolIndex: symbolIndex, mix64: mix64,
     hex64: hex64, bits64: bits64, voxels: voxels,
     gmul: gmul, ginv: ginv, generator: generator, gsolve: gsolve,

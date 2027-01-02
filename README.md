@@ -17,6 +17,7 @@ explainers that recompute the protocol's mathematics in the browser.
 | [`docs/writeups/`](docs/writeups/) | Deliverable 2 write-ups: the feasibility result and the multi-step plan test |
 | [`protocol/`](protocol/) | The twelve default 64-bit kernel layouts every word uses, their codec and its checks |
 | [`benchmarks/`](benchmarks/) | Two standalone CPU benchmarks and their supplied results |
+| [`benchmark-suite/`](benchmark-suite/) | All thirteen systems in one standalone HTML page and one standalone Python file, judged by the same rules |
 | [`verification/`](verification/) | Executable checks of the mathematics the proposal relies on |
 | [`docs/papers.md`](docs/papers.md) | Which published papers ground which part, and which to leave out |
 | [`docs/source-review.md`](docs/source-review.md) | Claim-by-claim review of the source material |

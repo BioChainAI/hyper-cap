@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HYPER-CAP benchmark suite</title>
+<style>
+:root {
+  color-scheme: light; --page: #f9f9f9; --card: #ffffff; --ink: #191919; --soft: #5f5f5f; --line: #e2e2e2; --axis: #c2c2c2;
+  --sys: #257de0; --alt: #f47230; --other: #8f8f8f; --good: #006c10; --bad: #b72a2b; --goodbg: #e6f4e7; --badbg: #fbe9e9; --flat: #efefef;
+}
+@media (prefers-color-scheme: dark) { :root {
+  color-scheme: dark; --page: #0b0b0b; --card: #191919; --ink: #efefef; --soft: #a6a6a6; --line: #303030; --axis: #474747;
+  --sys: #338ced; --alt: #e76624; --other: #858585; --good: #53c556; --bad: #f08a8a; --goodbg: #14301a; --badbg: #3a1c1c; --flat: #2a2a2a;
+} }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; } h2 { font-size: 20px; margin: 36px 0 10px; } h3 { font-size: 15px; margin: 24px 0 8px; }
+p { margin: 0 0 12px; max-width: 72ch; } .soft { color: var(--soft); } small, .small { font-size: 14px; }
+button, select, .file { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 14px; min-height: 42px; cursor: pointer; }
+button.main { background: #1f6fca; border-color: #1f6fca; color: #fff; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; } button:focus-visible, select:focus-visible, summary:focus-visible, .file:focus-within { outline: 2px solid var(--sys); outline-offset: 2px; }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 20px 0 10px; }
+progress { width: 100%; height: 8px; accent-color: var(--sys); } [hidden] { display: none !important; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; } .tile b { display: block; font-size: 26px; line-height: 1.2; font-weight: 650; } .tile span { color: var(--soft); font-size: 14px; }
+details.sys { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; }
+details.sys > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 150px 250px 130px; gap: 14px; align-items: center; }
+summary::-webkit-details-marker { display: none; } summary .name { font-weight: 600; } summary .name::before { content: "+"; display: inline-block; width: 20px; color: var(--soft); font-weight: 400; } details[open] > summary .name::before { content: "\2212"; }
+.chip { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 14px; background: var(--flat); white-space: nowrap; } .chip.good { background: var(--goodbg); color: var(--good); } .chip.bad { background: var(--badbg); color: var(--bad); }
+.body { padding: 4px 16px 18px; border-top: 1px solid var(--line); } .body > p:first-child { font-size: 18px; margin-top: 14px; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 15px; } th { text-align: left; font-weight: 600; color: var(--soft); font-size: 14px; } th, td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; } .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } td:last-child, th:last-child { padding-right: 0; }
+.cmp { padding: 12px 0; border-bottom: 1px solid var(--line); } .cmp .top { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; margin-bottom: 6px; }
+.row { display: grid; grid-template-columns: 230px minmax(0, 1fr) 118px; gap: 12px; align-items: center; font-size: 14px; min-height: 24px; }
+.track { position: relative; height: 12px; border-left: 1px solid var(--axis); } .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--other); } .fill.s0 { background: var(--sys); } .fill.s1 { background: var(--alt); }
+.ci { position: absolute; top: 5px; height: 2px; background: var(--ink); } .ci::before, .ci::after { content: ""; position: absolute; top: -3px; width: 1px; height: 8px; background: var(--ink); } .ci::after { right: 0; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--soft); } .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; } ol { padding-left: 22px; max-width: 76ch; } li { margin-bottom: 6px; }
+@media (max-width: 760px) { main { padding: 22px 14px 48px; } .tiles { grid-template-columns: 1fr 1fr; } details.sys > summary { grid-template-columns: 1fr; gap: 6px; } .row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin-bottom: 8px; } .row .track { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>HYPER-CAP benchmark suite</h1>
+  <p>Thirteen systems, tested on synthetic data. Each has guarantees to meet, and eleven also go head to head with a conventional alternative. Everything runs on this computer, in this page. Nothing is sent anywhere.</p>
+  <div class="bar">
+    <label>Size <select id="profile"><option value="quick">Quick</option><option value="full">Full</option></select></label>
+    <button class="main" id="run" type="button">Run all tests</button>
+    <button id="stop" type="button" hidden>Stop</button>
+    <label class="file">Compare with a Python result<input type="file" id="load" accept=".json,application/json"></label>
+    <button id="save" type="button" disabled>Save these results</button>
+  </div>
+  <progress id="prog" max="13" value="0" hidden></progress>
+  <p id="status" class="soft" role="status"></p>
+  <div class="tiles" id="tiles"></div>
+  <p class="key"><span><i style="background:var(--sys)"></i>System under test</span><span><i style="background:var(--alt)"></i>Alternative it is judged against</span><span><i style="background:var(--other)"></i>Other methods, for reference</span><span>Thin line: 95% interval</span></p>
+  <div id="list"></div>
+  <h2>How results are judged</h2>
+  <ol id="how"></ol>
+  <p class="small soft">The layout table comes from BioChainAI/SHD-CCP (MIT, © 2026 Schism-Labs-AI). The same suite runs in Python with <code>python suite.py</code>.</p>
+</main>
+<script type="application/json" id="shared">{"VERSION":1,"SEEDS":{"quick":2,"full":5},"SPEC":[{"id":"layouts","name":"Twelve kernel layouts","group":"Data format","question":"Does every 64-bit word keep its exact meaning when written and read back?","method":"Packs random legal words in all twelve layouts, reads them back, then offers words that break one rule each: a field too large, a Form outside the layout's range, a reserved bit set, or odd parity. Four published words are checked bit for bit.","baseline":"The same fields as compact JSON text","limits":"A plain binary struct would also take 8 bytes. What the layouts add is one agreed meaning across programs, not extra compression."},{"id":"envelope","name":"Envelope with Carrier header","group":"Data format","question":"When bits flip in transit, is the data repaired, refused, or wrongly accepted?","method":"Seals 8 words, flips every single bit of them in turn, then flips random pairs of bits. Kinds 3 and 10 have a parity bit in each word. Kind 9 does not.","baseline":"The same 8 words followed by a CRC-32 that can also repair one bit","limits":"Only accidental damage is tested. Anyone can recompute the parity, so this is not protection against an attacker."},{"id":"order","name":"Step order links (Kind 11)","group":"Data format","question":"Does the order of plan steps survive the trip, and are impossible orders refused?","method":"Sends random 16-step plans as 'this before that' links, rebuilds the order and compares it. Adds one link that closes a loop, then one with the wrong style, and expects a refusal. Flips every bit of the links.","baseline":"Pairs of 2-byte step numbers followed by a CRC-32","limits":"Loops are found by an ordinary graph check that any format could use. The links take about twice the space of bare number pairs and add a confidence value and a registered meaning."},{"id":"frame","name":"1,024-bit frame","group":"Transport","question":"How much of a frame can be lost or corrupted before the 8 words inside are gone?","method":"Removes lanes at random and in fixed patterns of six, and rebuilds them. Then corrupts one to four lanes without saying which.","baseline":"The same 8 words sent twice, which also fills 1,024 bits. The receiver keeps the first copy it has","limits":"Lanes are assumed to fail independently. The repair is standard Reed-Solomon coding, not a new code."},{"id":"sealed","name":"Sealed frame","group":"Transport","question":"Can someone without the key forge, alter or replay a frame, and is repair still possible?","method":"Corrupts one to seven lanes. Then plays an attacker who knows the format but not the key: changes words and recomputes all repair lanes, replays old frames, and seals with a wrong key.","baseline":"The same frame with a keyed tag sent beside it","limits":"The extra repair comes from searching for a block whose tag fits, which a tag outside the frame could also be used for. No outside security review. These are simple attacks, and passing them does not show the design is secure. Do not protect live traffic with it yet."},{"id":"recognise","name":"Hypervector recognition","group":"Reasoning","question":"Can the right situation be found when facts are missing and some of the rest are false?","method":"Stores 500 situations of 32 facts, many of them near copies. Hides and falsifies facts, then asks for the closest match. Every method sees the same reports.","baseline":"A table that counts matching facts","limits":"Random data. The neural network comparison is in benchmarks/hdc_benchmark.py, because it needs outside libraries."},{"id":"learn","name":"Adding knowledge without retraining","group":"Reasoning","question":"Can new situations be used at once, without disturbing the old ones?","method":"Adds ten situations to a library of 500. Checks that no stored vector changed, then tests recognition of new and old situations with 25% of facts missing and 10% of the rest false.","baseline":"A table that counts matching facts, with ten rows added","limits":"A table needs no retraining either. The advantage is over neural networks, not over tables."},{"id":"replan","name":"Withdrawing a spoofed source","group":"Reasoning","question":"After a source is flagged as false, does the plan recover completely?","method":"Three honest sources report 6 facts each and a false one reports 16 facts of a different situation. A course of action is picked, the false source is subtracted, and it is picked again. A second case makes the evidence fit two situations equally well.","baseline":"A table of votes, with the false votes removed","limits":"Nothing here detects spoofing. The test starts from the moment a source is flagged."},{"id":"plans","name":"Plan shortlist and exact check","group":"Reasoning","question":"Can a stored multi-step plan be recognised from a partial report with different asset names?","method":"Stores 300 plans of 16 steps, in families that share the same steps and differ only in structure. Hides steps and falsifies actions and dependencies. Hypervectors pick 15 candidates and a graph check makes the final choice.","baseline":"A table that counts steps, dependencies, order and shared assets","limits":"It retrieves stored plans. It does not write new ones or rank them by mission criteria."},{"id":"sharing","name":"Sharing over a weak link","group":"Reasoning","question":"Can four cells agree on a situation with only a few bytes each and 30% packet loss?","method":"Four cells each see half of a 256-fact situation with 20% of it false. Each sends 32 or 128 bytes in 8-byte packets, and 30% of the packets are lost.","baseline":"Facts sent as 2-byte codes","limits":"The 2-byte codes need a closed vocabulary agreed in advance. Hypervector slices and 8-byte tiles do not."},{"id":"delta","name":"Quaternion update log","group":"Integrity and control","question":"Can one update be removed from the middle of a history, and do separate copies stay identical?","method":"Builds chains of 120 exact updates, summarises them in blocks of ten, and withdraws one from the middle without replaying the rest. Runs a 32-bit version for 720 steps on two copies. Then edits history so that the end state does not change.","baseline":"A SHA-256 hash chain","limits":"Removal from the middle needs the exact version and the stored state at that point. Exact numbers grow with every update. The log is not tamper evidence, so use a hash chain or keyed tag beside it."},{"id":"integrity","name":"Integer integrity checks","group":"Integrity and control","question":"Do the 12 x 12 magic square and the Triple Quad Formula catch faults?","method":"Alters one cell at a time and asks the square which one it was. Alters random pairs, then makes edits designed to keep every sum. Tests the formula on points on and off a line.","baseline":"A stored CRC-32, or stored row and column sums","limits":"The square is a fixed pattern, so it carries no data of its own. Both checks find accidents. An edit designed around them passes every time."},{"id":"pump","name":"Markov pump","group":"Integrity and control","question":"When moves backward are suppressed, does the process always drift forward?","method":"Builds random 12-state processes, solves for their long-run behaviour and measures the net flow around the ring. The theorem promises forward flow whenever its condition holds.","baseline":"The same ring with no suppression","limits":"This checks the mathematics only. No cyber plan has been mapped onto the 12 states."}],"HOW":["Same trials everywhere. A fixed integer generator draws every trial, so Python and the browser test identical cases and their counts must match exactly.","Guarantees are pass or fail. Each has a bar written in the code. An exact guarantee must hold in every trial.","Comparisons are paired. The system and its alternative face the same case, and only the cases where one is right and the other wrong decide the verdict.","A winner needs evidence. Ahead or behind means an exact sign test gives p below 0.01. Anything else is reported as no clear difference.","Uncertainty is shown. Percentages carry 95% Wilson intervals over all trials.","Speed is reported separately. Times are medians of five batches, depend on the machine, and never decide a verdict."],"LAYOUT_TEXT":{"einstein-tile":[1,"0-15","9","","form_id:4 cycle_step:3 wheel_unit:3 structure:2 gate:8 step_index:4 stream_slot:4 scale:4 core:32"],"blackwell-word":[2,"0-15","2,3","even","form_id:4 parity:1 spin:3 quat32:32 payload16:16 freq:5 amp:3"],"signal":[3,"0-3","1","","form_id:4 a_w:15s b_i:15s c_j:15s d_k:15s"],"address":[4,"4-7","1","","form_id:4 level:6 z:18 y:18 x:18"],"meaning":[5,"8-11","1","","form_id:4 ecc:12 q3:16 q2:16 q1:16"],"memory":[6,"12-14","1","","form_id:4 face12:5 face11:5 face10:5 face9:5 face8:5 face7:5 face6:5 face5:5 face4:5 face3:5 face2:5 face1:5"],"carrier":[7,"15-15","1","","form_id:4 frame:2 kind:10 sequence:16 payload:32"],"rfc01-tile":[8,"0-15","","","form_id:4 halo:8 payload:52"],"verse-tile":[9,"5-5","12","","form_id:4 r1:4z gate:8 r2:4z scheme:4 witness:4 scale:4z r3:2z rx:10 ry:10 rz:10"],"owl-codex-packet":[10,"0-15","13","","form_id:4 scaler:16 freq:5 spin:3 amp:3 parity:1 w:8 x:8 y:8 z:8"],"style-word":[11,"0-14","10","even","form_id:4 parity:1 spin:3 core:32 style:5 on:1 amount:10 freq:5 amp:3"],"style-link":[12,"15-15","10,11","even","form_id:4 parity:1 reserved:3z from:16 to:16 style:5 on:1 amount:10 back:8"]},"ROW_PARITY":{"1":false,"3":true,"9":false,"10":true,"11":true,"12":false,"13":false},"GOLDEN":[["einstein-tile","169A542304112233",{"form_id":1,"cycle_step":3,"wheel_unit":2,"structure":1,"gate":165,"step_index":4,"stream_slot":2,"scale":3,"core":68231731}],["blackwell-word","9841D88D8B003CEA",{"form_id":9,"payload16":60}],["style-word","9889CE71261658AA",{"form_id":9,"style":2,"on":1,"amount":600}],["style-link","F000000001165801",{"from":0,"to":1,"style":2,"on":1,"amount":600,"back":1}]],"GOLDEN_FRAME":"F609117100000040F00000000000FFFFF00000000001FFFFF00000000002FFFFF00000000003FFFFF00000000004FFFFF00000000005FFFFF00000000006FFFFF00000000007FFFF7AD5C4176DE0AB76075E59C969B3AC505DF1C39D575F68E90C6DB3583006C4C5D5D8E1AA34BECCA5757B9A2C553E7114D133B757D3A26831"}</script>
+<script type="application/json" id="supplied">{"quick":{"suite":"hyper-cap benchmark suite","version":1,"profile":"quick","engine":"Python 3.13.18","machine":"Intel(R) Xeon(R) Processor @ 2.10GHz","fingerprint":"98273021706ca25c","results":[{"id":"layouts","fingerprint":"f57b9d8d9d2813a8","checks":[["Published words reproduced bit for bit",4,4,100],["Random words read back unchanged",960,960,100],["Values that do not fit are refused",960,960,100],["Words that break a layout rule are refused",1040,1040,100]],"compare":[],"sizes":[["Bytes for 960 words",[["Kernel words",7680],["JSON text",84887]]]],"info":[["Bare words that are legal in more than one layout, of 960",960]],"time":[["Write one word",[["Kernel words",5.56984139100932e-06],["JSON text",4.277507975895099e-06]]],["Read one word",[["Kernel words",2.2594265105582415e-06],["JSON text",4.272821048901541e-06]]]],"took":0.34},{"id":"envelope","fingerprint":"2f42d6b01b0a2f15","checks":[["Kind 3: undamaged envelopes open",2,2,100],["Kind 3: one flipped bit anywhere gives wrong data",0,1280,0],["Kind 3: one flipped bit in the words is repaired",1024,1024,100],["Kind 10: undamaged envelopes open",2,2,100],["Kind 10: one flipped bit anywhere gives wrong data",0,1280,0],["Kind 10: one flipped bit in the words is repaired",1024,1024,100],["Kind 9: undamaged envelopes open",2,2,100],["Kind 9: one flipped bit anywhere gives wrong data",0,1280,0]],"compare":[["Kind 3, one flipped bit: data recovered",1024,[["Envelope",1024,0,0],["CRC-32",1024,0,0]]],["Kind 3, two flipped bits: no wrong data accepted",200,[["Envelope",200,0,0],["CRC-32",200,0,0]]],["Kind 10, one flipped bit: data recovered",1024,[["Envelope",1024,0,0],["CRC-32",1024,0,0]]],["Kind 10, two flipped bits: no wrong data accepted",200,[["Envelope",200,0,0],["CRC-32",200,0,0]]],["Kind 9, one flipped bit: data recovered",1024,[["Envelope",0,0,0],["CRC-32",1024,0,1024]]],["Kind 9, two flipped bits: no wrong data accepted",200,[["Envelope",196,0,0],["CRC-32",200,0,4]]]],"sizes":[["Bytes to send 8 words",[["Envelope",80],["CRC-32",68]]]],"info":[],"time":[["Check 8 words",[["Envelope",2.8016107046070617e-05],["CRC-32",4.1695005867329594e-07]]],["Repair one flipped bit",[["Envelope",2.8083218340611916e-05],["CRC-32",1.3341067512363015e-06]]]],"took":0.42},{"id":"order","fingerprint":"64f8e1a04af2ac66","checks":[["Step order rebuilt exactly",40,40,100],["Orders that loop are refused",40,40,100],["Links with the wrong style are refused",40,40,100],["One flipped bit in the links is repaired",3712,3712,100]],"compare":[["One flipped bit: order recovered",3712,[["Order links",3712,0,0],["Number pairs + CRC-32",3712,0,0]]]],"sizes":[["Bytes for 40 plans",[["Order links",9720],["Number pairs + CRC-32",4700]]]],"info":[],"time":[["Read the order of a 16-step plan",[["Order links",0.000214983059999998],["Number pairs + CRC-32",1.5184246231155813e-05]]]],"took":0.67},{"id":"frame","fingerprint":"a74352767cca1deb","checks":[["Any 6 missing lanes rebuilt",501,501,100],["1 corrupted, unmarked lanes corrected",10,10,100],["2 corrupted, unmarked lanes corrected",10,10,100],["3 corrupted, unmarked lanes corrected",10,10,100],["4 corrupted, unmarked lanes give wrong data",0,10,0]],"compare":[["10% of lanes lost: all 8 words delivered",200,[["Frame",200,0,0],["Sent twice",189,11,0],["Sent once",91,109,0]]],["20% of lanes lost: all 8 words delivered",200,[["Frame",194,0,0],["Sent twice",140,54,0],["Sent once",37,157,0]]],["30% of lanes lost: all 8 words delivered",200,[["Frame",171,0,0],["Sent twice",86,86,1],["Sent once",5,166,0]]],["40% of lanes lost: all 8 words delivered",200,[["Frame",97,0,0],["Sent twice",38,62,3],["Sent once",1,96,0]]],["1 corrupted, unmarked: words recovered",10,[["Frame",10,0,0],["Sent twice",5,5,0]]],["2 corrupted, unmarked: words recovered",10,[["Frame",10,0,0],["Sent twice",2,8,0]]],["3 corrupted, unmarked: words recovered",10,[["Frame",10,0,0],["Sent twice",3,7,0]]],["4 corrupted, unmarked: words recovered",10,[["Frame",0,0,0],["Sent twice",0,0,0]]]],"sizes":[["Bytes to send 8 words",[["Frame",128],["Sent twice",128],["Sent once",64]]]],"info":[],"time":[["Build one frame",[["Frame",2.6042680487805504e-05]]],["Rebuild 6 missing lanes",[["Frame",5.065330252100819e-05]]],["Find and fix 3 corrupted lanes",[["Frame",0.0012873239999999786]]]],"took":0.5},{"id":"sealed","fingerprint":"af7593317a9582a6","checks":[["Published SipHash test value",1,1,100],["Reference sealed frame reproduced bit for bit",1,1,100],["1 corrupted lanes repaired",6,6,100],["2 corrupted lanes repaired",6,6,100],["3 corrupted lanes repaired",6,6,100],["4 corrupted lanes repaired",4,4,100],["5 corrupted lanes repaired",2,2,100],["6 corrupted lanes repaired",2,2,100],["7 corrupted lanes give wrong data",0,2,0],["Altered frames are refused or restored",40,40,100],["Replayed frames are refused",40,40,100],["Frames sealed with another key are refused",40,40,100]],"compare":[["1 corrupted lanes: words recovered",6,[["Sealed frame",6,0,0],["Tag outside the frame",6,0,0],["Frame without a key",6,0,0]]],["2 corrupted lanes: words recovered",6,[["Sealed frame",6,0,0],["Tag outside the frame",6,0,0],["Frame without a key",6,0,0]]],["3 corrupted lanes: words recovered",6,[["Sealed frame",6,0,0],["Tag outside the frame",6,0,0],["Frame without a key",6,0,0]]],["4 corrupted lanes: words recovered",4,[["Sealed frame",4,0,0],["Tag outside the frame",0,4,0],["Frame without a key",0,4,0]]],["5 corrupted lanes: words recovered",2,[["Sealed frame",2,0,0],["Tag outside the frame",0,2,0],["Frame without a key",0,2,0]]],["6 corrupted lanes: words recovered",2,[["Sealed frame",2,0,0],["Tag outside the frame",0,2,0],["Frame without a key",0,2,0]]],["Altered by an attacker: false data kept out",40,[["Sealed frame",40,0,0],["Tag outside the frame",40,0,0],["Frame without a key",0,40,0]]],["Replayed: repeat kept out",40,[["Sealed frame",40,0,0],["Tag outside the frame",40,0,0],["Frame without a key",0,40,0]]]],"sizes":[["Bytes to send 8 words",[["Sealed frame",128],["Tag outside the frame",140],["Frame without a key",128]]]],"info":[],"time":[["Build one frame",[["Sealed frame",5.64017794117661e-05],["Frame without a key",2.7481469230768343e-05]]],["Open an undamaged frame",[["Sealed frame",5.918510243902618e-05],["Frame without a key",2.852472580645009e-05]]],["Repair 3 corrupted lanes",[["Sealed frame",0.0005750596333333154]]],["Give up on an unrepairable frame",[["Sealed frame",0.32300943599999954]]]],"took":3.92},{"id":"recognise","fingerprint":"d790ce15af271c41","checks":[["Right 95% of the time with half missing and 20% of the rest false",100,100,95],["Right 90% of the time in the same case with 1,024 bits",100,100,90]],"compare":[["0% missing, 0% of the rest false",100,[["Hypervector, 8,192 bits",100,0,0],["Fact table",100,0,0],["Hypervector, 1,024 bits",100,0,0],["Exact-match rule",100,0,0]]],["50% missing, 0% of the rest false",100,[["Hypervector, 8,192 bits",100,0,0],["Fact table",100,0,0],["Hypervector, 1,024 bits",100,0,0],["Exact-match rule",100,0,0]]],["50% missing, 20% of the rest false",100,[["Hypervector, 8,192 bits",100,0,0],["Fact table",100,0,0],["Hypervector, 1,024 bits",100,0,0],["Exact-match rule",0,100,0]]],["75% missing, 20% of the rest false",100,[["Hypervector, 8,192 bits",88,0,0],["Fact table",88,1,1],["Hypervector, 1,024 bits",85,7,4],["Exact-match rule",0,88,0]]]],"sizes":[["Bytes to store 500 situations",[["Hypervector, 8,192 bits",512000],["Fact table",16000],["Hypervector, 1,024 bits",64000]]]],"info":[],"time":[["Recognise one report",[["Hypervector, 8,192 bits",0.00026801184999999397],["Fact table",3.407861674008855e-05],["Hypervector, 1,024 bits",0.00011109352564102729]]]],"took":0.65},{"id":"learn","fingerprint":"34fea72638c36d1f","checks":[["Stored vectors unchanged by the additions",1000,1000,100],["New situations recognised 95% of the time",60,60,95],["Old situations still recognised 95% of the time",60,60,95]],"compare":[["New situations recognised",60,[["Hypervector",60,0,0],["Fact table",60,0,0]]],["Old situations recognised",60,[["Hypervector",60,0,0],["Fact table",60,0,0]]]],"sizes":[],"info":[],"time":[["Add one situation",[["Hypervector",9.244701785713984e-05],["Fact table",5.896865785460083e-06]]],["Rebuild the whole library",[["Hypervector",0.05445756599999996]]]],"took":0.59},{"id":"replan","fingerprint":"1c31d4e0eec6b09b","checks":[["Withdrawal leaves no trace of the false source",60,60,100],["Right course of action 99% of the time after withdrawal",60,60,99]],"compare":[["False source still trusted",60,[["Hypervector",55,0,0],["Fact table",56,0,1]]],["False source withdrawn",60,[["Hypervector",60,0,0],["Fact table",60,0,0]]],["Evidence fits two situations equally",60,[["Hypervector",37,0,0],["Fact table",35,21,19]]]],"sizes":[],"info":[],"time":[["Withdraw the source and pick again",[["Hypervector",0.0003948669285714436],["Fact table",4.6212428229664935e-05]]]],"took":0.4},{"id":"plans","fingerprint":"28ad9a26cdf77393","checks":[["Complete, true reports find their plan",10,10,100],["The right plan is in the shortlist of 15 95% of the time",42,42,95]],"compare":[["25% of steps missing, 10% false",16,[["Shortlist + graph check",16,0,0],["Structured table",16,0,0],["Hypervector alone",16,0,0],["Steps-only table",7,9,0],["Table shortlist + graph check",16,0,0]]],["50% of steps missing, 10% false",16,[["Shortlist + graph check",13,0,0],["Structured table",13,2,2],["Hypervector alone",14,1,2],["Steps-only table",3,10,0],["Table shortlist + graph check",13,0,0]]]],"sizes":[["Bytes to store 300 plans",[["Hypervector alone",307200],["Structured table",375875]]]],"info":[],"time":[["Find one plan",[["Shortlist + graph check",0.005753165500000268],["Structured table",0.0002509151111111052],["Hypervector alone",0.00021829569736842025]]]],"took":1.82},{"id":"sharing","fingerprint":"3d12d5cdc61d1c98","checks":[["32 bytes per cell is enough 95% of the time when situations differ clearly",30,30,95]],"compare":[["32 bytes per cell, near copies differ in 64 facts",30,[["Hypervector slice",30,0,0],["2-byte fact codes",30,0,0],["8-byte tiles",29,1,0]]],["128 bytes per cell, near copies differ in 64 facts",30,[["Hypervector slice",30,0,0],["2-byte fact codes",30,0,0],["8-byte tiles",30,0,0]]],["32 bytes per cell, near copies differ in 8 facts",30,[["Hypervector slice",15,0,0],["2-byte fact codes",23,1,9],["8-byte tiles",12,6,3]]],["128 bytes per cell, near copies differ in 8 facts",30,[["Hypervector slice",27,0,0],["2-byte fact codes",30,0,3],["8-byte tiles",20,9,2]]]],"sizes":[],"info":[],"time":[],"took":3.94},{"id":"delta","fingerprint":"9e3b82051e74ab37","checks":[["Blocks of ten updates summarise exactly",72,72,100],["One update removed from the middle exactly",6,6,100],["A copy that joins halfway ends in the same 32-bit state",6,6,100]],"compare":[["History edited to keep the end state: edit noticed",6,[["Quaternion log",0,0,0],["SHA-256 hash chain",6,0,6]]]],"sizes":[["Bytes for the current state, 32-bit version",[["Quaternion log",4],["SHA-256 hash chain",32]]]],"info":[["Random neighbouring updates whose order changes the result, of 6",6],["Chains where rounding only at the end gives a different state, of 6",6],["Largest number in an exact state after 120 updates, in bits",163],["Fingerprint of all 32-bit end states","436c7a2cbb8f8f67"]],"time":[["Remove one update from the middle of 120",[["Quaternion log",8.492172089660167e-06],["Replaying the rest",0.00029857376562500426],["SHA-256 hash chain",9.647749509803668e-05]]]],"took":0.35},{"id":"integrity","fingerprint":"6c1119a65cdf6346","checks":[["All 48 lines add up to 870, using 1 to 144 once",1,1,100],["One altered cell is located exactly",288,288,100],["Two altered cells are noticed",100,100,100],["Formula gives zero for points on a line",100,100,100],["Formula is nonzero for points off a line",100,100,100]],"compare":[["One altered cell: pinpointed",288,[["Magic square",288,0,0],["Stored row and column sums",288,0,0]]],["Two altered cells: noticed",100,[["Magic square",100,0,0],["CRC-32",100,0,0]]],["Edit designed to keep every sum: noticed",100,[["Magic square",0,0,0],["CRC-32",100,0,100]]]],"sizes":[],"info":[["Points moved along the line that the formula notices, of 100",0]],"time":[["Check 144 numbers",[["Magic square",2.8996388471177404e-05],["CRC-32",1.7638453349105056e-06]]]],"took":0.14},{"id":"pump","fingerprint":"658798a68b30ce5b","checks":[["Condition held but flow was not forward",0,15,0],["No suppression gives no net flow",200,200,100]],"compare":[],"sizes":[],"info":[["Processes that met the theorem's condition, of 200",15],["Processes with forward flow, of 200",200]],"time":[["Solve one process",[["Markov pump",4.383898832685086e-05]]]],"took":0.16}]},"full":{"suite":"hyper-cap benchmark suite","version":1,"profile":"full","engine":"Python 3.13.18","machine":"Intel(R) Xeon(R) Processor @ 2.10GHz","fingerprint":"cf71858729950c2f","results":[{"id":"layouts","fingerprint":"bd870fcba13f90da","checks":[["Published words reproduced bit for bit",4,4,100],["Random words read back unchanged",24000,24000,100],["Values that do not fit are refused",24000,24000,100],["Words that break a layout rule are refused",26000,26000,100]],"compare":[],"sizes":[["Bytes for 24000 words",[["Kernel words",192000],["JSON text",2121791]]]],"info":[["Bare words that are legal in more than one layout, of 24000",24000]],"time":[["Write one word",[["Kernel words",2.7770087108013845e-06],["JSON text",2.0854393990552243e-06]]],["Read one word",[["Kernel words",1.1396601547004793e-06],["JSON text",2.0289731063823948e-06]]]],"took":1.37},{"id":"envelope","fingerprint":"c180916769173127","checks":[["Kind 3: undamaged envelopes open",5,5,100],["Kind 3: one flipped bit anywhere gives wrong data",0,3200,0],["Kind 3: one flipped bit in the words is repaired",2560,2560,100],["Kind 10: undamaged envelopes open",5,5,100],["Kind 10: one flipped bit anywhere gives wrong data",0,3200,0],["Kind 10: one flipped bit in the words is repaired",2560,2560,100],["Kind 9: undamaged envelopes open",5,5,100],["Kind 9: one flipped bit anywhere gives wrong data",0,3200,0]],"compare":[["Kind 3, one flipped bit: data recovered",2560,[["Envelope",2560,0,0],["CRC-32",2560,0,0]]],["Kind 3, two flipped bits: no wrong data accepted",10000,[["Envelope",10000,0,0],["CRC-32",10000,0,0]]],["Kind 10, one flipped bit: data recovered",2560,[["Envelope",2560,0,0],["CRC-32",2560,0,0]]],["Kind 10, two flipped bits: no wrong data accepted",10000,[["Envelope",10000,0,0],["CRC-32",10000,0,0]]],["Kind 9, one flipped bit: data recovered",2560,[["Envelope",0,0,0],["CRC-32",2560,0,2560]]],["Kind 9, two flipped bits: no wrong data accepted",10000,[["Envelope",9876,0,0],["CRC-32",10000,0,124]]]],"sizes":[["Bytes to send 8 words",[["Envelope",80],["CRC-32",68]]]],"info":[],"time":[["Check 8 words",[["Envelope",1.3597109704640256e-05],["CRC-32",2.7203582121703586e-07]]],["Repair one flipped bit",[["Envelope",1.3607806666663514e-05],["CRC-32",6.923746326554427e-07]]]],"took":0.75},{"id":"order","fingerprint":"b7efa8752dc5d7ad","checks":[["Step order rebuilt exactly",1000,1000,100],["Orders that loop are refused",1000,1000,100],["Links with the wrong style are refused",1000,1000,100],["One flipped bit in the links is repaired",9344,9344,100]],"compare":[["One flipped bit: order recovered",9344,[["Order links",9344,0,0],["Number pairs + CRC-32",9344,0,0]]]],"sizes":[["Bytes for 1000 plans",[["Order links",244992],["Number pairs + CRC-32",118496]]]],"info":[],"time":[["Read the order of a 16-step plan",[["Order links",0.00010977617475719031],["Number pairs + CRC-32",8.345713578492665e-06]]]],"took":1.49},{"id":"frame","fingerprint":"c15d7134e4871faf","checks":[["Any 6 missing lanes rebuilt",8008,8008,100],["1 corrupted, unmarked lanes corrected",200,200,100],["2 corrupted, unmarked lanes corrected",200,200,100],["3 corrupted, unmarked lanes corrected",200,200,100],["4 corrupted, unmarked lanes give wrong data",0,200,0]],"compare":[["10% of lanes lost: all 8 words delivered",5000,[["Frame",4995,0,0],["Sent twice",4614,382,1],["Sent once",2158,2837,0]]],["20% of lanes lost: all 8 words delivered",5000,[["Frame",4840,0,0],["Sent twice",3564,1290,14],["Sent once",816,4025,1]]],["30% of lanes lost: all 8 words delivered",5000,[["Frame",4112,0,0],["Sent twice",2369,1802,59],["Sent once",294,3819,1]]],["40% of lanes lost: all 8 words delivered",5000,[["Frame",2525,0,0],["Sent twice",1170,1453,98],["Sent once",83,2443,1]]],["1 corrupted, unmarked: words recovered",200,[["Frame",200,0,0],["Sent twice",103,97,0]]],["2 corrupted, unmarked: words recovered",200,[["Frame",200,0,0],["Sent twice",43,157,0]]],["3 corrupted, unmarked: words recovered",200,[["Frame",200,0,0],["Sent twice",24,176,0]]],["4 corrupted, unmarked: words recovered",200,[["Frame",0,0,0],["Sent twice",12,0,12]]]],"sizes":[["Bytes to send 8 words",[["Frame",128],["Sent twice",128],["Sent once",64]]]],"info":[],"time":[["Build one frame",[["Frame",1.1236130565576509e-05]]],["Rebuild 6 missing lanes",[["Frame",2.313043699186855e-05]]],["Find and fix 3 corrupted lanes",[["Frame",0.0006454039545457393]]]],"took":2.55},{"id":"sealed","fingerprint":"08a1a365370e071c","checks":[["Published SipHash test value",1,1,100],["Reference sealed frame reproduced bit for bit",1,1,100],["1 corrupted lanes repaired",100,100,100],["2 corrupted lanes repaired",100,100,100],["3 corrupted lanes repaired",100,100,100],["4 corrupted lanes repaired",50,50,100],["5 corrupted lanes repaired",25,25,100],["6 corrupted lanes repaired",15,15,100],["7 corrupted lanes give wrong data",0,5,0],["Altered frames are refused or restored",1000,1000,100],["Replayed frames are refused",1000,1000,100],["Frames sealed with another key are refused",1000,1000,100]],"compare":[["1 corrupted lanes: words recovered",100,[["Sealed frame",100,0,0],["Tag outside the frame",100,0,0],["Frame without a key",100,0,0]]],["2 corrupted lanes: words recovered",100,[["Sealed frame",100,0,0],["Tag outside the frame",100,0,0],["Frame without a key",100,0,0]]],["3 corrupted lanes: words recovered",100,[["Sealed frame",100,0,0],["Tag outside the frame",100,0,0],["Frame without a key",100,0,0]]],["4 corrupted lanes: words recovered",50,[["Sealed frame",50,0,0],["Tag outside the frame",0,50,0],["Frame without a key",0,50,0]]],["5 corrupted lanes: words recovered",25,[["Sealed frame",25,0,0],["Tag outside the frame",0,25,0],["Frame without a key",0,25,0]]],["6 corrupted lanes: words recovered",15,[["Sealed frame",15,0,0],["Tag outside the frame",0,15,0],["Frame without a key",0,15,0]]],["Altered by an attacker: false data kept out",1000,[["Sealed frame",1000,0,0],["Tag outside the frame",1000,0,0],["Frame without a key",0,1000,0]]],["Replayed: repeat kept out",1000,[["Sealed frame",1000,0,0],["Tag outside the frame",1000,0,0],["Frame without a key",0,1000,0]]]],"sizes":[["Bytes to send 8 words",[["Sealed frame",128],["Tag outside the frame",140],["Frame without a key",128]]]],"info":[],"time":[["Build one frame",[["Sealed frame",5.807506806288815e-05],["Frame without a key",2.7935989664068072e-05]]],["Open an undamaged frame",[["Sealed frame",6.093977826086826e-05],["Frame without a key",2.9397582608720294e-05]]],["Repair 3 corrupted lanes",[["Sealed frame",0.0005962488749998348]]],["Give up on an unrepairable frame",[["Sealed frame",0.31706984899999213]]]],"took":9.66},{"id":"recognise","fingerprint":"775c8f3e852c7011","checks":[["Right 95% of the time with half missing and 20% of the rest false",1996,2000,95],["Right 90% of the time in the same case with 1,024 bits",1971,2000,90]],"compare":[["0% missing, 0% of the rest false",2000,[["Hypervector, 8,192 bits",2000,0,0],["Fact table",2000,0,0],["Hypervector, 1,024 bits",2000,0,0],["Exact-match rule",2000,0,0]]],["50% missing, 0% of the rest false",2000,[["Hypervector, 8,192 bits",2000,0,0],["Fact table",2000,0,0],["Hypervector, 1,024 bits",2000,0,0],["Exact-match rule",2000,0,0]]],["50% missing, 20% of the rest false",2000,[["Hypervector, 8,192 bits",1996,0,0],["Fact table",1993,5,2],["Hypervector, 1,024 bits",1971,26,1],["Exact-match rule",0,1996,0]]],["75% missing, 20% of the rest false",2000,[["Hypervector, 8,192 bits",1771,0,0],["Fact table",1773,72,74],["Hypervector, 1,024 bits",1564,256,49],["Exact-match rule",0,1771,0]]]],"sizes":[["Bytes to store 500 situations",[["Hypervector, 8,192 bits",512000],["Fact table",16000],["Hypervector, 1,024 bits",64000]]]],"info":[],"time":[["Recognise one report",[["Hypervector, 8,192 bits",0.00014122356521735472],["Fact table",1.9795995114011978e-05],["Hypervector, 1,024 bits",6.022314224141506e-05]]]],"took":2.74},{"id":"learn","fingerprint":"8bcfe90c7a9f3607","checks":[["Stored vectors unchanged by the additions",2500,2500,100],["New situations recognised 95% of the time",1000,1000,95],["Old situations still recognised 95% of the time",1000,1000,95]],"compare":[["New situations recognised",1000,[["Hypervector",1000,0,0],["Fact table",1000,0,0]]],["Old situations recognised",1000,[["Hypervector",1000,0,0],["Fact table",1000,0,0]]]],"sizes":[],"info":[],"time":[["Add one situation",[["Hypervector",4.6929511520733815e-05],["Fact table",3.1460966865853894e-06]]],["Rebuild the whole library",[["Hypervector",0.02931262199999196]]]],"took":0.89},{"id":"replan","fingerprint":"a4f5b4695d96875a","checks":[["Withdrawal leaves no trace of the false source",1000,1000,100],["Right course of action 99% of the time after withdrawal",999,1000,99]],"compare":[["False source still trusted",1000,[["Hypervector",916,0,0],["Fact table",920,23,27]]],["False source withdrawn",1000,[["Hypervector",999,0,0],["Fact table",999,1,1]]],["Evidence fits two situations equally",1000,[["Hypervector",511,0,0],["Fact table",500,266,255]]]],"sizes":[],"info":[],"time":[["Withdraw the source and pick again",[["Hypervector",0.0002107725833333518],["Fact table",2.6749685074623438e-05]]]],"took":1.09},{"id":"plans","fingerprint":"23668843c075ecce","checks":[["Complete, true reports find their plan",25,25,100],["The right plan is in the shortlist of 15 95% of the time",1025,1025,95]],"compare":[["25% of steps missing, 10% false",500,[["Shortlist + graph check",492,0,0],["Structured table",491,8,7],["Hypervector alone",480,20,8],["Steps-only table",98,396,2],["Table shortlist + graph check",492,0,0]]],["50% of steps missing, 10% false",500,[["Shortlist + graph check",399,0,0],["Structured table",404,55,60],["Hypervector alone",351,103,55],["Steps-only table",88,317,6],["Table shortlist + graph check",399,0,0]]]],"sizes":[["Bytes to store 300 plans",[["Hypervector alone",307200],["Structured table",377215]]]],"info":[],"time":[["Find one plan",[["Shortlist + graph check",0.005693161000003499],["Structured table",0.0001392278372092672],["Hypervector alone",0.00022601529411758747]]]],"took":15.45},{"id":"sharing","fingerprint":"ba7a3876166a1db3","checks":[["32 bytes per cell is enough 95% of the time when situations differ clearly",499,500,95]],"compare":[["32 bytes per cell, near copies differ in 64 facts",500,[["Hypervector slice",499,0,0],["2-byte fact codes",500,0,1],["8-byte tiles",472,28,1]]],["128 bytes per cell, near copies differ in 64 facts",500,[["Hypervector slice",500,0,0],["2-byte fact codes",500,0,0],["8-byte tiles",500,0,0]]],["32 bytes per cell, near copies differ in 8 facts",500,[["Hypervector slice",234,0,0],["2-byte fact codes",387,43,196],["8-byte tiles",166,148,80]]],["128 bytes per cell, near copies differ in 8 facts",500,[["Hypervector slice",419,0,0],["2-byte fact codes",499,1,81],["8-byte tiles",361,113,55]]]],"sizes":[],"info":[],"time":[],"took":17.39},{"id":"delta","fingerprint":"e462abc19b41a0cc","checks":[["Blocks of ten updates summarise exactly",1200,1200,100],["One update removed from the middle exactly",100,100,100],["A copy that joins halfway ends in the same 32-bit state",100,100,100]],"compare":[["History edited to keep the end state: edit noticed",100,[["Quaternion log",0,0,0],["SHA-256 hash chain",100,0,100]]]],"sizes":[["Bytes for the current state, 32-bit version",[["Quaternion log",4],["SHA-256 hash chain",32]]]],"info":[["Random neighbouring updates whose order changes the result, of 100",98],["Chains where rounding only at the end gives a different state, of 100",100],["Largest number in an exact state after 120 updates, in bits",172],["Fingerprint of all 32-bit end states","ae4c065366be9ba4"]],"time":[["Remove one update from the middle of 120",[["Quaternion log",8.17419222762079e-06],["Replaying the rest",0.00027508581428585494],["SHA-256 hash chain",9.559270744680458e-05]]]],"took":1.38},{"id":"integrity","fingerprint":"d3ec8bb005d85ee8","checks":[["All 48 lines add up to 870, using 1 to 144 once",1,1,100],["One altered cell is located exactly",720,720,100],["Two altered cells are noticed",2500,2500,100],["Formula gives zero for points on a line",2500,2500,100],["Formula is nonzero for points off a line",2500,2500,100]],"compare":[["One altered cell: pinpointed",720,[["Magic square",720,0,0],["Stored row and column sums",720,0,0]]],["Two altered cells: noticed",2500,[["Magic square",2500,0,0],["CRC-32",2500,0,0]]],["Edit designed to keep every sum: noticed",2500,[["Magic square",0,0,0],["CRC-32",2500,0,2500]]]],"sizes":[],"info":[["Points moved along the line that the formula notices, of 2500",0]],"time":[["Check 144 numbers",[["Magic square",3.0329687683281942e-05],["CRC-32",3.425713140567522e-06]]]],"took":0.49},{"id":"pump","fingerprint":"f8f82e2ecceacf53","checks":[["Condition held but flow was not forward",0,269,0],["No suppression gives no net flow",4000,4000,100]],"compare":[],"sizes":[],"info":[["Processes that met the theorem's condition, of 4000",269],["Processes with forward flow, of 4000",3995]],"time":[["Solve one process",[["Markov pump",4.416712757200905e-05]]]],"took":1.84}]}}</script>
+<script id="engine">
+/* The same suite as suite.py, function for function. Both must produce identical counts. */
+function makeEngine(SH) {
+"use strict";
+const SEEDS = SH.SEEDS, LT = SH.LAYOUT_TEXT, ROW_PARITY = SH.ROW_PARITY, GOLDEN = SH.GOLDEN, GOLDEN_FRAME = SH.GOLDEN_FRAME;
+const M64 = (1n << 64n) - 1n, refuse = m => { throw new RangeError(m); }, utf8 = s => new TextEncoder().encode(s);
+const range = n => Array.from({ length: n }, (_, i) => i), sum = a => a.reduce((x, y) => x + y, 0), bit = b => b ? 1 : 0;
+
+/* ---------------- shared generator, timing and records */
+class Rng {
+  constructor(...name) { let h = 0x811C9DC5; for (const c of utf8(name.join("/"))) h = Math.imul(h ^ c, 0x01000193) >>> 0; this.a = h; }
+  u32() { const a = this.a = (this.a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return (t ^ t >>> 14) >>> 0; }
+  below(n) { return Math.floor(this.u32() * n / 4294967296); }
+  word() { const hi = this.u32(); return BigInt(hi) << 32n | BigInt(this.u32()); }
+  unit() { return this.u32() / 4294967296; }
+  sample(n, k) { const a = range(n); for (let i = 0; i < k; i++) { const j = i + this.below(n - i), t = a[i]; a[i] = a[j]; a[j] = t; } return a.slice(0, k); }
+}
+let sink;
+function clock(fn) {
+  const now = () => performance.now() / 1000, batch = n => { const t = now(); for (let i = 0; i < n; i++) sink = fn(); return now() - t; };
+  let n = 1, d;
+  while ((d = batch(n)) < .01) n = Math.max(n * 2, Math.floor(n * .012 / Math.max(d, 1e-7)) > n * 1000 ? n * 1000 : Math.floor(n * .012 / Math.max(d, 1e-7)));
+  const runs = [d / n]; for (let i = 0; i < 4; i++) runs.push(batch(n) / n);
+  return runs.sort((a, b) => a - b)[2];
+}
+class Rec {
+  constructor() { this.data = { checks: [], compare: [], sizes: [], info: [] }; this.time = []; }
+  check(name, got, of, need = 100) { this.data.checks.push([name, got, of, need]); }
+  compare(label, rows) {
+    const k = Object.keys(rows), a = rows[k[0]];
+    this.data.compare.push([label, a.length, k.map(m => { const v = rows[m]; let only = 0, other = 0; a.forEach((x, i) => { if (x > v[i]) only++; if (x < v[i]) other++; }); return [m, sum(v), only, other]; })]);
+  }
+  size(label, rows) { this.data.sizes.push([label, Object.entries(rows)]); }
+  note(label, v) { this.data.info.push([label, v]); }
+  speed(label, rows) { this.time.push([label, Object.entries(rows).map(([k, f]) => [k, clock(f)])]); }
+}
+function refused(f) { try { f(); return false; } catch (e) { if (e instanceof RangeError) return true; throw e; } }
+
+/* ---------------- SHA-256 and CRC-32 */
+const K256 = (() => { const k = [], p = []; for (let n = 2; p.length < 64; n++) if (p.every(q => n % q)) { p.push(n); k.push(Math.floor((Math.cbrt(n) % 1) * 4294967296)); } return k; })();
+function sha256(msg) {
+  const h = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]), n = msg.length, len = (n + 72 >> 6) << 6;
+  const b = new Uint8Array(len), d = new DataView(b.buffer), w = new Int32Array(64), R = (x, s) => x >>> s | x << 32 - s; b.set(msg); b[n] = 128; d.setUint32(len - 8, Math.floor(n / 536870912)); d.setUint32(len - 4, n * 8 >>> 0);
+  for (let o = 0; o < len; o += 64) {
+    for (let i = 0; i < 64; i++) w[i] = i < 16 ? d.getInt32(o + 4 * i) : (R(w[i - 2], 17) ^ R(w[i - 2], 19) ^ w[i - 2] >>> 10) + w[i - 7] + (R(w[i - 15], 7) ^ R(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 16];
+    let [A, B, C, D, E, F, G, H] = h;
+    for (let i = 0; i < 64; i++) {
+      const t = H + (R(E, 6) ^ R(E, 11) ^ R(E, 25)) + (E & F ^ ~E & G) + K256[i] + w[i] | 0, u = (R(A, 2) ^ R(A, 13) ^ R(A, 22)) + (A & B ^ A & C ^ B & C) | 0;
+      H = G; G = F; F = E; E = D + t | 0; D = C; C = B; B = A; A = t + u | 0;
+    }
+    [A, B, C, D, E, F, G, H].forEach((v, i) => { h[i] = h[i] + v | 0; });
+  }
+  const out = new Uint8Array(32), v = new DataView(out.buffer); h.forEach((x, i) => v.setInt32(4 * i, x)); return out;
+}
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const digest = d => hex(sha256(utf8(JSON.stringify(d)))).slice(0, 16);
+const CRCT = range(256).map(i => { for (let k = 0; k < 8; k++) i = i & 1 ? i >>> 1 ^ 0xEDB88320 : i >>> 1; return i >>> 0; });
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ c >>> 8; return (c ^ 0xFFFFFFFF) >>> 0; }
+function flipBit(b, i) { const o = b.slice(); o[b.length - 1 - (i >> 3)] ^= 1 << (i & 7); return o; }
+const crcTables = {};
+function crcOpen(raw, c) {
+  const syn = (crc32(raw) ^ c) >>> 0; if (!(syn & syn - 1)) return raw;
+  const n = raw.length; if (!crcTables[n]) { const z = new Uint8Array(n), m = crcTables[n] = new Map(), c0 = crc32(z); for (let i = 0; i < 8 * n; i++) m.set((crc32(flipBit(z, i)) ^ c0) >>> 0, i); }
+  const i = crcTables[n].get(syn); return i === undefined ? null : flipBit(raw, i);
+}
+const sameBytes = (a, b) => { if (!a || !b || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+const sameList = sameBytes;
+
+/* ---------------- kernel layouts and the envelope */
+const LAYOUTS = {};
+for (const [id, [number, forms, kinds, ev, fields]] of Object.entries(LT)) {
+  let at = 64;
+  LAYOUTS[id] = { number, forms: forms.split("-").map(Number), kinds: kinds.split(",").filter(Boolean).map(Number), even: !!ev,
+    fields: fields.split(" ").map(f => { const [name, w] = f.split(":"), width = parseInt(w, 10); at -= width; return { name, lsb: BigInt(at), width, signed: w.endsWith("s"), zero: w.endsWith("z"), mask: (1n << BigInt(width)) - 1n, size: Math.pow(2, width) }; }) };
+}
+const pop32 = v => { v -= v >>> 1 & 0x55555555; v = (v & 0x33333333) + (v >>> 2 & 0x33333333); return Math.imul(v + (v >>> 4) & 0x0F0F0F0F, 0x01010101) >>> 24; };
+const pop64 = w => pop32(Number(w & 0xFFFFFFFFn) | 0) + pop32(Number(w >> 32n) | 0), even = w => pop64(w) % 2 === 0, form = w => Number(w >> 60n);
+function pack(id, values) {
+  const L = LAYOUTS[id]; let word = 0n;
+  for (const f of L.fields) {
+    const v = f.name in values ? values[f.name] : f.name === "form_id" && L.forms[0] === L.forms[1] ? L.forms[0] : 0, low = f.signed ? -f.size / 2 : 0;
+    if (!(v >= low && v < low + f.size)) refuse("does not fit");
+    word |= BigInt(v < 0 ? v + f.size : v) << f.lsb;
+  }
+  if (L.even && !even(word)) word ^= 1n << 59n;
+  unpack(id, word); return word;
+}
+function unpack(id, word) {
+  const L = LAYOUTS[id], o = {};
+  for (const f of L.fields) { let v = Number(word >> f.lsb & f.mask); if (f.signed && v >= f.size / 2) v -= f.size; if (f.zero && v) refuse("reserved bits set"); o[f.name] = v; }
+  if (o.form_id < L.forms[0] || o.form_id > L.forms[1]) refuse("Form not used by this layout");
+  if (L.even && !even(word)) refuse("odd parity");
+  return o;
+}
+function layoutOf(kind, w) { const F = form(w); for (const [n, L] of Object.entries(LAYOUTS)) if (L.kinds.includes(kind) && L.forms[0] <= F && F <= L.forms[1]) return n; refuse("no layout for this Kind and Form"); }
+const xorAll = ws => ws.reduce((a, b) => a ^ b, 0n);
+function seal(kind, words, sequence = 0) {
+  for (const w of words) unpack(layoutOf(kind, w), w);
+  const head = pack("carrier", { frame: 1, kind, sequence: sequence % 65536, payload: 8 * words.length }); return [head, ...words, xorAll(words) ^ head];
+}
+function openEnvelope(words) {
+  const h = unpack("carrier", words[0]), kind = h.kind;
+  if (h.frame !== 1 || !(kind in ROW_PARITY) || h.payload !== 8 * (words.length - 2)) refuse("bad header");
+  const body = words.slice(1, -1), syn = xorAll(words), odd = []; if (ROW_PARITY[kind]) body.forEach((w, i) => { if (!even(w)) odd.push(i); });
+  if (odd.length === 1 && pop64(syn) === 1) body[odd[0]] ^= syn; else if (syn || odd.length) refuse("damaged");
+  for (const w of body) unpack(layoutOf(kind, w), w);
+  return [kind, body];
+}
+function randomWord(rng, id) {
+  const L = LAYOUTS[id], v = {};
+  for (const f of L.fields) { if (f.name === "form_id") { v[f.name] = L.forms[0] + rng.below(L.forms[1] - L.forms[0] + 1); continue; } const x = Number(rng.word() & f.mask); v[f.name] = f.zero ? 0 : f.signed ? x - f.size / 2 : x; }
+  return [pack(id, v), v];
+}
+function opensAs(words, want) { try { return sameList(openEnvelope(words)[1], want) ? "right" : "wrong"; } catch (e) { if (e instanceof RangeError) return "refused"; throw e; } }
+const lane = w => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, w); return b; }, wordOf = b => new DataView(b.buffer, b.byteOffset, 8).getBigUint64(0);
+function crcBody(words) { const b = new Uint8Array(8 * words.length), d = new DataView(b.buffer); words.forEach((w, i) => d.setBigUint64(8 * i, w)); return b; }
+
+const T = {};
+T.layouts = (R, full, seeds) => {
+  let ok = 0; const names = Object.keys(LAYOUTS);
+  for (const [name, hx, fields] of GOLDEN) { const w = BigInt("0x" + hx), got = unpack(name, w); ok += bit(Object.entries(fields).every(([k, v]) => got[k] === v) && pack(name, got) === w); }
+  R.check("Published words reproduced bit for bit", ok, GOLDEN.length);
+  const n = full ? 400 : 40; let trip = 0, tot = 0, big = 0, bigs = 0, bad = 0, bads = 0, multi = 0, js = 0, bins = 0;
+  for (let s = 0; s < seeds; s++) {
+    const rng = new Rng("layouts", s);
+    for (const name of names) for (let i = 0; i < n; i++) {
+      const L = LAYOUTS[name], [w, v] = randomWord(rng, name), got = unpack(name, w); tot++;
+      trip += bit(Object.entries(v).every(([k, x]) => k === "parity" && L.even || got[k] === x) && pack(name, got) === w);
+      multi += bit(names.filter(o => !refused(() => unpack(o, w))).length > 1); js += JSON.stringify(got).length; bins += 8;
+      const f = L.fields[rng.below(L.fields.length)]; bigs++; big += bit(refused(() => pack(name, { ...v, [f.name]: f.size })));
+      const broken = [], forms = range(16).filter(x => x < L.forms[0] || x > L.forms[1]), zero = L.fields.filter(f => f.zero);
+      if (forms.length) broken.push(w & (1n << 60n) - 1n | BigInt(forms[rng.below(forms.length)]) << 60n);
+      if (zero.length) { const z = zero[rng.below(zero.length)]; broken.push(w ^ 1n << z.lsb + BigInt(rng.below(z.width))); }
+      if (L.even) broken.push(w ^ 1n << BigInt(rng.below(59)));
+      bads += broken.length; bad += broken.filter(b => refused(() => unpack(name, b))).length;
+    }
+  }
+  R.check("Random words read back unchanged", trip, tot); R.check("Values that do not fit are refused", big, bigs); R.check("Words that break a layout rule are refused", bad, bads);
+  R.size(`Bytes for ${tot} words`, { "Kernel words": bins, "JSON text": js }); R.note(`Bare words that are legal in more than one layout, of ${tot}`, multi);
+  const [w, v] = randomWord(new Rng("layouts", "time"), "einstein-tile"), t = JSON.stringify(v);
+  R.speed("Write one word", { "Kernel words": () => pack("einstein-tile", v), "JSON text": () => JSON.stringify(v) }); R.speed("Read one word", { "Kernel words": () => unpack("einstein-tile", w), "JSON text": () => JSON.parse(t) });
+};
+function envelopeWords(rng, kind) { return range(8).map(() => randomWord(rng, kind === 9 ? "einstein-tile" : kind === 3 ? "blackwell-word" : rng.below(2) ? "style-link" : "style-word")[0]); }
+T.envelope = (R, full, seeds) => {
+  const n = full ? 2000 : 100;
+  for (const kind of [3, 10, 9]) {
+    const one = [], crc1 = [], two = [], crc2 = []; let edge = 0, edges = 0, clean = 0;
+    for (let s = 0; s < seeds; s++) {
+      const rng = new Rng("envelope", kind, s), words = envelopeWords(rng, kind), env = seal(kind, words, s), raw = crcBody(words), c = crc32(raw); clean += bit(opensAs(env, words) === "right");
+      for (let i = 0; i < 10; i++) for (let b = 0n; b < 64n; b++) {
+        const e = env.slice(); e[i] ^= 1n << b; const r = opensAs(e, words);
+        if (i >= 1 && i <= 8) { one.push(bit(r === "right")); crc1.push(bit(sameBytes(crcOpen(crcBody(e.slice(1, -1)), c), raw))); } edges++; edge += bit(r === "wrong");
+      }
+      for (let t = 0; t < n; t++) { const e = env.slice(); for (const p of rng.sample(512, 2)) e[1 + (p >> 6)] ^= 1n << BigInt(p & 63); two.push(bit(opensAs(e, words) !== "wrong")); const g = crcOpen(crcBody(e.slice(1, -1)), c); crc2.push(bit(g === null || sameBytes(g, raw))); }
+    }
+    R.check(`Kind ${kind}: undamaged envelopes open`, clean, seeds); R.check(`Kind ${kind}: one flipped bit anywhere gives wrong data`, edge, edges, 0);
+    if (ROW_PARITY[kind]) R.check(`Kind ${kind}: one flipped bit in the words is repaired`, sum(one), one.length);
+    R.compare(`Kind ${kind}, one flipped bit: data recovered`, { "Envelope": one, "CRC-32": crc1 }); R.compare(`Kind ${kind}, two flipped bits: no wrong data accepted`, { "Envelope": two, "CRC-32": crc2 });
+  }
+  R.size("Bytes to send 8 words", { "Envelope": 80, "CRC-32": 68 });
+  const words = envelopeWords(new Rng("envelope", "time"), 3), env = seal(3, words), hurt = env.slice(); hurt[4] ^= 1n << 20n; const raw = crcBody(words), c = crc32(raw), bent = crcBody(hurt.slice(1, -1));
+  R.speed("Check 8 words", { "Envelope": () => openEnvelope(env), "CRC-32": () => crcOpen(raw, c) }); R.speed("Repair one flipped bit", { "Envelope": () => openEnvelope(hurt), "CRC-32": () => crcOpen(bent, c) });
+};
+
+/* ---------------- step order, Kind 11 */
+const LINKS = 10, link = (a, b, style = LINKS, amount = 1000) => pack("style-link", { from: a, to: b, style, on: 1, amount, back: 1 });
+function layers(n, edges) {
+  const need = new Array(n).fill(0), after = range(n).map(() => []), out = new Array(n).fill(0); for (const [a, b] of edges) { need[b]++; after[a].push(b); }
+  let now = range(n).filter(i => !need[i]), done = 0;
+  while (now.length) { const nxt = []; for (const a of now) { done++; for (const b of after[a]) { out[b] = Math.max(out[b], out[a] + 1); if (!--need[b]) nxt.push(b); } } now = nxt; }
+  if (done < n) refuse("the links form a loop"); return out;
+}
+function readOrder(env, n) {
+  const [kind, body] = openEnvelope(env); if (kind !== 11) refuse("not order links");
+  return layers(n, body.map(w => { const f = unpack("style-link", w); if (f.style !== LINKS) refuse("an order link must use style LINKS"); if (f.from >= n || f.to >= n) refuse("no such step"); return [f.from, f.to]; }));
+}
+function randomPlanOrder(rng, n) {
+  const name = rng.sample(n, n), e = [];
+  for (let b = 1; b < n; b++) { const lo = Math.max(0, b - 6), k = Math.min(b, 1 + rng.below(3)); for (const a of rng.sample(b - lo, k)) e.push([name[lo + a], name[b]]); }
+  return e;
+}
+function orderPairs(e) { const b = new Uint8Array(4 * e.length), d = new DataView(b.buffer); e.flat().forEach((x, i) => d.setUint16(2 * i, x)); return b; }
+T.order = (R, full, seeds) => {
+  const n = 16, plans = full ? 200 : 20, fixed = [], crc = [], sz = [0, 0]; let same = 0, loops = 0, styles = 0;
+  for (let s = 0; s < seeds; s++) {
+    const rng = new Rng("order", s);
+    for (let t = 0; t < plans; t++) {
+      const e = randomPlanOrder(rng, n), want = layers(n, e), words = e.map(([a, b]) => link(a, b, LINKS, rng.below(1001))), env = seal(11, words);
+      same += bit(sameList(readOrder(env, n), want)); sz[0] += 8 * env.length; sz[1] += 4 * e.length + 4;
+      const [a, b] = e[rng.below(e.length)]; loops += bit(refused(() => readOrder(seal(11, [...words, link(b, a)]), n)));
+      const z = e[e.length - 1]; styles += bit(refused(() => readOrder(seal(11, [...words.slice(0, -1), link(z[0], z[1], 2)]), n)));
+      if (t === 0) { const raw = orderPairs(e), c = crc32(raw); for (let i = 0; i < words.length; i++) for (let k = 0; k < 64; k++) { const d = env.slice(); d[1 + i] ^= 1n << BigInt(k); fixed.push(bit(opensAs(d, words) === "right")); crc.push(bit(sameBytes(crcOpen(flipBit(raw, 64 * i + k >> 1), c), raw))); } }
+    }
+  }
+  const N = seeds * plans; R.check("Step order rebuilt exactly", same, N); R.check("Orders that loop are refused", loops, N); R.check("Links with the wrong style are refused", styles, N); R.check("One flipped bit in the links is repaired", sum(fixed), fixed.length);
+  R.compare("One flipped bit: order recovered", { "Order links": fixed, "Number pairs + CRC-32": crc }); R.size(`Bytes for ${N} plans`, { "Order links": sz[0], "Number pairs + CRC-32": sz[1] });
+  const e = randomPlanOrder(new Rng("order", "time"), n), env = seal(11, e.map(([a, b]) => link(a, b))), raw = orderPairs(e);
+  const plain = () => { crc32(raw); const d = new DataView(raw.buffer), p = []; for (let i = 0; i < raw.length; i += 4) p.push([d.getUint16(i), d.getUint16(i + 2)]); return layers(n, p); };
+  R.speed("Read the order of a 16-step plan", { "Order links": () => readOrder(env, n), "Number pairs + CRC-32": plain });
+};
+
+/* ---------------- 1,024-bit frame: Reed-Solomon over 16 lanes, GF(256) with 0x11D */
+const EXP = new Uint8Array(510), LOG = new Uint8Array(256); for (let i = 0, x = 1; i < 255; i++) { EXP[i] = EXP[i + 255] = x; LOG[x] = i; x = x << 1 ^ (x & 0x80 ? 0x11D : 0); }
+const gmul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0, ginv = a => EXP[255 - LOG[a]], MUL = range(256).map(c => Uint8Array.from(range(256), v => gmul(c, v)));
+const KD = 10, PAR = 6, CAUCHY = range(PAR).map(i => range(KD).map(j => ginv(i ^ PAR + j)));
+function combine(coefs, lanes, xor) { const o = new Uint8Array(8); if (xor) o.set(xor); const n = Math.min(coefs.length, lanes.length); for (let i = 0; i < n; i++) { const c = coefs[i]; if (c) { const m = MUL[c], l = lanes[i]; for (let b = 0; b < 8; b++) o[b] ^= m[l[b]]; } } return o; }
+const zero8 = b => !(b[0] | b[1] | b[2] | b[3] | b[4] | b[5] | b[6] | b[7]);
+const rsEncode = data => data.concat(CAUCHY.map(row => combine(row, data))), syndrome = lanes => CAUCHY.map((row, r) => combine(row, lanes, lanes[KD + r])), cleanSyn = s => s.every(zero8);
+const solved = new Map();
+function solver(blame) {
+  const key = blame.reduce((a, b) => a | 1 << b, 0); let m = solved.get(key); if (m) return m;
+  const t = blame.length, A = range(PAR).map(r => blame.map(c => c < KD ? CAUCHY[r][c] : bit(c - KD === r)).concat(range(PAR).map(i => bit(i === r))));
+  for (let c = 0; c < t; c++) {
+    let p = c; while (!A[p][c]) p++; const x = A[c]; A[c] = A[p]; A[p] = x; const iv = ginv(A[c][c]); A[c] = A[c].map(v => gmul(iv, v));
+    for (let r = 0; r < PAR; r++) { const f = A[r][c]; if (r !== c && f) A[r] = A[r].map((v, i) => v ^ gmul(f, A[c][i])); }
+  }
+  m = A.map(row => row.slice(t)); solved.set(key, m); return m;
+}
+function repair(lanes, syn, blame) { const rows = solver(blame), t = blame.length; for (let r = t; r < PAR; r++) if (!zero8(combine(rows[r], syn))) return null; const out = lanes.slice(); blame.forEach((c, i) => { out[c] = combine(rows[i], syn, out[c]); }); return out; }
+function* subsets(n, t) { const s = range(t); for (;;) { yield s.slice(); let i = t - 1; while (i >= 0 && s[i] === n - t + i) i--; if (i < 0) return; s[i]++; for (let j = i + 1; j < t; j++) s[j] = s[j - 1] + 1; } }
+function rsFill(lanes, lost) { if (lost.length > PAR) return null; const L = lanes.map((l, i) => lost.includes(i) ? new Uint8Array(8) : l); return repair(L, syndrome(L), lost.slice().sort((a, b) => a - b)); }
+function rsCorrect(lanes, most = PAR / 2) { const syn = syndrome(lanes); if (cleanSyn(syn)) return lanes.slice(); for (let t = 1; t <= most; t++) for (const b of subsets(16, t)) { const r = repair(lanes, syn, b); if (r) return r; } return null; }
+const einsteins = rng => range(8).map(() => randomWord(rng, "einstein-tile")[0]);
+function randomFrame(rng) { const words = einsteins(rng); return [words, rsEncode(seal(9, words, rng.below(65536)).map(lane))]; }
+function spoil(rng, lanes, t) { const L = lanes.slice(); for (const i of rng.sample(L.length, t)) { let x = 0n; while (!x) x = rng.word(); L[i] = lane(wordOf(L[i]) ^ x); } return L; }
+function frameWords(lanes) { if (!lanes) return null; try { return openEnvelope(lanes.slice(0, KD).map(wordOf))[1]; } catch (e) { if (e instanceof RangeError) return null; throw e; } }
+T.frame = (R, full, seeds) => {
+  const [W0, F0] = randomFrame(new Rng("frame", "patterns")); let ok = 0, tot = 0, i = 0;
+  for (const lost of subsets(16, 6)) { if (full || i % 16 === 0) { tot++; ok += bit(sameList(frameWords(rsFill(F0, lost)), W0)); } i++; }
+  R.check("Any 6 missing lanes rebuilt", ok, tot); let n = full ? 1000 : 100;
+  for (const pct of [10, 20, 30, 40]) {
+    const a = [], b = [], c = [];
+    for (let s = 0; s < seeds; s++) { const rng = new Rng("frame", pct, s), [words, F] = randomFrame(rng);
+      for (let t = 0; t < n; t++) { const lost = range(16).filter(() => rng.below(100) < pct); a.push(bit(sameList(frameWords(rsFill(F, lost)), words))); b.push(bit(range(8).every(i => !(lost.includes(i) && lost.includes(i + 8))))); c.push(bit(!lost.some(i => i < 8))); } }
+    R.compare(`${pct}% of lanes lost: all 8 words delivered`, { "Frame": a, "Sent twice": b, "Sent once": c });
+  }
+  n = full ? 40 : 5;
+  for (const t of [1, 2, 3, 4]) {
+    const good = [], twice = []; let wrong = 0;
+    for (let s = 0; s < seeds; s++) { const rng = new Rng("frame", "wrong", t, s);
+      for (let k = 0; k < n; k++) { const [words, F] = randomFrame(rng), mark = rng.a, got = frameWords(rsCorrect(spoil(rng, F, t))), right = sameList(got, words); good.push(bit(right)); rng.a = mark;
+        const copies = [...words, ...words].map(lane), sp = spoil(rng, copies, t); twice.push(bit(range(8).every(i => sameBytes(sp[i], copies[i])))); wrong += bit(got !== null && !right); } }
+    if (t < 4) R.check(`${t} corrupted, unmarked lanes corrected`, sum(good), good.length); else R.check("4 corrupted, unmarked lanes give wrong data", wrong, good.length, 0);
+    R.compare(`${t} corrupted, unmarked: words recovered`, { "Frame": good, "Sent twice": twice });
+  }
+  R.size("Bytes to send 8 words", { "Frame": 128, "Sent twice": 128, "Sent once": 64 });
+  const [words, F] = randomFrame(new Rng("frame", "time")), env = seal(9, words).map(lane), gone = [0, 2, 5, 7, 9, 12], bad = spoil(new Rng("frame", "time2"), F, 3);
+  R.speed("Build one frame", { "Frame": () => rsEncode(env) }); R.speed("Rebuild 6 missing lanes", { "Frame": () => rsFill(F, gone) }); R.speed("Find and fix 3 corrupted lanes", { "Frame": () => rsCorrect(bad) });
+};
+
+/* ---------------- sealed frame. SipHash-2-4 on 32-bit halves, because BigInt is too slow for the repair search */
+const SEALED = 512n << 48n;
+function siphash(key, msg) {
+  const n = msg.length, len = (n + 8 >> 3) * 8, b = new Uint8Array(len), d = new DataView(b.buffer), k = new DataView(key.buffer, key.byteOffset, 16); b.set(msg); b[len - 1] = n & 255;
+  const k0l = k.getUint32(0, true), k0h = k.getUint32(4, true), k1l = k.getUint32(8, true), k1h = k.getUint32(12, true);
+  let ah = k0h ^ 0x736F6D65, al = k0l ^ 0x70736575, bh = k1h ^ 0x646F7261, bl = k1l ^ 0x6E646F6D, ch = k0h ^ 0x6C796765, cl = k0l ^ 0x6E657261, dh = k1h ^ 0x74656462, dl = k1l ^ 0x79746573, x, y;
+  for (let o = 0; o <= len; o += 8) {
+    const last = o === len, mh = last ? 0 : d.getUint32(o + 4, true), ml = last ? 0 : d.getUint32(o, true); if (last) cl ^= 255; else { dh ^= mh; dl ^= ml; }
+    for (let c = last ? 4 : 2; c; c--) {
+      x = (al >>> 0) + (bl >>> 0); ah = ah + bh + (x > 4294967295 ? 1 : 0) | 0; al = x | 0; x = bh << 13 | bl >>> 19; y = bl << 13 | bh >>> 19; bh = x ^ ah; bl = y ^ al; x = ah; ah = al; al = x;
+      x = (cl >>> 0) + (dl >>> 0); ch = ch + dh + (x > 4294967295 ? 1 : 0) | 0; cl = x | 0; x = dh << 16 | dl >>> 16; y = dl << 16 | dh >>> 16; dh = x ^ ch; dl = y ^ cl;
+      x = (al >>> 0) + (dl >>> 0); ah = ah + dh + (x > 4294967295 ? 1 : 0) | 0; al = x | 0; x = dh << 21 | dl >>> 11; y = dl << 21 | dh >>> 11; dh = x ^ ah; dl = y ^ al;
+      x = (cl >>> 0) + (bl >>> 0); ch = ch + bh + (x > 4294967295 ? 1 : 0) | 0; cl = x | 0; x = bh << 17 | bl >>> 15; y = bl << 17 | bh >>> 15; bh = x ^ ch; bl = y ^ cl; x = ch; ch = cl; cl = x;
+    }
+    if (!last) { ah ^= mh; al ^= ml; }
+  }
+  const out = new Uint8Array(8), v = new DataView(out.buffer); v.setInt32(0, ah ^ bh ^ ch ^ dh); v.setInt32(4, al ^ bl ^ cl ^ dl); return out;      // big-endian, as it sits in its lane
+}
+function frameTag(key, lanes, index) { const m = new Uint8Array(80); for (let i = 0; i < 9; i++) m.set(lanes[i], 8 * i); new DataView(m.buffer).setUint32(76, Math.floor(index / 65536)); return siphash(key, m); }
+function sealFrame(key, kind, words, index) { const body = [seal(kind, words, index)[0] | SEALED, ...words].map(lane); return rsEncode([...body, frameTag(key, body, index)]); }
+function nearest(last, seq) { let best = null; for (const r of [-1, 0, 1]) { const v = (Math.floor(last / 65536) + r) * 65536 + seq; if (v >= 0 && (best === null || Math.abs(v - last) < Math.abs(best - last))) best = v; } return best; }
+class Receiver {
+  constructor(key, last = 0) { this.key = key; this.last = last; this.seen = new Set(); }
+  attempt(L) { const i = nearest(this.last, L[0][2] << 8 | L[0][3]); return sameBytes(frameTag(this.key, L, i), L[9]) ? i : null; }
+  open(lanes) {
+    const syn = syndrome(lanes), clean = cleanSyn(syn); let idx = clean ? this.attempt(lanes) : null, L = lanes;
+    if (idx === null) { if (clean) return null; search: for (let t = 1; t <= PAR; t++) for (const b of subsets(16, t)) { L = repair(lanes, syn, b); if (L && (idx = this.attempt(L)) !== null) break search; } if (idx === null) return null; }
+    if (this.seen.has(idx)) return null; this.seen.add(idx); this.last = idx;
+    const head = wordOf(L[0]) ^ SEALED, words = L.slice(1, 9).map(wordOf); try { return openEnvelope([head, ...words, xorAll(words) ^ head])[1]; } catch (e) { if (e instanceof RangeError) return null; throw e; }
+  }
+}
+class OutsideTag {
+  constructor(key) { this.key = key; this.seen = new Set(); }
+  tag(words, index) { return siphash(this.key, crcBody([BigInt(index), ...words])); }
+  open(lanes, index, tag) { const w = frameWords(rsCorrect(lanes)); if (!w || !sameBytes(this.tag(w, index), tag) || this.seen.has(index)) return null; this.seen.add(index); return w; }
+}
+T.sealed = (R, full, seeds) => {
+  const key = Uint8Array.from(range(16)); R.check("Published SipHash test value", bit(hex(siphash(key, Uint8Array.from(range(15)))) === "a129ca6149be45e5"), 1);
+  const gw = range(8).map(i => pack("einstein-tile", { form_id: 15, core: i * 65536 + 0xFFFF })); R.check("Reference sealed frame reproduced bit for bit", bit(sealFrame(key, 9, gw, 70001).map(hex).join("").toUpperCase() === GOLDEN_FRAME), 1);
+  const plainFrame = (w, i) => rsEncode(seal(9, w, i).map(lane));
+  for (let t = 1; t < 8; t++) {
+    const n = (full ? [20, 20, 20, 10, 5, 3, 1] : [3, 3, 3, 2, 1, 1, 1])[t - 1], a = [], b = [], c = []; let wrong = 0;
+    for (let s = 0; s < seeds; s++) { const rng = new Rng("sealed", t, s);
+      for (let i = 0; i < n; i++) { const words = einsteins(rng), idx = rng.u32(), hit = rng.a, got = new Receiver(key, idx).open(spoil(rng, sealFrame(key, 9, words, idx), t)), right = sameList(got, words); a.push(bit(right)); wrong += bit(got !== null && !right);
+        rng.a = hit; const plain = spoil(rng, plainFrame(words, idx), t), o = new OutsideTag(key); c.push(bit(sameList(frameWords(rsCorrect(plain)), words))); b.push(bit(sameList(o.open(plain, idx, o.tag(words, idx)), words))); } }
+    if (t < 7) { R.check(`${t} corrupted lanes repaired`, sum(a), a.length); R.compare(`${t} corrupted lanes: words recovered`, { "Sealed frame": a, "Tag outside the frame": b, "Frame without a key": c }); } else R.check("7 corrupted lanes give wrong data", wrong, a.length, 0);
+  }
+  const n = full ? 200 : 20, forged = [], oforged = [], plain = [], again = [], oagain = [], pagain = []; let other = 0;
+  for (let s = 0; s < seeds; s++) { const rng = new Rng("sealed", "attack", s);
+    for (let k = 0; k < n; k++) {
+      const words = einsteins(rng), idx = rng.u32(), F = sealFrame(key, 9, words, idx), fake = words.slice(), count = 1 + rng.below(3); for (const i of rng.sample(8, count)) fake[i] = randomWord(rng, "einstein-tile")[0];
+      const got = new Receiver(key, idx).open(rsEncode([F[0], ...fake.map(lane), F[9]])); forged.push(bit(got === null || sameList(got, words)));
+      const lie = plainFrame(fake, idx), o = new OutsideTag(key), honest = plainFrame(words, idx), g = o.tag(words, idx); plain.push(bit(!sameList(frameWords(rsCorrect(lie)), fake))); oforged.push(bit(o.open(lie, idx, g) === null)); o.open(honest, idx, g); oagain.push(bit(o.open(honest, idx, g) === null));
+      const r = new Receiver(key, idx); r.open(F); again.push(bit(r.open(F) === null)); pagain.push(0); other += bit(new Receiver(key, idx).open(sealFrame(Uint8Array.from(range(16), () => rng.below(256)), 9, words, idx)) === null);
+    } }
+  const N = forged.length; R.check("Altered frames are refused or restored", sum(forged), N); R.check("Replayed frames are refused", sum(again), N); R.check("Frames sealed with another key are refused", other, N);
+  R.compare("Altered by an attacker: false data kept out", { "Sealed frame": forged, "Tag outside the frame": oforged, "Frame without a key": plain }); R.compare("Replayed: repeat kept out", { "Sealed frame": again, "Tag outside the frame": oagain, "Frame without a key": pagain });
+  R.size("Bytes to send 8 words", { "Sealed frame": 128, "Tag outside the frame": 140, "Frame without a key": 128 });
+  const rng = new Rng("sealed", "time"), words = einsteins(rng), F = sealFrame(key, 9, words, 5), b3 = spoil(rng, F, 3), b7 = spoil(rng, F, 7), E = plainFrame(words, 5);
+  R.speed("Build one frame", { "Sealed frame": () => sealFrame(key, 9, words, 5), "Frame without a key": () => plainFrame(words, 5) }); R.speed("Open an undamaged frame", { "Sealed frame": () => new Receiver(key, 5).open(F), "Frame without a key": () => frameWords(rsCorrect(E)) });
+  R.speed("Repair 3 corrupted lanes", { "Sealed frame": () => new Receiver(key, 5).open(b3) }); R.speed("Give up on an unrepairable frame", { "Sealed frame": () => new Receiver(key, 5).open(b7) });
+};
+
+/* ---------------- hypervectors: bit i of a vector is bit i % 32 of word i / 32 */
+function mulHi(a, b) { const al = a & 65535, ah = a >>> 16, bl = b & 65535, bh = b >>> 16, m = al * bl, p = ah * bl + (m >>> 16), q = al * bh + (p & 65535); return ah * bh + Math.floor(p / 65536) + Math.floor(q / 65536) >>> 0; }
+let mh = 0, ml = 0;
+function mixPair(h, l) {
+  let a = h ^ h >>> 30, b = (l ^ (l >>> 30 | h << 2)) >>> 0; h = mulHi(b, 0x1CE4E5B9) + Math.imul(a, 0x1CE4E5B9) + Math.imul(b, 0xBF58476D) | 0; l = Math.imul(b, 0x1CE4E5B9) >>> 0;
+  a = h ^ h >>> 27; b = (l ^ (l >>> 27 | h << 5)) >>> 0; h = mulHi(b, 0x133111EB) + Math.imul(a, 0x133111EB) + Math.imul(b, 0x94D049BB) | 0; l = Math.imul(b, 0x133111EB) >>> 0; mh = (h ^ h >>> 31) >>> 0; ml = (l ^ (l >>> 31 | h << 1)) >>> 0;
+}
+const atoms = new Map();
+function atom(tile, dim) {
+  const k = tile + "/" + dim; let v = atoms.get(k); if (v) return v;
+  v = new Uint32Array(dim / 32); mixPair(Number(tile >> 32n) | 0, Number(tile & 0xFFFFFFFFn) >>> 0); let h = mh, l = ml;
+  for (let j = 0; j < dim / 64; j++) { const x = l + 0x7F4A7C15; h = h + 0x9E3779B9 + (x > 4294967295 ? 1 : 0) | 0; l = x >>> 0; mixPair(h, l); v[2 * j] = ml; v[2 * j + 1] = mh; }
+  atoms.set(k, v); return v;
+}
+const symbol = core => pack("einstein-tile", { form_id: 15, core }), roleTile = r => symbol(r * 65536 + 0xFFFF), valueTile = v => symbol(0xFFFF * 65536 + v);
+class Tally {
+  constructor(dim) { this.dim = dim; this.w = dim / 32; this.p = []; this.n = 0; }
+  plane(i) { while (this.p.length <= i) this.p.push(new Uint32Array(this.w)); return this.p[i]; }
+  add(v, shift = 0) { const p = this.p; this.plane(shift); for (let k = 0; k < this.w; k++) { let c = v[k], i = shift; while (c) { if (i === p.length) this.plane(i); const q = p[i][k]; p[i][k] = q ^ c; c &= q; i++; } } this.n += 1 << shift; }
+  remove(v) { const p = this.p; for (let k = 0; k < this.w; k++) { let c = v[k], i = 0; while (c) { const q = p[i][k]; p[i][k] = q ^ c; c &= ~q; i++; } } this.n--; }
+  majority() {
+    const half = this.n >> 1, top = Math.max(this.p.length, 32 - Math.clz32(half)), out = new Uint32Array(this.w), tie = this.n & 1 ? null : atom(0n, this.dim);
+    for (let k = 0; k < this.w; k++) { let gt = 0, eq = -1; for (let i = top - 1; i >= 0; i--) { const q = i < this.p.length ? this.p[i][k] : 0; if (half >> i & 1) eq &= q; else { gt |= eq & q; eq &= ~q; } } out[k] = tie ? gt | eq & tie[k] : gt; }
+    return out;
+  }
+  same(o) { if (this.n !== o.n) return false; for (let i = 0; i < Math.max(this.p.length, o.p.length); i++) for (let k = 0; k < this.w; k++) if ((i < this.p.length ? this.p[i][k] : 0) !== (i < o.p.length ? o.p[i][k] : 0)) return false; return true; }
+}
+class Facts {
+  constructor(dim) { this.dim = dim; this.b = new Map(); }
+  fact(r, v) { const k = r * 16 + v; let o = this.b.get(k); if (!o) { const x = atom(roleTile(r), this.dim), y = atom(valueTile(v), this.dim); o = new Uint32Array(x.length); for (let i = 0; i < o.length; i++) o[i] = ~(x[i] ^ y[i]); this.b.set(k, o); } return o; }
+  tally(facts) { const t = new Tally(this.dim); for (const [r, v] of facts) t.add(this.fact(r, v)); return t; }
+  encode(facts) { return this.tally(facts).majority(); }
+}
+function distance(a, b, mask) { let d = 0; for (let i = 0; i < a.length; i++) d += pop32(mask ? (a[i] ^ b[i]) & mask[i] : a[i] ^ b[i]); return d; }
+function closest(lib, q) { let best = 0, k = -1; for (let i = 0; i < lib.length; i++) { const d = distance(lib[i], q); if (k < 0 || d < best) { best = d; k = i; } } return k; }
+class Votes {
+  constructor() { this.n = 0; this.at = new Map(); }
+  add(facts) { for (const [r, v] of facts) { const k = r * 16 + v; if (!this.at.has(k)) this.at.set(k, []); this.at.get(k).push(this.n); } this.n++; }
+  score(facts) { const s = new Array(this.n).fill(0); for (const [r, v] of facts) for (const k of this.at.get(r * 16 + v) || []) s[k]++; return s; }
+}
+function firstMax(s) { let k = 0; for (let i = 1; i < s.length; i++) if (s[i] > s[k]) k = i; return k; }
+const FIELDS = 32, FAMILIES = 50, VARIANTS = 10, allFacts = v => v.map((x, i) => [i, x]);
+function makeWorld(rng, families, fields, changed) { const out = []; for (let f = 0; f < families; f++) { const base = range(fields).map(() => rng.below(16)); for (let k = 0; k < VARIANTS; k++) { const v = base.slice(); for (const i of rng.sample(fields, changed)) v[i] = rng.below(16); out.push(v); } } return out; }
+function report(rng, v, drop, wrong) { const n = v.length, gone = Math.floor((n * drop + 50) / 100), bad = Math.floor(((n - gone) * wrong + 50) / 100), order = rng.sample(n, n), out = []; for (let k = gone; k < n; k++) { const i = order[k]; out.push([i, k < gone + bad ? (v[i] + 1 + rng.below(15)) % 16 : v[i]]); } return out; }
+function library(seed, tag, extra = 0) { const rng = new Rng(tag, seed); return [rng, makeWorld(rng, FAMILIES + extra, FIELDS, 8)]; }
+function table(W) { const t = new Votes(); W.forEach(v => t.add(allFacts(v))); return t; }
+T.recognise = (R, full, seeds) => {
+  const n = full ? 400 : 50, cases = [[0, 0], [50, 0], [50, 20], [75, 20]], rows = cases.map(() => ({ hv: [], table: [], small: [], rule: [] })), H = new Facts(8192), h = new Facts(1024); let W, P, p, V;
+  for (let s = 0; s < seeds; s++) { let rng; [rng, W] = library(s, "recognise"); P = W.map(v => H.encode(allFacts(v))); p = W.map(v => h.encode(allFacts(v))); V = table(W);
+    cases.forEach(([drop, wrong], c) => { const r = rows[c]; for (let t = 0; t < n; t++) { const y = rng.below(W.length), q = report(rng, W[y], drop, wrong), v = V.score(q); r.hv.push(bit(closest(P, H.encode(q)) === y)); r.small.push(bit(closest(p, h.encode(q)) === y)); r.table.push(bit(firstMax(v) === y)); r.rule.push(bit(v[y] === q.length && v.filter(x => x === q.length).length === 1)); } }); }
+  const r = rows[2], N = r.hv.length; R.check("Right 95% of the time with half missing and 20% of the rest false", sum(r.hv), N, 95); R.check("Right 90% of the time in the same case with 1,024 bits", sum(r.small), N, 90);
+  cases.forEach(([drop, wrong], c) => { const r = rows[c]; R.compare(`${drop}% missing, ${wrong}% of the rest false`, { "Hypervector, 8,192 bits": r.hv, "Fact table": r.table, "Hypervector, 1,024 bits": r.small, "Exact-match rule": r.rule }); });
+  R.size("Bytes to store 500 situations", { "Hypervector, 8,192 bits": 512000, "Fact table": 16000, "Hypervector, 1,024 bits": 64000 }); const q = report(new Rng("recognise", "time"), W[7], 50, 20);
+  R.speed("Recognise one report", { "Hypervector, 8,192 bits": () => closest(P, H.encode(q)), "Fact table": () => firstMax(V.score(q)), "Hypervector, 1,024 bits": () => closest(p, h.encode(q)) });
+};
+T.learn = (R, full, seeds) => {
+  const n = full ? 200 : 30, H = new Facts(8192), fresh = { hv: [], t: [] }, old = { hv: [], t: [] }, K = FAMILIES * VARIANTS; let kept = 0, tot = 0, W;
+  for (let s = 0; s < seeds; s++) { let rng; [rng, W] = library(s, "learn", 1); const P = W.slice(0, K).map(v => H.encode(allFacts(v))), before = P.map(v => v.slice()), V = table(W.slice(0, K)); for (const v of W.slice(K)) { P.push(H.encode(allFacts(v))); V.add(allFacts(v)); }
+    kept += before.filter((a, i) => sameList(a, P[i])).length; tot += K;
+    for (const [out, lo, span] of [[fresh, K, 10], [old, 0, K]]) for (let t = 0; t < n; t++) { const y = lo + rng.below(span), q = report(rng, W[y], 25, 10); out.hv.push(bit(closest(P, H.encode(q)) === y)); out.t.push(bit(firstMax(V.score(q)) === y)); } }
+  R.check("Stored vectors unchanged by the additions", kept, tot); R.check("New situations recognised 95% of the time", sum(fresh.hv), fresh.hv.length, 95); R.check("Old situations still recognised 95% of the time", sum(old.hv), old.hv.length, 95);
+  R.compare("New situations recognised", { "Hypervector": fresh.hv, "Fact table": fresh.t }); R.compare("Old situations recognised", { "Hypervector": old.hv, "Fact table": old.t }); const f = allFacts(W[3]);
+  R.speed("Add one situation", { "Hypervector": () => H.encode(f), "Fact table": () => new Votes().add(f) }); R.speed("Rebuild the whole library", { "Hypervector": () => W.map(v => H.encode(allFacts(v))) });
+};
+T.replan = (R, full, seeds) => {
+  const n = full ? 200 : 30, H = new Facts(8192), before = { hv: [], t: [] }, after = { hv: [], t: [] }, tie = { hv: [], t: [] }; let clean = 0, P, V, good, bad;
+  for (let s = 0; s < seeds; s++) { const [rng, W] = library(s, "replan"), K = W.length; P = W.map(v => H.encode(allFacts(v))); V = table(W); const coa = W.map(() => rng.below(40));
+    for (let i = 0; i < n; i++) {
+      let [y, z] = rng.sample(K, 2); good = range(3).flatMap(() => rng.sample(FIELDS, 6).map(r => [r, W[y][r]])); bad = rng.sample(FIELDS, 16).map(r => [r, W[z][r]]);
+      const t = H.tally([...good, ...bad]); before.hv.push(bit(coa[closest(P, t.majority())] === coa[y])); before.t.push(bit(coa[firstMax(V.score([...good, ...bad]))] === coa[y]));
+      for (const [r, v] of bad) t.remove(H.fact(r, v)); clean += bit(t.same(H.tally(good))); after.hv.push(bit(coa[closest(P, t.majority())] === coa[y])); after.t.push(bit(coa[firstMax(V.score(good))] === coa[y]));
+      z = Math.floor(y / VARIANTS) * VARIANTS + rng.below(VARIANTS); if (z === y) z ^= 1; const q = [...allFacts(W[y]), ...allFacts(W[z]).filter(([r, v]) => v !== W[y][r])];
+      if (!sameList(W[y], W[z])) { tie.hv.push(bit(closest(P, H.encode(q)) === y)); tie.t.push(bit(firstMax(V.score(q)) === y)); }
+    } }
+  const N = seeds * n; R.check("Withdrawal leaves no trace of the false source", clean, N); R.check("Right course of action 99% of the time after withdrawal", sum(after.hv), N, 99);
+  for (const [label, r] of [["False source still trusted", before], ["False source withdrawn", after], ["Evidence fits two situations equally", tie]]) R.compare(label, { "Hypervector": r.hv, "Fact table": r.t });
+  const t = H.tally([...good, ...bad]), undo = () => { for (const [r, v] of bad) t.remove(H.fact(r, v)); const k = closest(P, t.majority()); for (const [r, v] of bad) t.add(H.fact(r, v)); return k; };
+  R.speed("Withdraw the source and pick again", { "Hypervector": undo, "Fact table": () => firstMax(V.score(good)) });
+};
+
+/* ---------------- multi-step plans */
+const ACTIONS = 30, TYPES = 6, STEPS = 16, PLAN_DIM = 8192, grid = n => range(n).map(() => new Array(n).fill(0));
+class Plan {
+  constructor(a, s, t, E, B) {
+    const n = a.length; Object.assign(this, { a, s, t, n, ty: s.map(x => t[x]) });
+    if (!B) { B = E.map(r => r.slice()); for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) if (B[i][k]) for (let j = 0; j < n; j++) B[i][j] |= B[k][j]; }
+    const S = s.map((x, i) => s.map((y, j) => bit(i !== j && x === y))); this.M = [E, B, S]; this.out = this.M.map(M => range(n).map(i => range(n).filter(j => M[i][j]))); this.inn = this.M.map(M => range(n).map(j => range(n).filter(i => M[i][j])));
+  }
+}
+function randomStepDeps(rng, E, j) { for (const r of E) r[j] = 0; const k = Math.min(j, 1 + rng.below(2)); for (const i of rng.sample(j, k)) E[i][j] = 1; }
+function planLibrary(rng) {
+  const lib = [], n = STEPS, m = Math.floor(n / 3);
+  for (let f = 0; f < 60; f++) { const a = range(n).map(() => rng.below(ACTIONS)), t = range(m).map(() => rng.below(TYPES)), s = range(n).map(() => rng.below(m)), base = grid(n); for (let j = 1; j < n; j++) randomStepDeps(rng, base, j);
+    for (let v = 0; v < 5; v++) { const E = base.map(r => r.slice()); for (const j of rng.sample(n - 1, 5)) randomStepDeps(rng, E, j + 1); lib.push(new Plan(a, s, t, E)); } }
+  return lib;
+}
+function observe(rng, p, drop, wrong) {
+  const m = p.n - Math.floor((p.n * drop + 50) / 100), keep = rng.sample(p.n, m), a = keep.map(i => p.a[i]), [E, B] = p.M.slice(0, 2).map(M => keep.map(i => keep.map(j => M[i][j])));
+  for (const i of rng.sample(m, Math.floor((m * wrong + 50) / 100))) a[i] = (a[i] + 1 + rng.below(ACTIONS - 1)) % ACTIONS;
+  const e = []; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) if (E[i][j]) e.push([i, j]);
+  for (const k of rng.sample(e.length, Math.floor((e.length * wrong + 50) / 100))) { const [i, j] = e[k]; E[i][j] = B[i][j] = 0; const x = rng.below(m), y = rng.below(m); if (x !== y) E[x][y] = B[x][y] = 1; }
+  const used = [...new Set(keep.map(i => p.s[i]))].sort((x, y) => x - y), names = rng.sample(used.length, used.length), t = new Array(used.length).fill(0); used.forEach((u, i) => { t[names[i]] = p.t[u]; });
+  return new Plan(a, keep.map(i => names[used.indexOf(p.s[i])]), t, E, B);
+}
+function planVector(p) {
+  const D = PLAN_DIM, w = D / 32, A = (g, i) => atom(symbol(g * 65536 + i), D), t = new Tally(D), X = p.a.map((a, i) => { const x = A(1, a), y = A(2, p.ty[i]), o = new Uint32Array(w); for (let k = 0; k < w; k++) { const z = ~(x[k] ^ y[k]); o[k] = x[k] & y[k] | y[k] & z | x[k] & z; } return o; });
+  const roll = X.map(x => { const o = new Uint32Array(w); for (let k = 0; k < w; k++) o[k] = x[k] << 1 | x[(k + w - 1) % w] >>> 31; return o; }), b = new Uint32Array(w); X.forEach(x => t.add(x));
+  for (const [m, shift] of [[0, 2], [1, 1], [2, 0]]) { const r = A(3, m); for (let i = 0; i < p.n; i++) for (const j of p.out[m][i]) { for (let k = 0; k < w; k++) b[k] = r[k] ^ X[i][k] ^ roll[j][k]; t.add(b, shift); } }
+  return t.majority();
+}
+class PlanTable {
+  constructor(flat) { this.flat = flat; }
+  feats(p) {
+    const L = ACTIONS * TYPES, f = new Map(), lab = p.a.map((a, i) => a * TYPES + p.ty[i]), add = (i, w) => f.set(i, (f.get(i) || 0) + w); for (let i = 0; i < p.n; i++) { add(lab[i], 1); add(L + p.a[i], 1); add(L + ACTIONS + p.ty[i], 1); }
+    if (!this.flat) { let b = 1000; [3, 2, 1].forEach((w, m) => { for (let i = 0; i < p.n; i++) for (const j of p.out[m][i]) { add(b + lab[i] * L + lab[j], w); add(b + L * L + p.a[i] * ACTIONS + p.a[j], w); } b += L * L + ACTIONS * ACTIONS; }); }
+    let n = 0; for (const w of f.values()) n += w * w; return [f, Math.sqrt(n)];
+  }
+  fit(lib) {
+    this.K = lib.length; this.at = new Map(); this.cells = 0; lib.forEach((p, k) => { const [f, n] = this.feats(p); this.cells += f.size; for (const [i, w] of f) { if (!this.at.has(i)) this.at.set(i, []); this.at.get(i).push([k, w / n]); } });
+    this.idf = new Map(); for (const [i, v] of this.at) this.idf.set(i, Math.floor(Math.log((this.K + 1) / v.length) * 1e6 + .5) / 1e6); return this;
+  }
+  score(q) { const [f, n] = this.feats(q), s = new Array(this.K).fill(0); for (const [i, w] of f) { const at = this.at.get(i); if (at) { const c = w / n * this.idf.get(i); for (const [k, v] of at) s[k] += v * c; } } return s.map(x => Math.floor(x * 1e9 + .5)); }
+}
+function assign(cost) {
+  const n = cost.length, m = cost[0].length, u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i; let j0 = 0; const low = new Array(m + 1).fill(1e18), used = new Array(m + 1).fill(false);
+    do { used[j0] = true; const i0 = p[j0], row = cost[i0 - 1]; let d = 1e18, j1 = 0;
+      for (let j = 1; j <= m; j++) if (!used[j]) { const c = row[j - 1] - u[i0] - v[j]; if (c < low[j]) { low[j] = c; way[j] = j0; } if (low[j] < d) { d = low[j]; j1 = j; } }
+      for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += d; v[j] -= d; } else low[j] -= d;
+      j0 = j1; } while (p[j0]);
+    while (j0) { p[j0] = p[way[j0]]; j0 = way[j0]; }
+  }
+  const out = new Array(n).fill(0); for (let j = 1; j <= m; j++) if (p[j]) out[p[j] - 1] = j - 1; return out;
+}
+function align(q, p) {
+  const n = q.n, m = p.n, s0 = range(n).map(i => range(m).map(j => (q.a[i] === p.a[j] ? 1 : 0) + (q.ty[i] === p.ty[j] ? .5 : 0))); let s = s0;
+  for (let it = 0; it < 2; it++) {
+    const u = range(n).map(() => new Array(m).fill(0));
+    for (let k = 0; k < 3; k++) for (const [Q, L] of [[q.out[k], p.out[k]], [q.inn[k], p.inn[k]]]) for (let i = 0; i < n; i++) {
+      if (!Q[i].length) continue; const ms = new Array(m).fill(0), ui = u[i], d = Q[i].length; for (const x of Q[i]) for (let j = 0; j < m; j++) ms[j] += s[x][j];
+      for (let j = 0; j < m; j++) if (L[j].length) { let c = 0; for (const y of L[j]) c += ms[y]; ui[j] += c / d / L[j].length * 2; }
+    }
+    s = s0.map((r, i) => r.map((x, j) => x + .5 * u[i][j]));
+  }
+  const c = assign(s.map(r => r.map(x => -x))); let tot = 0; for (let i = 0; i < n; i++) tot += s0[i][c[i]];
+  [2, .5, .5].forEach((w, k) => { for (let i = 0; i < n; i++) for (const j of q.out[k][i]) tot += w * p.M[k][c[i]][c[j]]; }); return tot;
+}
+const ranked = s => range(s.length).sort((a, b) => s[b] - s[a] || a - b).slice(0, 15);
+function shortlist(scores, q, lib, cache) { let best = null, k = null; for (const i of ranked(scores).sort((a, b) => a - b)) { if (!cache.has(i)) cache.set(i, align(q, lib[i])); if (best === null || cache.get(i) > best) { best = cache.get(i); k = i; } } return k; }
+T.plans = (R, full, seeds) => {
+  const n = full ? 100 : 8, names = ["Shortlist + graph check", "Structured table", "Hypervector alone", "Steps-only table", "Table shortlist + graph check"], cases = [[0, 0], [25, 10], [50, 10]], rows = cases.map(() => Object.fromEntries(names.map(m => [m, []]))); let top = 0, tot = 0, lib, P, V, F, q;
+  for (let s = 0; s < seeds; s++) { const rng = new Rng("plans", s); lib = planLibrary(rng); P = lib.map(planVector); V = new PlanTable(false).fit(lib); F = new PlanTable(true).fit(lib);
+    cases.forEach(([drop, wrong], c) => { for (let t = 0; t < (drop ? n : 5); t++) { const y = rng.below(lib.length); q = observe(rng, lib[y], drop, wrong); const v = planVector(q), hv = P.map(p => -distance(v, p)), tb = V.score(q), cache = new Map(); tot++; top += bit(ranked(hv).includes(y));
+      [shortlist(hv, q, lib, cache), firstMax(tb), firstMax(hv), firstMax(F.score(q)), shortlist(tb, q, lib, cache)].forEach((k, i) => rows[c][names[i]].push(bit(k === y))); } }); }
+  R.check("Complete, true reports find their plan", sum(rows[0][names[0]]), rows[0][names[0]].length); R.check("The right plan is in the shortlist of 15 95% of the time", top, tot, 95);
+  cases.forEach(([drop, wrong], c) => { if (drop) R.compare(`${drop}% of steps missing, ${wrong}% false`, rows[c]); }); R.size("Bytes to store 300 plans", { "Hypervector alone": 300 * PLAN_DIM / 8, "Structured table": V.cells * 5 });
+  R.speed("Find one plan", { "Shortlist + graph check": () => { const x = planVector(q); return shortlist(P.map(p => -distance(x, p)), q, lib, new Map()); }, "Structured table": () => firstMax(V.score(q)), "Hypervector alone": () => closest(P, planVector(q)) });
+};
+
+/* ---------------- sharing between four cells */
+T.sharing = (R, full, seeds) => {
+  const n = full ? 100 : 15, F = 256, ROLES = 4096, D = 16384, H = new Facts(D), names = ["Hypervector slice", "2-byte fact codes", "8-byte tiles"];
+  for (const near of [0, 1]) {
+    const rows = [32, 128].map(B => [B, Object.fromEntries(names.map(m => [m, []]))]);
+    for (let s = 0; s < seeds; s++) {
+      const rng = new Rng("sharing", near, s), roles = range(FAMILIES).map(() => rng.sample(ROLES, F)), W = makeWorld(rng, FAMILIES, F, near ? 8 : 64), lib = W.map((w, k) => w.map((v, i) => [roles[Math.floor(k / VARIANTS)][i], v])), P = lib.map(f => H.encode(f)), V = new Votes(); H.b.clear(); lib.forEach(f => V.add(f));
+      for (const [B, r] of rows) for (let t = 0; t < n; t++) {
+        const y = rng.below(W.length), two = [], eight = [], far = new Array(W.length).fill(0), ro = roles[Math.floor(y / VARIANTS)];
+        for (let c = 0; c < 4; c++) {
+          let q = report(rng, W[y], 50, 20).map(([i, v]) => [ro[i], v]); const got = range(B / 8).map(() => rng.below(10) >= 3); q = rng.sample(q.length, q.length).map(i => q[i]);
+          q.slice(0, B / 2).forEach((f, i) => { if (got[i >> 2]) two.push(f); }); q.slice(0, B / 8).forEach((f, i) => { if (got[i]) eight.push(f); });
+          const sent = H.encode(q), at = c * B / 4; for (let k = 0; k < P.length; k++) { let d = 0; for (let i = 0; i < got.length; i++) if (got[i]) { const j = at + 2 * i; d += pop32(P[k][j] ^ sent[j]) + pop32(P[k][j + 1] ^ sent[j + 1]); } far[k] -= d; }
+        }
+        [far, V.score(two), V.score(eight)].forEach((v, i) => r[names[i]].push(bit(firstMax(v) === y)));
+      }
+    }
+    const kind = near ? "near copies differ in 8 facts" : "near copies differ in 64 facts", first = rows[0][1][names[0]]; if (!near) R.check("32 bytes per cell is enough 95% of the time when situations differ clearly", sum(first), first.length, 95);
+    for (const [B, r] of rows) R.compare(`${B} bytes per cell, ${kind}`, r);
+  }
+};
+
+/* ---------------- quaternion update log. Exact states are BigInt, 32-bit states are ordinary numbers */
+const qmul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+const babs = x => x < 0n ? -x : x, ONE = [1n, 0n, 0n, 0n], back = q => [q[0], -q[1], -q[2], -q[3]], sameQ = (a, b) => a.every((x, i) => x === b[i]);
+function lowest(q) { let g = 0n; for (let b of q) { b = babs(b); while (b) [g, b] = [b, g % b]; } if (q.find(x => x) < 0n) g = -g; return q.map(x => x / g); }
+const step = (d, q) => lowest(qmul(d, q)), nums = q => q.map(Number);
+function randomTurn(rng) { for (;;) { const q = range(4).map(() => BigInt(rng.below(7) - 3)); if (q[1] || q[2] || q[3]) return lowest(q); } }
+function quantise(q) {
+  const n = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); let v = q.map(x => x / n), big = 0; for (const i of [1, 2, 3]) if (Math.abs(v[i]) > Math.abs(v[big])) big = i; if (v[big] < 0) v = v.map(x => -x);
+  let code = big; for (let i = 0; i < 4; i++) if (i !== big) code = code * 1024 + Math.max(0, Math.min(1023, Math.floor((v[i] * 1.4142135623730951 + 1) / 2 * 1023 + .5))); return code;
+}
+function restore(code) { const big = code >>> 30, v = [0, 0, 0, 0]; let s = 0, k = 20; for (let i = 0; i < 4; i++) if (i !== big) { const x = ((code >>> k & 1023) / 1023 * 2 - 1) / 1.4142135623730951; v[i] = x; s += x * x; k -= 10; } v[big] = Math.sqrt(Math.max(0, 1 - s)); return v; }
+function hashLog(log) { let h = new Uint8Array(0); for (const d of log) { const t = utf8(d.join(",")), m = new Uint8Array(h.length + t.length); m.set(h); m.set(t, h.length); h = sha256(m); } return h; }
+T.delta = (R, full, seeds) => {
+  const chains = full ? 20 : 3, N = 120, ends = [], seen = [], hashed = []; let blocks = 0, btot = 0, gone = 0, agree = 0, swaps = 0, drift = 0, bits = 0, log, st, j, p;
+  for (let s = 0; s < seeds; s++) { const rng = new Rng("delta", s);
+    for (let c0 = 0; c0 < chains; c0++) {
+      log = range(N).map(() => randomTurn(rng)); st = [ONE]; for (const d of log) st.push(step(d, st[st.length - 1])); for (const x of st[N]) if (x) bits = Math.max(bits, babs(x).toString(2).length);
+      for (let b = 0; b < N; b += 10) { let x = ONE; for (const d of log.slice(b, b + 10)) x = step(d, x); btot++; blocks += bit(sameQ(x, step(st[b + 10], back(st[b])))); }
+      j = rng.below(N - 2) + 1; let x = ONE; log.forEach((d, i) => { if (i !== j) x = step(d, x); }); p = st[j]; gone += bit(sameQ(x, step(step(step(st[N], back(p)), back(log[j])), p)));
+      const a = log[j], b = log[j + 1]; swaps += bit(!sameQ(step(b, a), step(a, b))); const e = randomTurn(rng), edit = log.slice(); edit[j] = step(e, a); edit[j + 1] = step(b, back(e)); x = ONE; for (const d of edit) x = step(d, x);
+      if (!sameQ(edit[j], a) || !sameQ(edit[j + 1], b)) { seen.push(bit(!sameQ(x, st[N]))); hashed.push(bit(!sameBytes(hashLog(edit), hashLog(log)))); }
+      const turns = range(720).map(() => quantise(nums(randomTurn(rng)))); let c = quantise([1, 0, 0, 0]), mid, loose = [1, 0, 0, 0];
+      turns.forEach((t, i) => { if (i === 360) mid = c; c = quantise(qmul(restore(t), restore(c))); loose = qmul(restore(t), loose); const z = Math.sqrt(loose[0] * loose[0] + loose[1] * loose[1] + loose[2] * loose[2] + loose[3] * loose[3]); loose = loose.map(v => v / z); });
+      for (const t of turns.slice(360)) mid = quantise(qmul(restore(t), restore(mid))); agree += bit(mid === c); drift += bit(quantise(loose) !== c); ends.push(c.toString(16).toUpperCase().padStart(8, "0"));
+    } }
+  const M = seeds * chains; R.check("Blocks of ten updates summarise exactly", blocks, btot); R.check("One update removed from the middle exactly", gone, M); R.check("A copy that joins halfway ends in the same 32-bit state", agree, M);
+  R.compare("History edited to keep the end state: edit noticed", { "Quaternion log": seen, "SHA-256 hash chain": hashed }); R.note(`Random neighbouring updates whose order changes the result, of ${M}`, swaps); R.note(`Chains where rounding only at the end gives a different state, of ${M}`, drift);
+  R.note(`Largest number in an exact state after ${N} updates, in bits`, bits); R.note("Fingerprint of all 32-bit end states", hex(sha256(utf8(ends.join("")))).slice(0, 16)); R.size("Bytes for the current state, 32-bit version", { "Quaternion log": 4, "SHA-256 hash chain": 32 });
+  R.speed(`Remove one update from the middle of ${N}`, { "Quaternion log": () => step(step(step(st[N], back(p)), back(log[j])), p), "Replaying the rest": () => { let x = ONE; log.forEach((d, i) => { if (i !== j) x = step(d, x); }); return x; }, "SHA-256 hash chain": () => hashLog(log.filter((_, i) => i !== j)) });
+};
+
+/* ---------------- magic square and Triple Quad Formula */
+function magicSquare() { const A = [11, 1, 4, 9, 3, 5], B = [5, 11, 3, 1, 9, 4]; return range(144).map(i => { const r = Math.floor(i / 12), c = i % 12; return 1 + 12 * (c < 6 ? A[r % 6] : 11 - A[r % 6]) + (r < 6 ? B[c % 6] : 11 - B[c % 6]); }); }
+function badLines(g) { const s = new Array(48).fill(0); for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) { const v = g[r * 12 + c]; s[r] += v; s[12 + c] += v; s[24 + (c - r + 12) % 12] += v; s[36 + (c + r) % 12] += v; } return range(48).filter(i => s[i] !== 870); }
+const rowColSums = g => range(24).map(i => i < 12 ? sum(g.slice(i * 12, i * 12 + 12)) : sum(range(12).map(r => g[r * 12 + i - 12])));
+function locate(g) { const b = badLines(g); if (b.length !== 4 || !(b[0] < 12 && b[1] >= 12 && b[1] < 24 && b[2] >= 24 && b[2] < 36 && b[3] >= 36)) return -1; const r = b[0], c = b[1] - 12; return b[2] === 24 + (c - r + 12) % 12 && b[3] === 36 + (c + r) % 12 ? r * 12 + c : -1; }
+const quad = (p, q) => sum(p.map((a, i) => (a - q[i]) ** 2)), tqf = (p, q, r) => { const a = quad(q, r), b = quad(p, r), c = quad(p, q); return (a + b + c) ** 2 - 2 * (a * a + b * b + c * c); };
+T.integrity = (R, full, seeds) => {
+  const G = magicSquare(), crc = g => { const b = new Uint8Array(288), d = new DataView(b.buffer); g.forEach((v, i) => d.setInt16(2 * i, v)); return crc32(b); }, c0 = crc(G), rc = rowColSums(G), n = full ? 500 : 50;
+  R.check("All 48 lines add up to 870, using 1 to 144 once", bit(!badLines(G).length && G.slice().sort((a, b) => a - b).every((v, i) => v === i + 1)), 1); const one = [], sums = [], two = [], crc2 = [], hid = [], crc3 = []; let line = 0, off = 0, slide = 0, tot = 0, offs = 0;
+  for (let s = 0; s < seeds; s++) { const rng = new Rng("integrity", s);
+    for (let cell = 0; cell < 144; cell++) { const g = G.slice(); g[cell] += 1 + rng.below(1000); one.push(bit(locate(g) === cell)); const now = rowColSums(g), d = range(24).filter(i => now[i] !== rc[i]); sums.push(bit(d.length === 2 && d[0] * 12 + d[1] - 12 === cell)); }
+    for (let t0 = 0; t0 < n; t0++) {
+      let g = G.slice(); for (const cell of rng.sample(144, 2)) g[cell] += 1 + rng.below(1000); two.push(bit(badLines(g).length)); crc2.push(bit(crc(g) !== c0));
+      const k = 1 + rng.below(50), a = rng.below(2), b = rng.below(4); g = G.map((v, i) => v + k * (1 - 2 * ((Math.floor(i / 12) + a) % 2)) * (1 - 2 * (Math.floor((i % 12 + b) / 2) % 2))); hid.push(bit(badLines(g).length)); crc3.push(bit(crc(g) !== c0));
+      const [p, q, r] = range(3).map(() => range(3).map(() => rng.below(101) - 50)), t = 2 + rng.below(4), on = t => p.map((x, i) => x + t * (q[i] - x)); tot++; line += bit(tqf(p, q, on(t)) === 0); slide += bit(tqf(p, q, on(t + 1)) !== 0);
+      const [u, v] = [q, r].map(x => x.map((y, i) => y - p[i])); if (u[1] * v[2] !== u[2] * v[1] || u[2] * v[0] !== u[0] * v[2] || u[0] * v[1] !== u[1] * v[0]) { offs++; off += bit(tqf(p, q, r) !== 0); }
+    } }
+  R.check("One altered cell is located exactly", sum(one), one.length); R.check("Two altered cells are noticed", sum(two), two.length); R.check("Formula gives zero for points on a line", line, tot); R.check("Formula is nonzero for points off a line", off, offs);
+  R.compare("One altered cell: pinpointed", { "Magic square": one, "Stored row and column sums": sums }); R.compare("Two altered cells: noticed", { "Magic square": two, "CRC-32": crc2 }); R.compare("Edit designed to keep every sum: noticed", { "Magic square": hid, "CRC-32": crc3 });
+  R.note(`Points moved along the line that the formula notices, of ${tot}`, slide); R.speed("Check 144 numbers", { "Magic square": () => badLines(G), "CRC-32": () => crc(G) });
+};
+
+/* ---------------- Markov pump */
+function longRun(K) {
+  const n = K.length, A = K.map(r => r.slice()); for (let k = n - 1; k > 0; k--) { let s = 0; for (let j = 0; j < k; j++) s += A[k][j]; for (let i = 0; i < k; i++) A[i][k] /= s; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) A[i][j] += A[i][k] * A[k][j]; }
+  const p = new Array(n).fill(0); p[0] = 1; let tot = 1; for (let k = 1; k < n; k++) { for (let i = 0; i < k; i++) p[k] += p[i] * A[i][k]; tot += p[k]; } return p.map(x => x / tot);
+}
+function randomProcess(rng, pumped, side = 30) {
+  const n = 12, K = grid(n), keep = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = rng.unit(), y = rng.unit(); if (y < side / 100 && i !== j && pumped) K[i][j] = x; }
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, f = .05 + .25 * rng.unit(), r = pumped ? .135 + .77 * rng.unit() : 1; K[i][j] = f; K[j][i] = f * r; keep.push(r); }
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < n; j++) s += K[i][j]; if (s > .95) for (let j = 0; j < n; j++) K[i][j] *= .95 / s; } return [K, keep];
+}
+function flow(K, p) { let f = 0; for (let i = 0; i < 12; i++) { const j = (i + 1) % 12; f += p[i] * K[i][j] - p[j] * K[j][i]; } return f; }
+T.pump = (R, full, seeds) => {
+  const n = full ? 800 : 100; let held = 0, broke = 0, fwd = 0, still = 0;
+  for (let s = 0; s < seeds; s++) { const rng = new Rng("pump", s); for (let t = 0; t < n; t++) { const [K, r] = randomProcess(rng, true, t % 2 ? 30 : 5), p = longRun(K), f = flow(K, p), c = range(12).every(i => p[i] > p[(i + 1) % 12] * r[i]); held += bit(c); broke += bit(c && !(f > 0)); fwd += bit(f > 0); const Z = randomProcess(rng, false)[0]; still += bit(Math.abs(flow(Z, longRun(Z))) < 1e-12); } }
+  R.check("Condition held but flow was not forward", broke, held, 0); R.check("No suppression gives no net flow", still, seeds * n); R.note(`Processes that met the theorem's condition, of ${seeds * n}`, held); R.note(`Processes with forward flow, of ${seeds * n}`, fwd);
+  const K = randomProcess(new Rng("pump", "time"), true)[0]; R.speed("Solve one process", { "Markov pump": () => flow(K, longRun(K)) });
+};
+
+/* ---------------- verdicts */
+function signTest(a, b) { const n = a + b, k = Math.min(a, b); if (!n) return 1; let t = -n * Math.log(2), s = 0; for (let i = 0; i <= k; i++) { s += Math.exp(t); t += Math.log((n - i) / (i + 1)); } return Math.min(1, 2 * s); }
+const verdict = c => { const [, , only, other] = c[2][1]; return signTest(only, other) >= .01 ? "no clear difference" : only > other ? "ahead" : "behind"; };
+const passed = ([, got, of, need]) => of > 0 && (need === 0 ? got === 0 : got * 100 >= need * of);
+function interval(k, n) { const z = 1.959964, p = k / n, d = 1 + z * z / n, m = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [100 * Math.max(0, m - h), 100 * Math.min(1, m + h)]; }
+function runOne(id, profile) { const R = new Rec(), t = performance.now(); T[id](R, profile === "full", SEEDS[profile]); atoms.clear(); return { id, fingerprint: digest(R.data), ...R.data, time: R.time, took: Math.round((performance.now() - t) / 10) / 100 }; }
+return { runOne, digest, verdict, passed, interval, VERSION: SH.VERSION };
+}
+</script>
+<script>
+"use strict";
+const SH = JSON.parse(document.getElementById("shared").textContent), SUPPLIED = JSON.parse(document.getElementById("supplied").textContent), E = makeEngine(SH), $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), num = n => n.toLocaleString("en-US");
+const secs = s => s >= 1 ? s.toFixed(2) + " s" : s >= 1e-3 ? (s * 1e3).toFixed(2) + " ms" : (s * 1e6).toFixed(1) + " µs";
+const ref = { quick: SUPPLIED.quick, full: SUPPLIED.full }, live = {};           // live[id] = { profile, r } from this page
+let worker = null, running = null, note = "";
+
+function shown(id) { if (live[id]) return live[id]; const r = ref.full.results.find(x => x.id === id); return r ? { profile: "full", r, python: true } : null; }
+function match(id) {
+  const l = live[id]; if (!l) return ""; const p = ref[l.profile].results.find(x => x.id === id);
+  return !p ? '<span class="chip">No Python result</span>' : p.fingerprint === l.r.fingerprint ? '<span class="chip good">Same as Python</span>' : '<span class="chip bad">Differs from Python</span>';
+}
+function counts(r) { const v = r.compare.map(E.verdict), c = k => v.filter(x => x === k).length; return { ok: r.checks.filter(E.passed).length, all: r.checks.length, ahead: c("ahead"), even: c("no clear difference"), behind: c("behind") }; }
+const chip = (t, k) => `<span class="chip ${k || ""}">${t}</span>`;
+function against(c) { return c.ahead + c.even + c.behind ? [c.ahead && chip(c.ahead + " ahead", "good"), c.even && chip(c.even + " level"), c.behind && chip(c.behind + " behind", "bad")].filter(Boolean).join(" ") : '<span class="soft small">No head-to-head</span>'; }
+function body(s, d) {
+  const r = d.r; let h = `<p><b>${esc(s.question)}</b></p><p>${esc(s.method)}</p><p class="soft">Alternative: ${esc(s.baseline)}.</p>`;
+  h += `<h3>Guarantees</h3><div class="scroll"><table><tr><th>Guarantee</th><th class="num">Result</th><th>Bar</th><th></th></tr>` + r.checks.map(c => `<tr><td>${esc(c[0])}</td><td class="num">${num(c[1])} of ${num(c[2])}</td><td>${c[3] === 0 ? "Never" : c[3] === 100 ? "Every time" : "At least " + c[3] + "%"}</td><td>${E.passed(c) ? chip("Pass", "good") : chip("Fail", "bad")}</td></tr>`).join("") + "</table></div>";
+  if (r.compare.length) h += "<h3>Against the alternative, same cases</h3>" + r.compare.map(c => { const v = E.verdict(c); return `<div class="cmp"><div class="top"><span>${esc(c[0])} <span class="soft small">(${num(c[1])} cases)</span></span>${v === "ahead" ? chip("Ahead", "good") : v === "behind" ? chip("Behind", "bad") : chip("No clear difference")}</div>` + c[2].map((m, i) => { const p = 100 * m[1] / c[1], [lo, hi] = E.interval(m[1], c[1]); return `<div class="row" title="${esc(m[0])}: ${num(m[1])} of ${num(c[1])} correct, 95% interval ${lo.toFixed(1)} to ${hi.toFixed(1)}%"><span>${esc(m[0])}</span><span class="track"><span class="fill s${i}" style="width:${p}%"></span><span class="ci" style="left:${lo}%;width:${hi - lo}%"></span></span><span class="num">${p.toFixed(1)}%</span></div>`; }).join("") + "</div>"; }).join("");
+  const cost = (rows, f) => rows.map(([l, ms]) => ms.map(([m, v], i) => `<tr><td>${i ? "" : esc(l)}</td><td>${esc(m)}</td><td class="num">${f(v)}</td></tr>`).join("")).join("");
+  if (r.sizes.length || r.time.length) h += `<h3>Size and speed</h3><div class="scroll"><table><tr><th>Cost</th><th>Method</th><th class="num">Value</th></tr>${cost(r.sizes, v => num(v) + " bytes")}${cost(r.time, secs)}</table></div>`;
+  if (r.info.length) h += "<h3>Also measured</h3><div class=\"scroll\"><table>" + r.info.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${typeof v === "number" ? num(v) : `<code>${esc(v)}</code>`}</td></tr>`).join("") + "</table></div>";
+  return h + `<h3>Limits</h3><p>${esc(s.limits)}</p><p class="small soft">${d.python ? "Supplied Python run, full size" : "Run in this browser, " + d.profile + " size, " + r.took.toFixed(1) + " s"}. Fingerprint <code>${r.fingerprint}</code></p><button type="button" data-one="${s.id}" ${running ? "disabled" : ""}>Run only this test</button>`;
+}
+function draw() {
+  const open = new Set([...document.querySelectorAll("details.sys[open]")].map(d => d.dataset.id)), sum = { ok: 0, all: 0, ahead: 0, even: 0, behind: 0 }; let h = "", group = "", mine = 0;
+  for (const s of SH.SPEC) {
+    const d = shown(s.id); if (!d) continue; const c = counts(d.r); for (const k in sum) sum[k] += c[k]; mine += !!live[s.id]; if (s.group !== group) h += `<h2>${esc(group = s.group)}</h2>`;
+    h += `<details class="sys" data-id="${s.id}" ${open.has(s.id) ? "open" : ""}><summary><span class="name">${esc(s.name)}</span><span>${chip(`${c.ok} of ${c.all} met`, c.ok === c.all ? "good" : "bad")}</span><span>${against(c)}</span><span>${running === s.id ? chip("Running") : match(s.id)}</span></summary><div class="body">${body(s, d)}</div></details>`;
+  }
+  $("list").innerHTML = h; const n = SH.SPEC.length;
+  $("tiles").innerHTML = [[`${sum.ok} of ${sum.all}`, "guarantees met"], [sum.ahead, "comparisons ahead of the alternative"], [sum.even, "with no clear difference"], [sum.behind, "behind the alternative"]].map(([a, b]) => `<div class="tile"><b>${a}</b><span>${b}</span></div>`).join("");
+  const same = Object.keys(live).filter(i => match(i).includes("Same")).length;
+  $("status").textContent = running ? `Running ${SH.SPEC.find(s => s.id === running).name}…` : note || (mine ? `${mine} of ${n} tests were run in this browser. ${same} of ${mine} gave exactly the same counts as Python.` + (mine < n ? " The rest show the supplied Python run." : "") : "Showing the supplied full-size Python run. Press Run to repeat the tests here.");
+  $("run").disabled = !!running; $("stop").hidden = !running; $("prog").hidden = !running; $("save").disabled = !mine || !!running; $("load").disabled = $("profile").disabled = !!running;
+}
+function finish(message) { if (worker) worker.terminate(); worker = running = null; note = message || ""; draw(); }
+function start(ids) {
+  const profile = $("profile").value; let i = 0; note = ""; $("prog").max = ids.length; $("prog").value = 0; running = ids[0];
+  const got = r => { live[r.id] = { profile, r }; $("prog").value = ++i; if (i === ids.length) return finish(); running = ids[i]; draw(); next(); };
+  let next; draw();
+  try {
+    const src = document.getElementById("engine").textContent + `\nconst E = makeEngine(${JSON.stringify(SH)}); onmessage = e => postMessage(E.runOne(e.data[0], e.data[1]));`, url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+    worker = new Worker(url); URL.revokeObjectURL(url); worker.onmessage = e => got(e.data); worker.onerror = e => finish("A test stopped with an error: " + e.message); next = () => worker.postMessage([ids[i], profile]);
+  } catch (e) { worker = null; next = () => setTimeout(() => { if (running) got(E.runOne(ids[i], profile)); }, 30); }   // no background thread: the page pauses during each test
+  next();
+}
+$("run").onclick = () => start(SH.SPEC.map(s => s.id)); $("stop").onclick = () => finish("Stopped. Finished tests are kept.");
+$("list").onclick = e => { const b = e.target.closest("[data-one]"); if (b && !running) start([b.dataset.one]); };
+$("load").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!ref[d.profile] || d.version !== SH.VERSION || !d.results.every(r => T_ok(r))) throw 0; ref[d.profile] = d; note = `Now comparing ${d.profile}-size runs with ${f.name} (${d.engine}).`; } catch (x) { note = `${f.name} is not a result file from this version of the suite.`; }
+  draw();
+};
+const T_ok = r => SH.SPEC.some(s => s.id === r.id) && ["checks", "compare", "sizes", "info", "time"].every(k => Array.isArray(r[k])) && E.digest({ checks: r.checks, compare: r.compare, sizes: r.sizes, info: r.info }) === r.fingerprint;
+$("save").onclick = () => {
+  const rs = SH.SPEC.filter(s => live[s.id]).map(s => ({ profile: live[s.id].profile, ...live[s.id].r })), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ suite: "hyper-cap benchmark suite", version: SH.VERSION, engine: navigator.userAgent, results: rs }, null, 1)], { type: "application/json" })); a.download = "browser-results.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("how").innerHTML = SH.HOW.map(t => { const [a, ...b] = t.split(". "); return `<li><b>${esc(a)}.</b> ${esc(b.join(". "))}</li>`; }).join("");
+draw();
+</script>
+</body>
+</html>

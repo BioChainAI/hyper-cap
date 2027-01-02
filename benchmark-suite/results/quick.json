@@ -1,0 +1,1834 @@
+{
+ "suite": "hyper-cap benchmark suite",
+ "version": 1,
+ "profile": "quick",
+ "engine": "Python 3.13.18",
+ "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "fingerprint": "98273021706ca25c",
+ "results": [
+  {
+   "id": "layouts",
+   "fingerprint": "f57b9d8d9d2813a8",
+   "checks": [
+    [
+     "Published words reproduced bit for bit",
+     4,
+     4,
+     100
+    ],
+    [
+     "Random words read back unchanged",
+     960,
+     960,
+     100
+    ],
+    [
+     "Values that do not fit are refused",
+     960,
+     960,
+     100
+    ],
+    [
+     "Words that break a layout rule are refused",
+     1040,
+     1040,
+     100
+    ]
+   ],
+   "compare": [],
+   "sizes": [
+    [
+     "Bytes for 960 words",
+     [
+      [
+       "Kernel words",
+       7680
+      ],
+      [
+       "JSON text",
+       84887
+      ]
+     ]
+    ]
+   ],
+   "info": [
+    [
+     "Bare words that are legal in more than one layout, of 960",
+     960
+    ]
+   ],
+   "time": [
+    [
+     "Write one word",
+     [
+      [
+       "Kernel words",
+       5.56984139100932e-06
+      ],
+      [
+       "JSON text",
+       4.277507975895099e-06
+      ]
+     ]
+    ],
+    [
+     "Read one word",
+     [
+      [
+       "Kernel words",
+       2.2594265105582415e-06
+      ],
+      [
+       "JSON text",
+       4.272821048901541e-06
+      ]
+     ]
+    ]
+   ],
+   "took": 0.34
+  },
+  {
+   "id": "envelope",
+   "fingerprint": "2f42d6b01b0a2f15",
+   "checks": [
+    [
+     "Kind 3: undamaged envelopes open",
+     2,
+     2,
+     100
+    ],
+    [
+     "Kind 3: one flipped bit anywhere gives wrong data",
+     0,
+     1280,
+     0
+    ],
+    [
+     "Kind 3: one flipped bit in the words is repaired",
+     1024,
+     1024,
+     100
+    ],
+    [
+     "Kind 10: undamaged envelopes open",
+     2,
+     2,
+     100
+    ],
+    [
+     "Kind 10: one flipped bit anywhere gives wrong data",
+     0,
+     1280,
+     0
+    ],
+    [
+     "Kind 10: one flipped bit in the words is repaired",
+     1024,
+     1024,
+     100
+    ],
+    [
+     "Kind 9: undamaged envelopes open",
+     2,
+     2,
+     100
+    ],
+    [
+     "Kind 9: one flipped bit anywhere gives wrong data",
+     0,
+     1280,
+     0
+    ]
+   ],
+   "compare": [
+    [
+     "Kind 3, one flipped bit: data recovered",
+     1024,
+     [
+      [
+       "Envelope",
+       1024,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       1024,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Kind 3, two flipped bits: no wrong data accepted",
+     200,
+     [
+      [
+       "Envelope",
+       200,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       200,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Kind 10, one flipped bit: data recovered",
+     1024,
+     [
+      [
+       "Envelope",
+       1024,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       1024,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Kind 10, two flipped bits: no wrong data accepted",
+     200,
+     [
+      [
+       "Envelope",
+       200,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       200,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Kind 9, one flipped bit: data recovered",
+     1024,
+     [
+      [
+       "Envelope",
+       0,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       1024,
+       0,
+       1024
+      ]
+     ]
+    ],
+    [
+     "Kind 9, two flipped bits: no wrong data accepted",
+     200,
+     [
+      [
+       "Envelope",
+       196,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       200,
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes to send 8 words",
+     [
+      [
+       "Envelope",
+       80
+      ],
+      [
+       "CRC-32",
+       68
+      ]
+     ]
+    ]
+   ],
+   "info": [],
+   "time": [
+    [
+     "Check 8 words",
+     [
+      [
+       "Envelope",
+       2.8016107046070617e-05
+      ],
+      [
+       "CRC-32",
+       4.1695005867329594e-07
+      ]
+     ]
+    ],
+    [
+     "Repair one flipped bit",
+     [
+      [
+       "Envelope",
+       2.8083218340611916e-05
+      ],
+      [
+       "CRC-32",
+       1.3341067512363015e-06
+      ]
+     ]
+    ]
+   ],
+   "took": 0.42
+  },
+  {
+   "id": "order",
+   "fingerprint": "64f8e1a04af2ac66",
+   "checks": [
+    [
+     "Step order rebuilt exactly",
+     40,
+     40,
+     100
+    ],
+    [
+     "Orders that loop are refused",
+     40,
+     40,
+     100
+    ],
+    [
+     "Links with the wrong style are refused",
+     40,
+     40,
+     100
+    ],
+    [
+     "One flipped bit in the links is repaired",
+     3712,
+     3712,
+     100
+    ]
+   ],
+   "compare": [
+    [
+     "One flipped bit: order recovered",
+     3712,
+     [
+      [
+       "Order links",
+       3712,
+       0,
+       0
+      ],
+      [
+       "Number pairs + CRC-32",
+       3712,
+       0,
+       0
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes for 40 plans",
+     [
+      [
+       "Order links",
+       9720
+      ],
+      [
+       "Number pairs + CRC-32",
+       4700
+      ]
+     ]
+    ]
+   ],
+   "info": [],
+   "time": [
+    [
+     "Read the order of a 16-step plan",
+     [
+      [
+       "Order links",
+       0.000214983059999998
+      ],
+      [
+       "Number pairs + CRC-32",
+       1.5184246231155813e-05
+      ]
+     ]
+    ]
+   ],
+   "took": 0.67
+  },
+  {
+   "id": "frame",
+   "fingerprint": "a74352767cca1deb",
+   "checks": [
+    [
+     "Any 6 missing lanes rebuilt",
+     501,
+     501,
+     100
+    ],
+    [
+     "1 corrupted, unmarked lanes corrected",
+     10,
+     10,
+     100
+    ],
+    [
+     "2 corrupted, unmarked lanes corrected",
+     10,
+     10,
+     100
+    ],
+    [
+     "3 corrupted, unmarked lanes corrected",
+     10,
+     10,
+     100
+    ],
+    [
+     "4 corrupted, unmarked lanes give wrong data",
+     0,
+     10,
+     0
+    ]
+   ],
+   "compare": [
+    [
+     "10% of lanes lost: all 8 words delivered",
+     200,
+     [
+      [
+       "Frame",
+       200,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       189,
+       11,
+       0
+      ],
+      [
+       "Sent once",
+       91,
+       109,
+       0
+      ]
+     ]
+    ],
+    [
+     "20% of lanes lost: all 8 words delivered",
+     200,
+     [
+      [
+       "Frame",
+       194,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       140,
+       54,
+       0
+      ],
+      [
+       "Sent once",
+       37,
+       157,
+       0
+      ]
+     ]
+    ],
+    [
+     "30% of lanes lost: all 8 words delivered",
+     200,
+     [
+      [
+       "Frame",
+       171,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       86,
+       86,
+       1
+      ],
+      [
+       "Sent once",
+       5,
+       166,
+       0
+      ]
+     ]
+    ],
+    [
+     "40% of lanes lost: all 8 words delivered",
+     200,
+     [
+      [
+       "Frame",
+       97,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       38,
+       62,
+       3
+      ],
+      [
+       "Sent once",
+       1,
+       96,
+       0
+      ]
+     ]
+    ],
+    [
+     "1 corrupted, unmarked: words recovered",
+     10,
+     [
+      [
+       "Frame",
+       10,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       5,
+       5,
+       0
+      ]
+     ]
+    ],
+    [
+     "2 corrupted, unmarked: words recovered",
+     10,
+     [
+      [
+       "Frame",
+       10,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       2,
+       8,
+       0
+      ]
+     ]
+    ],
+    [
+     "3 corrupted, unmarked: words recovered",
+     10,
+     [
+      [
+       "Frame",
+       10,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       3,
+       7,
+       0
+      ]
+     ]
+    ],
+    [
+     "4 corrupted, unmarked: words recovered",
+     10,
+     [
+      [
+       "Frame",
+       0,
+       0,
+       0
+      ],
+      [
+       "Sent twice",
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes to send 8 words",
+     [
+      [
+       "Frame",
+       128
+      ],
+      [
+       "Sent twice",
+       128
+      ],
+      [
+       "Sent once",
+       64
+      ]
+     ]
+    ]
+   ],
+   "info": [],
+   "time": [
+    [
+     "Build one frame",
+     [
+      [
+       "Frame",
+       2.6042680487805504e-05
+      ]
+     ]
+    ],
+    [
+     "Rebuild 6 missing lanes",
+     [
+      [
+       "Frame",
+       5.065330252100819e-05
+      ]
+     ]
+    ],
+    [
+     "Find and fix 3 corrupted lanes",
+     [
+      [
+       "Frame",
+       0.0012873239999999786
+      ]
+     ]
+    ]
+   ],
+   "took": 0.5
+  },
+  {
+   "id": "sealed",
+   "fingerprint": "af7593317a9582a6",
+   "checks": [
+    [
+     "Published SipHash test value",
+     1,
+     1,
+     100
+    ],
+    [
+     "Reference sealed frame reproduced bit for bit",
+     1,
+     1,
+     100
+    ],
+    [
+     "1 corrupted lanes repaired",
+     6,
+     6,
+     100
+    ],
+    [
+     "2 corrupted lanes repaired",
+     6,
+     6,
+     100
+    ],
+    [
+     "3 corrupted lanes repaired",
+     6,
+     6,
+     100
+    ],
+    [
+     "4 corrupted lanes repaired",
+     4,
+     4,
+     100
+    ],
+    [
+     "5 corrupted lanes repaired",
+     2,
+     2,
+     100
+    ],
+    [
+     "6 corrupted lanes repaired",
+     2,
+     2,
+     100
+    ],
+    [
+     "7 corrupted lanes give wrong data",
+     0,
+     2,
+     0
+    ],
+    [
+     "Altered frames are refused or restored",
+     40,
+     40,
+     100
+    ],
+    [
+     "Replayed frames are refused",
+     40,
+     40,
+     100
+    ],
+    [
+     "Frames sealed with another key are refused",
+     40,
+     40,
+     100
+    ]
+   ],
+   "compare": [
+    [
+     "1 corrupted lanes: words recovered",
+     6,
+     [
+      [
+       "Sealed frame",
+       6,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       6,
+       0,
+       0
+      ],
+      [
+       "Frame without a key",
+       6,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "2 corrupted lanes: words recovered",
+     6,
+     [
+      [
+       "Sealed frame",
+       6,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       6,
+       0,
+       0
+      ],
+      [
+       "Frame without a key",
+       6,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "3 corrupted lanes: words recovered",
+     6,
+     [
+      [
+       "Sealed frame",
+       6,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       6,
+       0,
+       0
+      ],
+      [
+       "Frame without a key",
+       6,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "4 corrupted lanes: words recovered",
+     4,
+     [
+      [
+       "Sealed frame",
+       4,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       0,
+       4,
+       0
+      ],
+      [
+       "Frame without a key",
+       0,
+       4,
+       0
+      ]
+     ]
+    ],
+    [
+     "5 corrupted lanes: words recovered",
+     2,
+     [
+      [
+       "Sealed frame",
+       2,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       0,
+       2,
+       0
+      ],
+      [
+       "Frame without a key",
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     "6 corrupted lanes: words recovered",
+     2,
+     [
+      [
+       "Sealed frame",
+       2,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       0,
+       2,
+       0
+      ],
+      [
+       "Frame without a key",
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     "Altered by an attacker: false data kept out",
+     40,
+     [
+      [
+       "Sealed frame",
+       40,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       40,
+       0,
+       0
+      ],
+      [
+       "Frame without a key",
+       0,
+       40,
+       0
+      ]
+     ]
+    ],
+    [
+     "Replayed: repeat kept out",
+     40,
+     [
+      [
+       "Sealed frame",
+       40,
+       0,
+       0
+      ],
+      [
+       "Tag outside the frame",
+       40,
+       0,
+       0
+      ],
+      [
+       "Frame without a key",
+       0,
+       40,
+       0
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes to send 8 words",
+     [
+      [
+       "Sealed frame",
+       128
+      ],
+      [
+       "Tag outside the frame",
+       140
+      ],
+      [
+       "Frame without a key",
+       128
+      ]
+     ]
+    ]
+   ],
+   "info": [],
+   "time": [
+    [
+     "Build one frame",
+     [
+      [
+       "Sealed frame",
+       5.64017794117661e-05
+      ],
+      [
+       "Frame without a key",
+       2.7481469230768343e-05
+      ]
+     ]
+    ],
+    [
+     "Open an undamaged frame",
+     [
+      [
+       "Sealed frame",
+       5.918510243902618e-05
+      ],
+      [
+       "Frame without a key",
+       2.852472580645009e-05
+      ]
+     ]
+    ],
+    [
+     "Repair 3 corrupted lanes",
+     [
+      [
+       "Sealed frame",
+       0.0005750596333333154
+      ]
+     ]
+    ],
+    [
+     "Give up on an unrepairable frame",
+     [
+      [
+       "Sealed frame",
+       0.32300943599999954
+      ]
+     ]
+    ]
+   ],
+   "took": 3.92
+  },
+  {
+   "id": "recognise",
+   "fingerprint": "d790ce15af271c41",
+   "checks": [
+    [
+     "Right 95% of the time with half missing and 20% of the rest false",
+     100,
+     100,
+     95
+    ],
+    [
+     "Right 90% of the time in the same case with 1,024 bits",
+     100,
+     100,
+     90
+    ]
+   ],
+   "compare": [
+    [
+     "0% missing, 0% of the rest false",
+     100,
+     [
+      [
+       "Hypervector, 8,192 bits",
+       100,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       100,
+       0,
+       0
+      ],
+      [
+       "Hypervector, 1,024 bits",
+       100,
+       0,
+       0
+      ],
+      [
+       "Exact-match rule",
+       100,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "50% missing, 0% of the rest false",
+     100,
+     [
+      [
+       "Hypervector, 8,192 bits",
+       100,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       100,
+       0,
+       0
+      ],
+      [
+       "Hypervector, 1,024 bits",
+       100,
+       0,
+       0
+      ],
+      [
+       "Exact-match rule",
+       100,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "50% missing, 20% of the rest false",
+     100,
+     [
+      [
+       "Hypervector, 8,192 bits",
+       100,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       100,
+       0,
+       0
+      ],
+      [
+       "Hypervector, 1,024 bits",
+       100,
+       0,
+       0
+      ],
+      [
+       "Exact-match rule",
+       0,
+       100,
+       0
+      ]
+     ]
+    ],
+    [
+     "75% missing, 20% of the rest false",
+     100,
+     [
+      [
+       "Hypervector, 8,192 bits",
+       88,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       88,
+       1,
+       1
+      ],
+      [
+       "Hypervector, 1,024 bits",
+       85,
+       7,
+       4
+      ],
+      [
+       "Exact-match rule",
+       0,
+       88,
+       0
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes to store 500 situations",
+     [
+      [
+       "Hypervector, 8,192 bits",
+       512000
+      ],
+      [
+       "Fact table",
+       16000
+      ],
+      [
+       "Hypervector, 1,024 bits",
+       64000
+      ]
+     ]
+    ]
+   ],
+   "info": [],
+   "time": [
+    [
+     "Recognise one report",
+     [
+      [
+       "Hypervector, 8,192 bits",
+       0.00026801184999999397
+      ],
+      [
+       "Fact table",
+       3.407861674008855e-05
+      ],
+      [
+       "Hypervector, 1,024 bits",
+       0.00011109352564102729
+      ]
+     ]
+    ]
+   ],
+   "took": 0.65
+  },
+  {
+   "id": "learn",
+   "fingerprint": "34fea72638c36d1f",
+   "checks": [
+    [
+     "Stored vectors unchanged by the additions",
+     1000,
+     1000,
+     100
+    ],
+    [
+     "New situations recognised 95% of the time",
+     60,
+     60,
+     95
+    ],
+    [
+     "Old situations still recognised 95% of the time",
+     60,
+     60,
+     95
+    ]
+   ],
+   "compare": [
+    [
+     "New situations recognised",
+     60,
+     [
+      [
+       "Hypervector",
+       60,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       60,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Old situations recognised",
+     60,
+     [
+      [
+       "Hypervector",
+       60,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       60,
+       0,
+       0
+      ]
+     ]
+    ]
+   ],
+   "sizes": [],
+   "info": [],
+   "time": [
+    [
+     "Add one situation",
+     [
+      [
+       "Hypervector",
+       9.244701785713984e-05
+      ],
+      [
+       "Fact table",
+       5.896865785460083e-06
+      ]
+     ]
+    ],
+    [
+     "Rebuild the whole library",
+     [
+      [
+       "Hypervector",
+       0.05445756599999996
+      ]
+     ]
+    ]
+   ],
+   "took": 0.59
+  },
+  {
+   "id": "replan",
+   "fingerprint": "1c31d4e0eec6b09b",
+   "checks": [
+    [
+     "Withdrawal leaves no trace of the false source",
+     60,
+     60,
+     100
+    ],
+    [
+     "Right course of action 99% of the time after withdrawal",
+     60,
+     60,
+     99
+    ]
+   ],
+   "compare": [
+    [
+     "False source still trusted",
+     60,
+     [
+      [
+       "Hypervector",
+       55,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       56,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     "False source withdrawn",
+     60,
+     [
+      [
+       "Hypervector",
+       60,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       60,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Evidence fits two situations equally",
+     60,
+     [
+      [
+       "Hypervector",
+       37,
+       0,
+       0
+      ],
+      [
+       "Fact table",
+       35,
+       21,
+       19
+      ]
+     ]
+    ]
+   ],
+   "sizes": [],
+   "info": [],
+   "time": [
+    [
+     "Withdraw the source and pick again",
+     [
+      [
+       "Hypervector",
+       0.0003948669285714436
+      ],
+      [
+       "Fact table",
+       4.6212428229664935e-05
+      ]
+     ]
+    ]
+   ],
+   "took": 0.4
+  },
+  {
+   "id": "plans",
+   "fingerprint": "28ad9a26cdf77393",
+   "checks": [
+    [
+     "Complete, true reports find their plan",
+     10,
+     10,
+     100
+    ],
+    [
+     "The right plan is in the shortlist of 15 95% of the time",
+     42,
+     42,
+     95
+    ]
+   ],
+   "compare": [
+    [
+     "25% of steps missing, 10% false",
+     16,
+     [
+      [
+       "Shortlist + graph check",
+       16,
+       0,
+       0
+      ],
+      [
+       "Structured table",
+       16,
+       0,
+       0
+      ],
+      [
+       "Hypervector alone",
+       16,
+       0,
+       0
+      ],
+      [
+       "Steps-only table",
+       7,
+       9,
+       0
+      ],
+      [
+       "Table shortlist + graph check",
+       16,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "50% of steps missing, 10% false",
+     16,
+     [
+      [
+       "Shortlist + graph check",
+       13,
+       0,
+       0
+      ],
+      [
+       "Structured table",
+       13,
+       2,
+       2
+      ],
+      [
+       "Hypervector alone",
+       14,
+       1,
+       2
+      ],
+      [
+       "Steps-only table",
+       3,
+       10,
+       0
+      ],
+      [
+       "Table shortlist + graph check",
+       13,
+       0,
+       0
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes to store 300 plans",
+     [
+      [
+       "Hypervector alone",
+       307200
+      ],
+      [
+       "Structured table",
+       375875
+      ]
+     ]
+    ]
+   ],
+   "info": [],
+   "time": [
+    [
+     "Find one plan",
+     [
+      [
+       "Shortlist + graph check",
+       0.005753165500000268
+      ],
+      [
+       "Structured table",
+       0.0002509151111111052
+      ],
+      [
+       "Hypervector alone",
+       0.00021829569736842025
+      ]
+     ]
+    ]
+   ],
+   "took": 1.82
+  },
+  {
+   "id": "sharing",
+   "fingerprint": "3d12d5cdc61d1c98",
+   "checks": [
+    [
+     "32 bytes per cell is enough 95% of the time when situations differ clearly",
+     30,
+     30,
+     95
+    ]
+   ],
+   "compare": [
+    [
+     "32 bytes per cell, near copies differ in 64 facts",
+     30,
+     [
+      [
+       "Hypervector slice",
+       30,
+       0,
+       0
+      ],
+      [
+       "2-byte fact codes",
+       30,
+       0,
+       0
+      ],
+      [
+       "8-byte tiles",
+       29,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     "128 bytes per cell, near copies differ in 64 facts",
+     30,
+     [
+      [
+       "Hypervector slice",
+       30,
+       0,
+       0
+      ],
+      [
+       "2-byte fact codes",
+       30,
+       0,
+       0
+      ],
+      [
+       "8-byte tiles",
+       30,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "32 bytes per cell, near copies differ in 8 facts",
+     30,
+     [
+      [
+       "Hypervector slice",
+       15,
+       0,
+       0
+      ],
+      [
+       "2-byte fact codes",
+       23,
+       1,
+       9
+      ],
+      [
+       "8-byte tiles",
+       12,
+       6,
+       3
+      ]
+     ]
+    ],
+    [
+     "128 bytes per cell, near copies differ in 8 facts",
+     30,
+     [
+      [
+       "Hypervector slice",
+       27,
+       0,
+       0
+      ],
+      [
+       "2-byte fact codes",
+       30,
+       0,
+       3
+      ],
+      [
+       "8-byte tiles",
+       20,
+       9,
+       2
+      ]
+     ]
+    ]
+   ],
+   "sizes": [],
+   "info": [],
+   "time": [],
+   "took": 3.94
+  },
+  {
+   "id": "delta",
+   "fingerprint": "9e3b82051e74ab37",
+   "checks": [
+    [
+     "Blocks of ten updates summarise exactly",
+     72,
+     72,
+     100
+    ],
+    [
+     "One update removed from the middle exactly",
+     6,
+     6,
+     100
+    ],
+    [
+     "A copy that joins halfway ends in the same 32-bit state",
+     6,
+     6,
+     100
+    ]
+   ],
+   "compare": [
+    [
+     "History edited to keep the end state: edit noticed",
+     6,
+     [
+      [
+       "Quaternion log",
+       0,
+       0,
+       0
+      ],
+      [
+       "SHA-256 hash chain",
+       6,
+       0,
+       6
+      ]
+     ]
+    ]
+   ],
+   "sizes": [
+    [
+     "Bytes for the current state, 32-bit version",
+     [
+      [
+       "Quaternion log",
+       4
+      ],
+      [
+       "SHA-256 hash chain",
+       32
+      ]
+     ]
+    ]
+   ],
+   "info": [
+    [
+     "Random neighbouring updates whose order changes the result, of 6",
+     6
+    ],
+    [
+     "Chains where rounding only at the end gives a different state, of 6",
+     6
+    ],
+    [
+     "Largest number in an exact state after 120 updates, in bits",
+     163
+    ],
+    [
+     "Fingerprint of all 32-bit end states",
+     "436c7a2cbb8f8f67"
+    ]
+   ],
+   "time": [
+    [
+     "Remove one update from the middle of 120",
+     [
+      [
+       "Quaternion log",
+       8.492172089660167e-06
+      ],
+      [
+       "Replaying the rest",
+       0.00029857376562500426
+      ],
+      [
+       "SHA-256 hash chain",
+       9.647749509803668e-05
+      ]
+     ]
+    ]
+   ],
+   "took": 0.35
+  },
+  {
+   "id": "integrity",
+   "fingerprint": "6c1119a65cdf6346",
+   "checks": [
+    [
+     "All 48 lines add up to 870, using 1 to 144 once",
+     1,
+     1,
+     100
+    ],
+    [
+     "One altered cell is located exactly",
+     288,
+     288,
+     100
+    ],
+    [
+     "Two altered cells are noticed",
+     100,
+     100,
+     100
+    ],
+    [
+     "Formula gives zero for points on a line",
+     100,
+     100,
+     100
+    ],
+    [
+     "Formula is nonzero for points off a line",
+     100,
+     100,
+     100
+    ]
+   ],
+   "compare": [
+    [
+     "One altered cell: pinpointed",
+     288,
+     [
+      [
+       "Magic square",
+       288,
+       0,
+       0
+      ],
+      [
+       "Stored row and column sums",
+       288,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Two altered cells: noticed",
+     100,
+     [
+      [
+       "Magic square",
+       100,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       100,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     "Edit designed to keep every sum: noticed",
+     100,
+     [
+      [
+       "Magic square",
+       0,
+       0,
+       0
+      ],
+      [
+       "CRC-32",
+       100,
+       0,
+       100
+      ]
+     ]
+    ]
+   ],
+   "sizes": [],
+   "info": [
+    [
+     "Points moved along the line that the formula notices, of 100",
+     0
+    ]
+   ],
+   "time": [
+    [
+     "Check 144 numbers",
+     [
+      [
+       "Magic square",
+       2.8996388471177404e-05
+      ],
+      [
+       "CRC-32",
+       1.7638453349105056e-06
+      ]
+     ]
+    ]
+   ],
+   "took": 0.14
+  },
+  {
+   "id": "pump",
+   "fingerprint": "658798a68b30ce5b",
+   "checks": [
+    [
+     "Condition held but flow was not forward",
+     0,
+     15,
+     0
+    ],
+    [
+     "No suppression gives no net flow",
+     200,
+     200,
+     100
+    ]
+   ],
+   "compare": [],
+   "sizes": [],
+   "info": [
+    [
+     "Processes that met the theorem's condition, of 200",
+     15
+    ],
+    [
+     "Processes with forward flow, of 200",
+     200
+    ]
+   ],
+   "time": [
+    [
+     "Solve one process",
+     [
+      [
+       "Markov pump",
+       4.383898832685086e-05
+      ]
+     ]
+    ]
+   ],
+   "took": 0.16
+  }
+ ]
+}
